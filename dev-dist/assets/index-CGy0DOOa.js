@@ -85238,73 +85238,76 @@ function Login() {
 		});
 		navigate("/");
 	};
+	const defaultLogo = `https://buyccdbbcpjsxlmdzhor.supabase.co/storage/v1/object/public/logos/app_logo.png`;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		"data-uid": "src/pages/Login.tsx:62:5",
+		"data-uid": "src/pages/Login.tsx:66:5",
 		"data-prohibitions": "[editContent]",
 		className: "min-h-screen flex items-center justify-center bg-slate-50 dark:bg-black p-4 animate-fade-in",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Card, {
-			"data-uid": "src/pages/Login.tsx:63:7",
+			"data-uid": "src/pages/Login.tsx:67:7",
 			"data-prohibitions": "[editContent]",
 			className: "w-full max-w-md shadow-lg border-t-4 border-t-primary dark:bg-zinc-950",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardHeader, {
-				"data-uid": "src/pages/Login.tsx:64:9",
-				"data-prohibitions": "[editContent]",
+				"data-uid": "src/pages/Login.tsx:68:9",
+				"data-prohibitions": "[]",
 				className: "text-center space-y-2",
 				children: [
-					appLogo ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						"data-uid": "src/pages/Login.tsx:66:13",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						"data-uid": "src/pages/Login.tsx:69:11",
 						"data-prohibitions": "[]",
-						className: "w-20 h-20 mx-auto mb-2 rounded-xl overflow-hidden border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-							"data-uid": "src/pages/Login.tsx:67:15",
+						className: "w-20 h-20 mx-auto mb-2 rounded-xl overflow-hidden border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm flex items-center justify-center",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+							"data-uid": "src/pages/Login.tsx:70:13",
 							"data-prohibitions": "[editContent]",
-							src: appLogo,
+							src: appLogo || defaultLogo,
 							alt: "Grupo JCLN Logo",
-							className: "w-full h-full object-contain p-2"
-						})
-					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						"data-uid": "src/pages/Login.tsx:74:13",
-						"data-prohibitions": "[]",
-						className: "w-16 h-16 bg-black rounded-full flex items-center justify-center mx-auto mb-2 border-2 border-primary",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							"data-uid": "src/pages/Login.tsx:75:15",
+							className: "w-full h-full object-contain p-2",
+							onError: (e) => {
+								if (e.currentTarget.src !== defaultLogo) e.currentTarget.src = defaultLogo;
+								else {
+									e.currentTarget.style.display = "none";
+									if (e.currentTarget.nextElementSibling) e.currentTarget.nextElementSibling.style.display = "flex";
+								}
+							}
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							"data-uid": "src/pages/Login.tsx:85:13",
 							"data-prohibitions": "[]",
-							className: "text-primary font-bold text-3xl",
+							className: "hidden w-full h-full items-center justify-center text-primary font-bold text-3xl",
 							children: "J"
-						})
+						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardTitle, {
-						"data-uid": "src/pages/Login.tsx:78:11",
+						"data-uid": "src/pages/Login.tsx:89:11",
 						"data-prohibitions": "[]",
 						className: "text-2xl font-bold",
 						children: "GRUPO JCLN"
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardDescription, {
-						"data-uid": "src/pages/Login.tsx:79:11",
+						"data-uid": "src/pages/Login.tsx:90:11",
 						"data-prohibitions": "[]",
 						children: "Acesse a plataforma de gestão financeira."
 					})
 				]
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardContent, {
-				"data-uid": "src/pages/Login.tsx:81:9",
+				"data-uid": "src/pages/Login.tsx:92:9",
 				"data-prohibitions": "[editContent]",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-					"data-uid": "src/pages/Login.tsx:82:11",
+					"data-uid": "src/pages/Login.tsx:93:11",
 					"data-prohibitions": "[editContent]",
 					onSubmit: handleLogin,
 					className: "space-y-4",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/pages/Login.tsx:83:13",
+							"data-uid": "src/pages/Login.tsx:94:13",
 							"data-prohibitions": "[]",
 							className: "space-y-2 text-left",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
-								"data-uid": "src/pages/Login.tsx:84:15",
+								"data-uid": "src/pages/Login.tsx:95:15",
 								"data-prohibitions": "[]",
 								htmlFor: "email",
 								children: "E-mail de Acesso"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-								"data-uid": "src/pages/Login.tsx:85:15",
+								"data-uid": "src/pages/Login.tsx:96:15",
 								"data-prohibitions": "[editContent]",
 								id: "email",
 								type: "email",
@@ -85315,16 +85318,16 @@ function Login() {
 							})]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/pages/Login.tsx:94:13",
+							"data-uid": "src/pages/Login.tsx:105:13",
 							"data-prohibitions": "[]",
 							className: "space-y-2 text-left",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
-								"data-uid": "src/pages/Login.tsx:95:15",
+								"data-uid": "src/pages/Login.tsx:106:15",
 								"data-prohibitions": "[]",
 								htmlFor: "password",
 								children: "Senha"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-								"data-uid": "src/pages/Login.tsx:96:15",
+								"data-uid": "src/pages/Login.tsx:107:15",
 								"data-prohibitions": "[editContent]",
 								id: "password",
 								type: "password",
@@ -85334,7 +85337,7 @@ function Login() {
 							})]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
-							"data-uid": "src/pages/Login.tsx:104:13",
+							"data-uid": "src/pages/Login.tsx:115:13",
 							"data-prohibitions": "[editContent]",
 							type: "submit",
 							disabled: isLoading,
@@ -85342,14 +85345,14 @@ function Login() {
 							children: isLoading ? "Conectando à Nuvem..." : "Entrar"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/pages/Login.tsx:111:13",
+							"data-uid": "src/pages/Login.tsx:122:13",
 							"data-prohibitions": "[]",
 							className: "text-center text-sm text-slate-500 pt-4",
 							children: [
 								"Não possui conta?",
 								" ",
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link, {
-									"data-uid": "src/pages/Login.tsx:113:15",
+									"data-uid": "src/pages/Login.tsx:124:15",
 									"data-prohibitions": "[]",
 									to: "/register",
 									className: "text-primary hover:underline font-medium",
@@ -86774,4 +86777,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowserRouter, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-hzvRzN-C.js.map
+//# sourceMappingURL=index-CGy0DOOa.js.map
