@@ -76292,26 +76292,31 @@ function UserEditDialog({ user, open, onOpenChange, onSuccess }) {
 	(0, import_react.useEffect)(() => {
 		if (user && open) setFormData({
 			name: user.name || "",
-			role: user.role || "user",
-			is_active: user.is_active
+			role: user.role === "admin" ? "admin" : "user",
+			is_active: !!user.is_active
 		});
+		else if (!open) {
+			const timer = setTimeout(() => {
+				setFormData({
+					name: "",
+					role: "user",
+					is_active: false
+				});
+			}, 300);
+			return () => clearTimeout(timer);
+		}
 	}, [user, open]);
 	const handleSubmit = async (e) => {
 		e.preventDefault();
 		if (!user) return;
 		setIsLoading(true);
-		const { error } = await supabase.from("profiles").update({
-			name: formData.name,
-			role: formData.role,
-			is_active: formData.is_active
-		}).eq("id", user.id);
-		setIsLoading(false);
-		if (error) toast({
-			title: "Erro ao atualizar",
-			description: "Não foi possível salvar as alterações.",
-			variant: "destructive"
-		});
-		else {
+		try {
+			const { error } = await supabase.from("profiles").update({
+				name: formData.name,
+				role: formData.role,
+				is_active: formData.is_active
+			}).eq("id", user.id);
+			if (error) throw error;
 			toast({
 				title: "Usuário atualizado",
 				description: "As informações foram salvas com sucesso.",
@@ -76319,89 +76324,100 @@ function UserEditDialog({ user, open, onOpenChange, onSuccess }) {
 			});
 			onSuccess();
 			onOpenChange(false);
+		} catch (error) {
+			toast({
+				title: "Erro ao atualizar",
+				description: error.message || "Não foi possível salvar as alterações. Tente novamente.",
+				variant: "destructive"
+			});
+		} finally {
+			setIsLoading(false);
 		}
 	};
+	const safeName = formData.name || "";
+	const safeRole = ["admin", "user"].includes(formData.role) ? formData.role : "user";
+	const safeIsActive = !!formData.is_active;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, {
-		"data-uid": "src/components/settings/UserEditDialog.tsx:79:5",
+		"data-uid": "src/components/settings/UserEditDialog.tsx:94:5",
 		"data-prohibitions": "[editContent]",
 		open,
 		onOpenChange,
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogContent, {
-			"data-uid": "src/components/settings/UserEditDialog.tsx:80:7",
+			"data-uid": "src/components/settings/UserEditDialog.tsx:95:7",
 			"data-prohibitions": "[editContent]",
 			className: "sm:max-w-[425px]",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogHeader, {
-				"data-uid": "src/components/settings/UserEditDialog.tsx:81:9",
+				"data-uid": "src/components/settings/UserEditDialog.tsx:96:9",
 				"data-prohibitions": "[]",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogTitle, {
-					"data-uid": "src/components/settings/UserEditDialog.tsx:82:11",
+					"data-uid": "src/components/settings/UserEditDialog.tsx:97:11",
 					"data-prohibitions": "[]",
 					children: "Editar Usuário"
 				})
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-				"data-uid": "src/components/settings/UserEditDialog.tsx:84:9",
+				"data-uid": "src/components/settings/UserEditDialog.tsx:99:9",
 				"data-prohibitions": "[editContent]",
 				onSubmit: handleSubmit,
 				className: "space-y-4 py-4",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						"data-uid": "src/components/settings/UserEditDialog.tsx:85:11",
+						"data-uid": "src/components/settings/UserEditDialog.tsx:100:11",
 						"data-prohibitions": "[]",
 						className: "space-y-2",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
-							"data-uid": "src/components/settings/UserEditDialog.tsx:86:13",
+							"data-uid": "src/components/settings/UserEditDialog.tsx:101:13",
 							"data-prohibitions": "[]",
-							htmlFor: "name",
+							htmlFor: "edit-name",
 							children: "Nome Completo"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-							"data-uid": "src/components/settings/UserEditDialog.tsx:87:13",
+							"data-uid": "src/components/settings/UserEditDialog.tsx:102:13",
 							"data-prohibitions": "[editContent]",
-							id: "name",
-							value: formData.name,
-							onChange: (e) => setFormData({
-								...formData,
+							id: "edit-name",
+							value: safeName,
+							onChange: (e) => setFormData((prev) => ({
+								...prev,
 								name: e.target.value
-							}),
+							})),
 							placeholder: "Nome do usuário",
 							required: true
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						"data-uid": "src/components/settings/UserEditDialog.tsx:96:11",
+						"data-uid": "src/components/settings/UserEditDialog.tsx:111:11",
 						"data-prohibitions": "[]",
 						className: "space-y-2",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
-							"data-uid": "src/components/settings/UserEditDialog.tsx:97:13",
+							"data-uid": "src/components/settings/UserEditDialog.tsx:112:13",
 							"data-prohibitions": "[]",
-							htmlFor: "role",
+							htmlFor: "edit-role",
 							children: "Perfil de Acesso"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Select, {
-							"data-uid": "src/components/settings/UserEditDialog.tsx:98:13",
+							"data-uid": "src/components/settings/UserEditDialog.tsx:113:13",
 							"data-prohibitions": "[]",
-							value: formData.role,
-							onValueChange: (value) => setFormData({
-								...formData,
+							value: safeRole,
+							onValueChange: (value) => setFormData((prev) => ({
+								...prev,
 								role: value
-							}),
+							})),
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectTrigger, {
-								"data-uid": "src/components/settings/UserEditDialog.tsx:102:15",
+								"data-uid": "src/components/settings/UserEditDialog.tsx:117:15",
 								"data-prohibitions": "[]",
-								id: "role",
+								id: "edit-role",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectValue, {
-									"data-uid": "src/components/settings/UserEditDialog.tsx:103:17",
+									"data-uid": "src/components/settings/UserEditDialog.tsx:118:17",
 									"data-prohibitions": "[editContent]",
 									placeholder: "Selecione o perfil"
 								})
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(SelectContent, {
-								"data-uid": "src/components/settings/UserEditDialog.tsx:105:15",
+								"data-uid": "src/components/settings/UserEditDialog.tsx:120:15",
 								"data-prohibitions": "[]",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
-									"data-uid": "src/components/settings/UserEditDialog.tsx:106:17",
+									"data-uid": "src/components/settings/UserEditDialog.tsx:121:17",
 									"data-prohibitions": "[]",
 									value: "user",
 									children: "Colaborador (Padrão)"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
-									"data-uid": "src/components/settings/UserEditDialog.tsx:107:17",
+									"data-uid": "src/components/settings/UserEditDialog.tsx:122:17",
 									"data-prohibitions": "[]",
 									value: "admin",
 									children: "Administrador"
@@ -76410,53 +76426,55 @@ function UserEditDialog({ user, open, onOpenChange, onSuccess }) {
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						"data-uid": "src/components/settings/UserEditDialog.tsx:112:11",
+						"data-uid": "src/components/settings/UserEditDialog.tsx:127:11",
 						"data-prohibitions": "[]",
 						className: "flex items-center justify-between rounded-lg border p-3 shadow-sm bg-slate-50/50 dark:bg-zinc-900/50",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/components/settings/UserEditDialog.tsx:113:13",
+							"data-uid": "src/components/settings/UserEditDialog.tsx:128:13",
 							"data-prohibitions": "[]",
 							className: "space-y-0.5",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
-								"data-uid": "src/components/settings/UserEditDialog.tsx:114:15",
+								"data-uid": "src/components/settings/UserEditDialog.tsx:129:15",
 								"data-prohibitions": "[]",
+								htmlFor: "edit-status",
 								children: "Status da Conta"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								"data-uid": "src/components/settings/UserEditDialog.tsx:115:15",
+								"data-uid": "src/components/settings/UserEditDialog.tsx:130:15",
 								"data-prohibitions": "[]",
 								className: "text-sm text-muted-foreground",
 								children: "Ative ou inative o acesso deste usuário."
 							})]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Switch, {
-							"data-uid": "src/components/settings/UserEditDialog.tsx:119:13",
+							"data-uid": "src/components/settings/UserEditDialog.tsx:134:13",
 							"data-prohibitions": "[editContent]",
-							checked: formData.is_active,
-							onCheckedChange: (checked) => setFormData({
-								...formData,
+							id: "edit-status",
+							checked: safeIsActive,
+							onCheckedChange: (checked) => setFormData((prev) => ({
+								...prev,
 								is_active: checked
-							}),
+							})),
 							className: "data-[state=checked]:bg-emerald-500"
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						"data-uid": "src/components/settings/UserEditDialog.tsx:126:11",
+						"data-uid": "src/components/settings/UserEditDialog.tsx:144:11",
 						"data-prohibitions": "[editContent]",
 						className: "flex justify-end gap-2 pt-4",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
-							"data-uid": "src/components/settings/UserEditDialog.tsx:127:13",
+							"data-uid": "src/components/settings/UserEditDialog.tsx:145:13",
 							"data-prohibitions": "[]",
 							type: "button",
 							variant: "outline",
 							onClick: () => onOpenChange(false),
 							children: "Cancelar"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
-							"data-uid": "src/components/settings/UserEditDialog.tsx:130:13",
+							"data-uid": "src/components/settings/UserEditDialog.tsx:148:13",
 							"data-prohibitions": "[editContent]",
 							type: "submit",
 							disabled: isLoading,
 							className: "bg-orange-500 hover:bg-orange-600 text-white",
 							children: [isLoading && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, {
-								"data-uid": "src/components/settings/UserEditDialog.tsx:135:29",
+								"data-uid": "src/components/settings/UserEditDialog.tsx:153:29",
 								"data-prohibitions": "[editContent]",
 								className: "w-4 h-4 mr-2 animate-spin"
 							}), "Salvar Alterações"]
@@ -79897,4 +79915,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowserRouter, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-D2UY11rZ.js.map
+//# sourceMappingURL=index-CBYOXBGJ.js.map

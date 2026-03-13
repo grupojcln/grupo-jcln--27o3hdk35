@@ -32,13 +32,20 @@ export function UserEditDialog({ user, open, onOpenChange, onSuccess }: UserEdit
     is_active: false,
   })
 
+  // Prevent crashes by ensuring valid defaults when data is missing or undefined
   useEffect(() => {
     if (user && open) {
       setFormData({
         name: user.name || '',
-        role: user.role || 'user',
-        is_active: user.is_active,
+        role: user.role === 'admin' ? 'admin' : 'user',
+        is_active: !!user.is_active,
       })
+    } else if (!open) {
+      // Clear form state when closing the dialog
+      const timer = setTimeout(() => {
+        setFormData({ name: '', role: 'user', is_active: false })
+      }, 300)
+      return () => clearTimeout(timer)
     }
   }, [user, open])
 
@@ -47,24 +54,19 @@ export function UserEditDialog({ user, open, onOpenChange, onSuccess }: UserEdit
     if (!user) return
 
     setIsLoading(true)
-    const { error } = await supabase
-      .from('profiles')
-      .update({
-        name: formData.name,
-        role: formData.role,
-        is_active: formData.is_active,
-      })
-      .eq('id', user.id)
 
-    setIsLoading(false)
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .update({
+          name: formData.name,
+          role: formData.role,
+          is_active: formData.is_active,
+        })
+        .eq('id', user.id)
 
-    if (error) {
-      toast({
-        title: 'Erro ao atualizar',
-        description: 'Não foi possível salvar as alterações.',
-        variant: 'destructive',
-      })
-    } else {
+      if (error) throw error
+
       toast({
         title: 'Usuário atualizado',
         description: 'As informações foram salvas com sucesso.',
@@ -72,8 +74,21 @@ export function UserEditDialog({ user, open, onOpenChange, onSuccess }: UserEdit
       })
       onSuccess()
       onOpenChange(false)
+    } catch (error: any) {
+      toast({
+        title: 'Erro ao atualizar',
+        description: error.message || 'Não foi possível salvar as alterações. Tente novamente.',
+        variant: 'destructive',
+      })
+    } finally {
+      setIsLoading(false)
     }
   }
+
+  // Double-check values to guarantee UI components don't receive invalid props and crash
+  const safeName = formData.name || ''
+  const safeRole = ['admin', 'user'].includes(formData.role) ? formData.role : 'user'
+  const safeIsActive = !!formData.is_active
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -83,23 +98,23 @@ export function UserEditDialog({ user, open, onOpenChange, onSuccess }: UserEdit
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4 py-4">
           <div className="space-y-2">
-            <Label htmlFor="name">Nome Completo</Label>
+            <Label htmlFor="edit-name">Nome Completo</Label>
             <Input
-              id="name"
-              value={formData.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+              id="edit-name"
+              value={safeName}
+              onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
               placeholder="Nome do usuário"
               required
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="role">Perfil de Acesso</Label>
+            <Label htmlFor="edit-role">Perfil de Acesso</Label>
             <Select
-              value={formData.role}
-              onValueChange={(value) => setFormData({ ...formData, role: value })}
+              value={safeRole}
+              onValueChange={(value) => setFormData((prev) => ({ ...prev, role: value }))}
             >
-              <SelectTrigger id="role">
+              <SelectTrigger id="edit-role">
                 <SelectValue placeholder="Selecione o perfil" />
               </SelectTrigger>
               <SelectContent>
@@ -111,14 +126,17 @@ export function UserEditDialog({ user, open, onOpenChange, onSuccess }: UserEdit
 
           <div className="flex items-center justify-between rounded-lg border p-3 shadow-sm bg-slate-50/50 dark:bg-zinc-900/50">
             <div className="space-y-0.5">
-              <Label>Status da Conta</Label>
+              <Label htmlFor="edit-status">Status da Conta</Label>
               <p className="text-sm text-muted-foreground">
                 Ative ou inative o acesso deste usuário.
               </p>
             </div>
             <Switch
-              checked={formData.is_active}
-              onCheckedChange={(checked) => setFormData({ ...formData, is_active: checked })}
+              id="edit-status"
+              checked={safeIsActive}
+              onCheckedChange={(checked) =>
+                setFormData((prev) => ({ ...prev, is_active: checked }))
+              }
               className="data-[state=checked]:bg-emerald-500"
             />
           </div>
