@@ -1,6 +1,6 @@
 import { Transaction, Unit, AppUser, Contact, SystemLog } from '@/types'
 
-const CLOUD_DELAY = 200
+const CLOUD_DELAY = 400
 
 const INITIAL_UNITS: Unit[] = [
   {
@@ -57,17 +57,37 @@ const INITIAL_USERS: AppUser[] = [
     status: 'active',
     createdAt: new Date().toISOString(),
   },
+  {
+    id: 'admin-2',
+    name: 'Gabriel',
+    email: 'gabriel@grupojcln.com',
+    password: 'C@zuz@8$',
+    role: 'Administrador',
+    status: 'active',
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: 'admin-3',
+    name: 'Juliana',
+    email: 'juliana@grupojcln.com',
+    password: 'C@zuz@8$',
+    role: 'Administrador',
+    status: 'active',
+    createdAt: new Date().toISOString(),
+  },
 ]
 
 class MockCloud {
   private channel = new BroadcastChannel('jcln-cloud-sync')
 
   constructor() {
-    if (!localStorage.getItem('cloud_units')) this.set('units', INITIAL_UNITS, false)
-    if (!localStorage.getItem('cloud_users')) this.set('users', INITIAL_USERS, false)
+    if (!localStorage.getItem('cloud_units')) this.setCloud('units', INITIAL_UNITS)
+    if (!localStorage.getItem('cloud_users')) this.setCloud('users', INITIAL_USERS)
+
+    window.addEventListener('online', () => this.syncQueue())
   }
 
-  private get<T>(key: string, defaultValue: T): T {
+  private getCloud<T>(key: string, defaultValue: T): T {
     try {
       const saved = localStorage.getItem(`cloud_${key}`)
       return saved ? JSON.parse(saved) : defaultValue
@@ -76,12 +96,61 @@ class MockCloud {
     }
   }
 
-  private set<T>(key: string, value: T, notify = true) {
+  private setCloud<T>(key: string, value: T) {
     localStorage.setItem(`cloud_${key}`, JSON.stringify(value))
-    if (notify) {
-      this.channel.postMessage({ key })
-      window.dispatchEvent(new CustomEvent('cloud-sync-local', { detail: { key } }))
+    this.channel.postMessage({ key })
+    window.dispatchEvent(new CustomEvent('cloud-sync-local', { detail: { key } }))
+  }
+
+  private getCache<T>(key: string, defaultValue: T): T {
+    try {
+      const saved = localStorage.getItem(`cache_${key}`)
+      return saved ? JSON.parse(saved) : defaultValue
+    } catch {
+      return defaultValue
     }
+  }
+
+  private setCache<T>(key: string, value: T) {
+    localStorage.setItem(`cache_${key}`, JSON.stringify(value))
+  }
+
+  private getQueue(): { key: string; data: any }[] {
+    try {
+      const saved = localStorage.getItem('sync_queue')
+      return saved ? JSON.parse(saved) : []
+    } catch {
+      return []
+    }
+  }
+
+  private addToQueue(key: string, data: any) {
+    const q = this.getQueue()
+    q.push({ key, data })
+    localStorage.setItem('sync_queue', JSON.stringify(q))
+  }
+
+  private clearQueue() {
+    localStorage.removeItem('sync_queue')
+  }
+
+  async syncQueue() {
+    const q = this.getQueue()
+    if (q.length === 0) return
+
+    await this.delay(1000)
+
+    const latestState: Record<string, any> = {}
+    for (const item of q) {
+      latestState[item.key] = item.data
+    }
+
+    for (const [key, data] of Object.entries(latestState)) {
+      this.setCloud(key, data)
+    }
+
+    this.clearQueue()
+    window.dispatchEvent(new CustomEvent('sync-completed'))
   }
 
   subscribe(callback: (key: string) => void) {
@@ -97,62 +166,74 @@ class MockCloud {
     }
   }
 
-  private async delay() {
-    await new Promise((r) => setTimeout(r, CLOUD_DELAY))
+  private async delay(ms = CLOUD_DELAY) {
+    await new Promise((r) => setTimeout(r, ms))
+  }
+
+  private async readData<T>(key: string, defaultVal: T): Promise<T> {
+    if (navigator.onLine) {
+      await this.delay()
+      const data = this.getCloud(key, defaultVal)
+      this.setCache(key, data)
+      return data
+    } else {
+      return this.getCache(key, this.getCloud(key, defaultVal))
+    }
+  }
+
+  private async writeData<T>(key: string, value: T) {
+    this.setCache(key, value)
+
+    if (navigator.onLine) {
+      await this.delay()
+      this.setCloud(key, value)
+    } else {
+      this.addToQueue(key, value)
+      this.channel.postMessage({ key })
+      window.dispatchEvent(new CustomEvent('cloud-sync-local', { detail: { key } }))
+    }
   }
 
   async getTransactions() {
-    await this.delay()
-    return this.get<Transaction[]>('transactions', [])
+    return this.readData<Transaction[]>('transactions', [])
   }
   async setTransactions(txs: Transaction[]) {
-    await this.delay()
-    this.set('transactions', txs)
+    return this.writeData('transactions', txs)
   }
 
   async getUnits() {
-    await this.delay()
-    return this.get<Unit[]>('units', INITIAL_UNITS)
+    return this.readData<Unit[]>('units', INITIAL_UNITS)
   }
   async setUnits(units: Unit[]) {
-    await this.delay()
-    this.set('units', units)
+    return this.writeData('units', units)
   }
 
   async getUsers() {
-    await this.delay()
-    return this.get<AppUser[]>('users', INITIAL_USERS)
+    return this.readData<AppUser[]>('users', INITIAL_USERS)
   }
   async setUsers(users: AppUser[]) {
-    await this.delay()
-    this.set('users', users)
+    return this.writeData('users', users)
   }
 
   async getContacts() {
-    await this.delay()
-    return this.get<Contact[]>('contacts', [])
+    return this.readData<Contact[]>('contacts', [])
   }
   async setContacts(contacts: Contact[]) {
-    await this.delay()
-    this.set('contacts', contacts)
+    return this.writeData('contacts', contacts)
   }
 
   async getAppLogo() {
-    await this.delay()
-    return this.get<string | null>('appLogo', null)
+    return this.readData<string | null>('appLogo', null)
   }
   async setAppLogo(logo: string | null) {
-    await this.delay()
-    this.set('appLogo', logo)
+    return this.writeData('appLogo', logo)
   }
 
   async getLogs() {
-    await this.delay()
-    return this.get<SystemLog[]>('logs', [])
+    return this.readData<SystemLog[]>('logs', [])
   }
   async setLogs(logs: SystemLog[]) {
-    await this.delay()
-    this.set('logs', logs)
+    return this.writeData('logs', logs)
   }
 }
 

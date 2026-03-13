@@ -19297,6 +19297,10 @@ var CircleUser = createLucideIcon("circle-user", [
 		key: "154egf"
 	}]
 ]);
+var Cloud = createLucideIcon("cloud", [["path", {
+	d: "M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z",
+	key: "p7xjir"
+}]]);
 var Contact = createLucideIcon("contact", [
 	["path", {
 		d: "M16 2v2",
@@ -19537,6 +19541,36 @@ var Wallet = createLucideIcon("wallet", [["path", {
 	d: "M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4",
 	key: "xoc0q4"
 }]]);
+var WifiOff = createLucideIcon("wifi-off", [
+	["path", {
+		d: "M12 20h.01",
+		key: "zekei9"
+	}],
+	["path", {
+		d: "M8.5 16.429a5 5 0 0 1 7 0",
+		key: "1bycff"
+	}],
+	["path", {
+		d: "M5 12.859a10 10 0 0 1 5.17-2.69",
+		key: "1dl1wf"
+	}],
+	["path", {
+		d: "M19 12.859a10 10 0 0 0-2.007-1.523",
+		key: "4k23kn"
+	}],
+	["path", {
+		d: "M2 8.82a15 15 0 0 1 4.177-2.643",
+		key: "1grhjp"
+	}],
+	["path", {
+		d: "M22 8.82a15 15 0 0 0-11.288-3.764",
+		key: "z3jwby"
+	}],
+	["path", {
+		d: "m2 2 20 20",
+		key: "1ooewy"
+	}]
+]);
 var X = createLucideIcon("x", [["path", {
 	d: "M18 6 6 18",
 	key: "1bl5f8"
@@ -24544,7 +24578,7 @@ var CardFooter = import_react.forwardRef(({ className, ...props }, ref) => /* @_
 CardFooter.displayName = "CardFooter";
 //#endregion
 //#region src/lib/mockCloud.ts
-var CLOUD_DELAY = 200;
+var CLOUD_DELAY = 400;
 var INITIAL_UNITS = [
 	{
 		id: "unit-3",
@@ -24589,22 +24623,43 @@ var INITIAL_UNITS = [
 		logo: "https://img.usecurling.com/i?q=office&shape=fill&color=gray"
 	}
 ];
-var INITIAL_USERS = [{
-	id: "admin-1",
-	name: "Cazuza Neto",
-	email: "cazuzaneto@hotmail.com",
-	password: "C@zuz@8$",
-	role: "Administrador",
-	status: "active",
-	createdAt: (/* @__PURE__ */ new Date()).toISOString()
-}];
+var INITIAL_USERS = [
+	{
+		id: "admin-1",
+		name: "Cazuza Neto",
+		email: "cazuzaneto@hotmail.com",
+		password: "C@zuz@8$",
+		role: "Administrador",
+		status: "active",
+		createdAt: (/* @__PURE__ */ new Date()).toISOString()
+	},
+	{
+		id: "admin-2",
+		name: "Gabriel",
+		email: "gabriel@grupojcln.com",
+		password: "C@zuz@8$",
+		role: "Administrador",
+		status: "active",
+		createdAt: (/* @__PURE__ */ new Date()).toISOString()
+	},
+	{
+		id: "admin-3",
+		name: "Juliana",
+		email: "juliana@grupojcln.com",
+		password: "C@zuz@8$",
+		role: "Administrador",
+		status: "active",
+		createdAt: (/* @__PURE__ */ new Date()).toISOString()
+	}
+];
 var MockCloud = class {
 	channel = new BroadcastChannel("jcln-cloud-sync");
 	constructor() {
-		if (!localStorage.getItem("cloud_units")) this.set("units", INITIAL_UNITS, false);
-		if (!localStorage.getItem("cloud_users")) this.set("users", INITIAL_USERS, false);
+		if (!localStorage.getItem("cloud_units")) this.setCloud("units", INITIAL_UNITS);
+		if (!localStorage.getItem("cloud_users")) this.setCloud("users", INITIAL_USERS);
+		window.addEventListener("online", () => this.syncQueue());
 	}
-	get(key, defaultValue) {
+	getCloud(key, defaultValue) {
 		try {
 			const saved = localStorage.getItem(`cloud_${key}`);
 			return saved ? JSON.parse(saved) : defaultValue;
@@ -24612,12 +24667,50 @@ var MockCloud = class {
 			return defaultValue;
 		}
 	}
-	set(key, value, notify = true) {
+	setCloud(key, value) {
 		localStorage.setItem(`cloud_${key}`, JSON.stringify(value));
-		if (notify) {
-			this.channel.postMessage({ key });
-			window.dispatchEvent(new CustomEvent("cloud-sync-local", { detail: { key } }));
+		this.channel.postMessage({ key });
+		window.dispatchEvent(new CustomEvent("cloud-sync-local", { detail: { key } }));
+	}
+	getCache(key, defaultValue) {
+		try {
+			const saved = localStorage.getItem(`cache_${key}`);
+			return saved ? JSON.parse(saved) : defaultValue;
+		} catch {
+			return defaultValue;
 		}
+	}
+	setCache(key, value) {
+		localStorage.setItem(`cache_${key}`, JSON.stringify(value));
+	}
+	getQueue() {
+		try {
+			const saved = localStorage.getItem("sync_queue");
+			return saved ? JSON.parse(saved) : [];
+		} catch {
+			return [];
+		}
+	}
+	addToQueue(key, data) {
+		const q = this.getQueue();
+		q.push({
+			key,
+			data
+		});
+		localStorage.setItem("sync_queue", JSON.stringify(q));
+	}
+	clearQueue() {
+		localStorage.removeItem("sync_queue");
+	}
+	async syncQueue() {
+		const q = this.getQueue();
+		if (q.length === 0) return;
+		await this.delay(1e3);
+		const latestState = {};
+		for (const item of q) latestState[item.key] = item.data;
+		for (const [key, data] of Object.entries(latestState)) this.setCloud(key, data);
+		this.clearQueue();
+		window.dispatchEvent(new CustomEvent("sync-completed"));
 	}
 	subscribe(callback) {
 		const handleMessage = (e) => callback(e.data.key);
@@ -24629,56 +24722,63 @@ var MockCloud = class {
 			window.removeEventListener("cloud-sync-local", handleLocal);
 		};
 	}
-	async delay() {
-		await new Promise((r) => setTimeout(r, CLOUD_DELAY));
+	async delay(ms = CLOUD_DELAY) {
+		await new Promise((r) => setTimeout(r, ms));
+	}
+	async readData(key, defaultVal) {
+		if (navigator.onLine) {
+			await this.delay();
+			const data = this.getCloud(key, defaultVal);
+			this.setCache(key, data);
+			return data;
+		} else return this.getCache(key, this.getCloud(key, defaultVal));
+	}
+	async writeData(key, value) {
+		this.setCache(key, value);
+		if (navigator.onLine) {
+			await this.delay();
+			this.setCloud(key, value);
+		} else {
+			this.addToQueue(key, value);
+			this.channel.postMessage({ key });
+			window.dispatchEvent(new CustomEvent("cloud-sync-local", { detail: { key } }));
+		}
 	}
 	async getTransactions() {
-		await this.delay();
-		return this.get("transactions", []);
+		return this.readData("transactions", []);
 	}
 	async setTransactions(txs) {
-		await this.delay();
-		this.set("transactions", txs);
+		return this.writeData("transactions", txs);
 	}
 	async getUnits() {
-		await this.delay();
-		return this.get("units", INITIAL_UNITS);
+		return this.readData("units", INITIAL_UNITS);
 	}
 	async setUnits(units) {
-		await this.delay();
-		this.set("units", units);
+		return this.writeData("units", units);
 	}
 	async getUsers() {
-		await this.delay();
-		return this.get("users", INITIAL_USERS);
+		return this.readData("users", INITIAL_USERS);
 	}
 	async setUsers(users) {
-		await this.delay();
-		this.set("users", users);
+		return this.writeData("users", users);
 	}
 	async getContacts() {
-		await this.delay();
-		return this.get("contacts", []);
+		return this.readData("contacts", []);
 	}
 	async setContacts(contacts) {
-		await this.delay();
-		this.set("contacts", contacts);
+		return this.writeData("contacts", contacts);
 	}
 	async getAppLogo() {
-		await this.delay();
-		return this.get("appLogo", null);
+		return this.readData("appLogo", null);
 	}
 	async setAppLogo(logo) {
-		await this.delay();
-		this.set("appLogo", logo);
+		return this.writeData("appLogo", logo);
 	}
 	async getLogs() {
-		await this.delay();
-		return this.get("logs", []);
+		return this.readData("logs", []);
 	}
 	async setLogs(logs) {
-		await this.delay();
-		this.set("logs", logs);
+		return this.writeData("logs", logs);
 	}
 };
 var mockCloud = new MockCloud();
@@ -71079,22 +71179,6 @@ function Login() {
 		e.preventDefault();
 		if (isLoading) return;
 		const foundUser = users.find((u) => u.email.toLowerCase() === email.toLowerCase());
-		if (email.toLowerCase() === "cazuzaneto@hotmail.com") if (password === "C@zuz@8$") {
-			login({
-				id: foundUser?.id || "admin-1",
-				name: foundUser?.name || "Cazuza Neto",
-				email: "Cazuzaneto@hotmail.com"
-			});
-			navigate("/");
-			return;
-		} else {
-			toast({
-				title: "Acesso Negado",
-				description: "Senha incorreta.",
-				variant: "destructive"
-			});
-			return;
-		}
 		if (!foundUser) {
 			toast({
 				title: "Acesso Negado",
@@ -71135,72 +71219,72 @@ function Login() {
 		navigate("/");
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		"data-uid": "src/pages/Login.tsx:77:5",
+		"data-uid": "src/pages/Login.tsx:62:5",
 		"data-prohibitions": "[editContent]",
 		className: "min-h-screen flex items-center justify-center bg-slate-50 dark:bg-black p-4 animate-fade-in",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Card, {
-			"data-uid": "src/pages/Login.tsx:78:7",
+			"data-uid": "src/pages/Login.tsx:63:7",
 			"data-prohibitions": "[editContent]",
 			className: "w-full max-w-md shadow-lg border-t-4 border-t-primary dark:bg-zinc-950",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardHeader, {
-				"data-uid": "src/pages/Login.tsx:79:9",
+				"data-uid": "src/pages/Login.tsx:64:9",
 				"data-prohibitions": "[editContent]",
 				className: "text-center space-y-2",
 				children: [
 					appLogo ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						"data-uid": "src/pages/Login.tsx:81:13",
+						"data-uid": "src/pages/Login.tsx:66:13",
 						"data-prohibitions": "[]",
 						className: "w-20 h-20 mx-auto mb-2 rounded-xl overflow-hidden border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-							"data-uid": "src/pages/Login.tsx:82:15",
+							"data-uid": "src/pages/Login.tsx:67:15",
 							"data-prohibitions": "[editContent]",
 							src: appLogo,
 							alt: "Grupo JCLN Logo",
 							className: "w-full h-full object-contain p-2"
 						})
 					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						"data-uid": "src/pages/Login.tsx:89:13",
+						"data-uid": "src/pages/Login.tsx:74:13",
 						"data-prohibitions": "[]",
 						className: "w-16 h-16 bg-black rounded-full flex items-center justify-center mx-auto mb-2 border-2 border-primary",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							"data-uid": "src/pages/Login.tsx:90:15",
+							"data-uid": "src/pages/Login.tsx:75:15",
 							"data-prohibitions": "[]",
 							className: "text-primary font-bold text-3xl",
 							children: "J"
 						})
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardTitle, {
-						"data-uid": "src/pages/Login.tsx:93:11",
+						"data-uid": "src/pages/Login.tsx:78:11",
 						"data-prohibitions": "[]",
 						className: "text-2xl font-bold",
 						children: "GRUPO JCLN"
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardDescription, {
-						"data-uid": "src/pages/Login.tsx:94:11",
+						"data-uid": "src/pages/Login.tsx:79:11",
 						"data-prohibitions": "[]",
 						children: "Acesse a plataforma de gestão financeira."
 					})
 				]
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardContent, {
-				"data-uid": "src/pages/Login.tsx:96:9",
+				"data-uid": "src/pages/Login.tsx:81:9",
 				"data-prohibitions": "[editContent]",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-					"data-uid": "src/pages/Login.tsx:97:11",
+					"data-uid": "src/pages/Login.tsx:82:11",
 					"data-prohibitions": "[editContent]",
 					onSubmit: handleLogin,
 					className: "space-y-4",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/pages/Login.tsx:98:13",
+							"data-uid": "src/pages/Login.tsx:83:13",
 							"data-prohibitions": "[]",
 							className: "space-y-2 text-left",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
-								"data-uid": "src/pages/Login.tsx:99:15",
+								"data-uid": "src/pages/Login.tsx:84:15",
 								"data-prohibitions": "[]",
 								htmlFor: "email",
 								children: "E-mail de Acesso"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-								"data-uid": "src/pages/Login.tsx:100:15",
+								"data-uid": "src/pages/Login.tsx:85:15",
 								"data-prohibitions": "[editContent]",
 								id: "email",
 								type: "email",
@@ -71211,16 +71295,16 @@ function Login() {
 							})]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/pages/Login.tsx:109:13",
+							"data-uid": "src/pages/Login.tsx:94:13",
 							"data-prohibitions": "[]",
 							className: "space-y-2 text-left",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
-								"data-uid": "src/pages/Login.tsx:110:15",
+								"data-uid": "src/pages/Login.tsx:95:15",
 								"data-prohibitions": "[]",
 								htmlFor: "password",
 								children: "Senha"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-								"data-uid": "src/pages/Login.tsx:111:15",
+								"data-uid": "src/pages/Login.tsx:96:15",
 								"data-prohibitions": "[editContent]",
 								id: "password",
 								type: "password",
@@ -71230,7 +71314,7 @@ function Login() {
 							})]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
-							"data-uid": "src/pages/Login.tsx:119:13",
+							"data-uid": "src/pages/Login.tsx:104:13",
 							"data-prohibitions": "[editContent]",
 							type: "submit",
 							disabled: isLoading,
@@ -71238,14 +71322,14 @@ function Login() {
 							children: isLoading ? "Conectando à Nuvem..." : "Entrar"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/pages/Login.tsx:126:13",
+							"data-uid": "src/pages/Login.tsx:111:13",
 							"data-prohibitions": "[]",
 							className: "text-center text-sm text-slate-500 pt-4",
 							children: [
 								"Não possui conta?",
 								" ",
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link, {
-									"data-uid": "src/pages/Login.tsx:128:15",
+									"data-uid": "src/pages/Login.tsx:113:15",
 									"data-prohibitions": "[]",
 									to: "/register",
 									className: "text-primary hover:underline font-medium",
@@ -72389,6 +72473,8 @@ function AppHeader() {
 function Layout() {
 	const { users } = useSettingsStore();
 	const { toast } = useToast();
+	const [isOnline, setIsOnline] = (0, import_react.useState)(navigator.onLine);
+	const [isSyncing, setIsSyncing] = (0, import_react.useState)(false);
 	const prevUsersRef = (0, import_react.useRef)(users);
 	(0, import_react.useEffect)(() => {
 		if (prevUsersRef.current.length > 0 && users.length > prevUsersRef.current.length) {
@@ -72402,37 +72488,83 @@ function Layout() {
 		}
 		prevUsersRef.current = users;
 	}, [users, toast]);
+	(0, import_react.useEffect)(() => {
+		const handleOnline = () => {
+			setIsOnline(true);
+			setIsSyncing(true);
+		};
+		const handleOffline = () => setIsOnline(false);
+		const handleSyncComplete = () => {
+			setIsSyncing(false);
+			toast({
+				title: "Sincronização Concluída",
+				description: "Todos os seus dados offline foram enviados para a nuvem.",
+				className: "border-emerald-500"
+			});
+		};
+		window.addEventListener("online", handleOnline);
+		window.addEventListener("offline", handleOffline);
+		window.addEventListener("sync-completed", handleSyncComplete);
+		return () => {
+			window.removeEventListener("online", handleOnline);
+			window.removeEventListener("offline", handleOffline);
+			window.removeEventListener("sync-completed", handleSyncComplete);
+		};
+	}, [toast]);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarProvider, {
-		"data-uid": "src/components/Layout.tsx:34:5",
-		"data-prohibitions": "[]",
+		"data-uid": "src/components/Layout.tsx:63:5",
+		"data-prohibitions": "[editContent]",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			"data-uid": "src/components/Layout.tsx:35:7",
-			"data-prohibitions": "[]",
+			"data-uid": "src/components/Layout.tsx:64:7",
+			"data-prohibitions": "[editContent]",
 			className: "flex min-h-screen w-full bg-slate-50/50 dark:bg-slate-950 text-slate-900 dark:text-slate-50",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppSidebar, {
-				"data-uid": "src/components/Layout.tsx:36:9",
+				"data-uid": "src/components/Layout.tsx:65:9",
 				"data-prohibitions": "[editContent]"
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				"data-uid": "src/components/Layout.tsx:37:9",
-				"data-prohibitions": "[]",
+				"data-uid": "src/components/Layout.tsx:66:9",
+				"data-prohibitions": "[editContent]",
 				className: "flex-1 flex flex-col min-w-0 overflow-hidden",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppHeader, {
-					"data-uid": "src/components/Layout.tsx:38:11",
-					"data-prohibitions": "[editContent]"
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
-					"data-uid": "src/components/Layout.tsx:39:11",
-					"data-prohibitions": "[]",
-					className: "flex-1 overflow-auto p-4 md:p-6 lg:p-8 relative",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						"data-uid": "src/components/Layout.tsx:40:13",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppHeader, {
+						"data-uid": "src/components/Layout.tsx:67:11",
+						"data-prohibitions": "[editContent]"
+					}),
+					!isOnline && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						"data-uid": "src/components/Layout.tsx:70:13",
 						"data-prohibitions": "[]",
-						className: "mx-auto max-w-7xl w-full animate-fade-in-up",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Outlet, {
-							"data-uid": "src/components/Layout.tsx:41:15",
-							"data-prohibitions": "[editContent]"
+						className: "bg-amber-500 text-amber-950 px-4 py-2 flex items-center justify-center gap-2 text-sm font-medium shrink-0 shadow-inner animate-fade-in-down",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(WifiOff, {
+							"data-uid": "src/components/Layout.tsx:71:15",
+							"data-prohibitions": "[editContent]",
+							className: "w-4 h-4"
+						}), "Você está offline. As alterações serão salvas localmente e sincronizadas com a nuvem quando a conexão retornar."]
+					}),
+					isSyncing && isOnline && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						"data-uid": "src/components/Layout.tsx:77:13",
+						"data-prohibitions": "[]",
+						className: "bg-blue-500 text-white px-4 py-2 flex items-center justify-center gap-2 text-sm font-medium shrink-0 shadow-inner animate-fade-in-down",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Cloud, {
+							"data-uid": "src/components/Layout.tsx:78:15",
+							"data-prohibitions": "[editContent]",
+							className: "w-4 h-4 animate-pulse"
+						}), "Sincronizando seus dados com a nuvem..."]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
+						"data-uid": "src/components/Layout.tsx:83:11",
+						"data-prohibitions": "[]",
+						className: "flex-1 overflow-auto p-4 md:p-6 lg:p-8 relative",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							"data-uid": "src/components/Layout.tsx:84:13",
+							"data-prohibitions": "[]",
+							className: "mx-auto max-w-7xl w-full animate-fade-in-up",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Outlet, {
+								"data-uid": "src/components/Layout.tsx:85:15",
+								"data-prohibitions": "[editContent]"
+							})
 						})
 					})
-				})]
+				]
 			})]
 		})
 	});
@@ -72610,4 +72742,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowserRouter, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-DTHVBRFY.js.map
+//# sourceMappingURL=index-bJ_EdIhZ.js.map
