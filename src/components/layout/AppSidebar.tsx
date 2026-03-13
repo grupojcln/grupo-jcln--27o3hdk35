@@ -15,6 +15,7 @@ import { LayoutDashboard, FileText, LogOut, Settings } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import useAuthStore from '@/stores/useAuthStore'
 import useSettingsStore from '@/stores/useSettingsStore'
+import { CloudImage } from '@/components/ui/cloud-image'
 
 export function AppSidebar() {
   const location = useLocation()
@@ -32,7 +33,11 @@ export function AppSidebar() {
         <div className="flex items-center gap-2 font-bold text-xl text-slate-800 dark:text-white">
           {appLogo ? (
             <div className="w-8 h-8 rounded-md overflow-hidden flex items-center justify-center border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-sm">
-              <img src={appLogo} alt="Logo" className="w-full h-full object-contain p-1" />
+              <CloudImage
+                src={appLogo}
+                fallbackText="J"
+                className="w-full h-full object-contain p-1"
+              />
             </div>
           ) : (
             <div className="w-8 h-8 rounded-md bg-black flex items-center justify-center text-orange-500 border border-orange-500 shadow-sm">
@@ -69,7 +74,23 @@ export function AppSidebar() {
                   <SidebarMenuItem key={unit.id}>
                     <SidebarMenuButton asChild isActive={isActive}>
                       <Link to={`/unidade/${unit.id}`}>
-                        <img src={unit.logo} alt={unit.name} className="w-4 h-4 object-contain" />
+                        <div className="w-4 h-4 flex items-center justify-center shrink-0 rounded-[3px] overflow-hidden bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700">
+                          {unit.logo_url ? (
+                            <CloudImage
+                              src={unit.logo_url}
+                              version={unit.logo_versao}
+                              fallbackText={unit.shortName.charAt(0)}
+                              className="w-full h-full object-contain"
+                            />
+                          ) : (
+                            <div
+                              className="w-full h-full flex items-center justify-center text-[8px] font-bold text-white"
+                              style={{ backgroundColor: unit.color || '#f97316' }}
+                            >
+                              {unit.shortName.charAt(0)}
+                            </div>
+                          )}
+                        </div>
                         <span
                           className={cn(
                             isActive && 'font-semibold text-orange-600 dark:text-orange-400',

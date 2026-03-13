@@ -70237,7 +70237,7 @@ function UsersTab() {
 }
 //#endregion
 //#region src/components/settings/VisualIdentityTab.tsx
-var resizeImageToBlob = (file, maxWidth, maxHeight) => {
+var resizeImageToBlob$1 = (file, maxWidth, maxHeight) => {
 	return new Promise((resolve, reject) => {
 		const reader = new FileReader();
 		reader.readAsDataURL(file);
@@ -70278,7 +70278,7 @@ function VisualIdentityTab() {
 		const file = e.target.files?.[0];
 		if (file) try {
 			setIsUploading(true);
-			await setAppLogo(`${await uploadFileToCloud(await resizeImageToBlob(file, 512, 512), "app_logo")}?v=${Date.now()}`);
+			await setAppLogo(`${await uploadFileToCloud(await resizeImageToBlob$1(file, 512, 512), "app_logo")}?v=${Date.now()}`);
 		} catch (error) {
 			console.error("Error uploading image", error);
 		} finally {
@@ -70646,247 +70646,319 @@ function ContactsTab() {
 }
 //#endregion
 //#region src/components/settings/CompanyDialog.tsx
+var resizeImageToBlob = (file, maxWidth, maxHeight) => {
+	return new Promise((resolve, reject) => {
+		const reader = new FileReader();
+		reader.readAsDataURL(file);
+		reader.onload = (event) => {
+			const img = new Image();
+			img.src = event.target?.result;
+			img.onload = () => {
+				const canvas = document.createElement("canvas");
+				let width = img.width;
+				let height = img.height;
+				if (width > height) {
+					if (width > maxWidth) {
+						height = Math.round(height * maxWidth / width);
+						width = maxWidth;
+					}
+				} else if (height > maxHeight) {
+					width = Math.round(width * maxHeight / height);
+					height = maxHeight;
+				}
+				canvas.width = width;
+				canvas.height = height;
+				canvas.getContext("2d")?.drawImage(img, 0, 0, width, height);
+				canvas.toBlob((blob) => {
+					if (blob) resolve(blob);
+					else reject(/* @__PURE__ */ new Error("Canvas to Blob failed"));
+				}, "image/webp", .8);
+			};
+			img.onerror = (error) => reject(error);
+		};
+		reader.onerror = (error) => reject(error);
+	});
+};
 function CompanyDialog({ open, onOpenChange, unitToEdit }) {
 	const { addUnit, updateUnit } = useSettingsStore();
-	const [name, setName] = (0, import_react.useState)("");
-	const [shortName, setShortName] = (0, import_react.useState)("");
-	const [logoUrl, setLogoUrl] = (0, import_react.useState)("");
-	const [logoVersao, setLogoVersao] = (0, import_react.useState)("");
-	const [color, setColor] = (0, import_react.useState)("bg-orange-500");
-	const [isSaving, setIsSaving] = (0, import_react.useState)(false);
-	const [selectedFile, setSelectedFile] = (0, import_react.useState)(null);
-	const [previewUrl, setPreviewUrl] = (0, import_react.useState)("");
+	const [formData, setFormData] = (0, import_react.useState)({
+		name: "",
+		shortName: "",
+		color: "#f97316",
+		logo_url: "",
+		logo_versao: ""
+	});
+	const [isUploading, setIsUploading] = (0, import_react.useState)(false);
 	const fileInputRef = (0, import_react.useRef)(null);
 	(0, import_react.useEffect)(() => {
-		if (unitToEdit) {
-			setName(unitToEdit.name);
-			setShortName(unitToEdit.shortName);
-			setLogoUrl(unitToEdit.logo_url || "");
-			setLogoVersao(unitToEdit.logo_versao || "");
-			setColor(unitToEdit.color);
-		} else {
-			setName("");
-			setShortName("");
-			setLogoUrl("");
-			setLogoVersao("");
-			setColor("bg-orange-500");
-		}
-		setSelectedFile(null);
-		setPreviewUrl("");
+		if (unitToEdit) setFormData({ ...unitToEdit });
+		else setFormData({
+			name: "",
+			shortName: "",
+			color: "#f97316",
+			logo_url: "",
+			logo_versao: ""
+		});
 	}, [unitToEdit, open]);
-	const handleSave = async () => {
-		setIsSaving(true);
-		try {
-			let finalUrl = logoUrl;
-			let finalVersao = logoVersao;
-			if (selectedFile) {
-				finalUrl = await uploadFileToCloud(selectedFile, name);
-				finalVersao = (/* @__PURE__ */ new Date()).toISOString();
-			} else if (!logoUrl && unitToEdit?.logo_url) finalVersao = (/* @__PURE__ */ new Date()).toISOString();
-			const unitData = {
-				name,
-				shortName,
-				color,
-				logo_url: finalUrl,
-				logo_versao: finalVersao || (/* @__PURE__ */ new Date()).toISOString()
-			};
-			if (unitToEdit) await updateUnit(unitToEdit.id, unitData);
-			else await addUnit(unitData);
-			onOpenChange(false);
-		} finally {
-			setIsSaving(false);
-		}
-	};
-	const handleFileChange = (e) => {
+	const handleLogoUpload = async (e) => {
 		const file = e.target.files?.[0];
-		if (file) {
-			if (file.size > 5 * 1024 * 1024) {
-				alert("O arquivo deve ter no máximo 5MB.");
-				if (fileInputRef.current) fileInputRef.current.value = "";
-				return;
-			}
-			const reader = new FileReader();
-			reader.onloadend = () => {
-				const img = new Image();
-				img.onload = () => {
-					const canvas = document.createElement("canvas");
-					let width = img.width;
-					let height = img.height;
-					const MAX_SIZE = 400;
-					if (width > height) {
-						if (width > MAX_SIZE) {
-							height *= MAX_SIZE / width;
-							width = MAX_SIZE;
-						}
-					} else if (height > MAX_SIZE) {
-						width *= MAX_SIZE / height;
-						height = MAX_SIZE;
-					}
-					canvas.width = width;
-					canvas.height = height;
-					const ctx = canvas.getContext("2d");
-					if (ctx) {
-						ctx.drawImage(img, 0, 0, width, height);
-						canvas.toBlob((blob) => {
-							if (blob) {
-								setSelectedFile(new File([blob], file.name.replace(/\.[^/.]+$/, ".webp"), { type: "image/webp" }));
-								setPreviewUrl(URL.createObjectURL(blob));
-							}
-						}, "image/webp", .8);
-					} else {
-						setSelectedFile(file);
-						setPreviewUrl(URL.createObjectURL(file));
-					}
-				};
-				img.src = reader.result;
-			};
-			reader.readAsDataURL(file);
+		if (!file) return;
+		try {
+			setIsUploading(true);
+			const url = await uploadFileToCloud(await resizeImageToBlob(file, 256, 256), `logo_${formData.shortName ? formData.shortName.toLowerCase().replace(/\s+/g, "_") : "unit_logo"}`);
+			setFormData((prev) => ({
+				...prev,
+				logo_url: url,
+				logo_versao: Date.now().toString()
+			}));
+		} catch (error) {
+			console.error("Error uploading logo", error);
+		} finally {
+			setIsUploading(false);
 		}
 	};
 	const handleRemoveLogo = () => {
-		setLogoUrl("");
-		setLogoVersao((/* @__PURE__ */ new Date()).toISOString());
-		setSelectedFile(null);
-		setPreviewUrl("");
-		if (fileInputRef.current) fileInputRef.current.value = "";
+		setFormData((prev) => ({
+			...prev,
+			logo_url: "",
+			logo_versao: ""
+		}));
+	};
+	const handleSave = async () => {
+		if (!formData.name || !formData.shortName) return;
+		if (unitToEdit) await updateUnit(unitToEdit.id, formData);
+		else await addUnit(formData);
+		onOpenChange(false);
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, {
-		"data-uid": "src/components/settings/CompanyDialog.tsx:151:5",
+		"data-uid": "src/components/settings/CompanyDialog.tsx:140:5",
 		"data-prohibitions": "[editContent]",
 		open,
 		onOpenChange,
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogContent, {
-			"data-uid": "src/components/settings/CompanyDialog.tsx:152:7",
+			"data-uid": "src/components/settings/CompanyDialog.tsx:141:7",
 			"data-prohibitions": "[editContent]",
-			className: "border-t-4 border-t-orange-500",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogHeader, {
-				"data-uid": "src/components/settings/CompanyDialog.tsx:153:9",
-				"data-prohibitions": "[editContent]",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogTitle, {
-					"data-uid": "src/components/settings/CompanyDialog.tsx:154:11",
+			className: "sm:max-w-[425px]",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogHeader, {
+					"data-uid": "src/components/settings/CompanyDialog.tsx:142:9",
 					"data-prohibitions": "[editContent]",
-					className: "text-xl font-bold text-black dark:text-white",
-					children: unitToEdit ? "Editar Unidade" : "Nova Unidade"
-				})
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				"data-uid": "src/components/settings/CompanyDialog.tsx:158:9",
-				"data-prohibitions": "[editContent]",
-				className: "space-y-4 py-4",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						"data-uid": "src/components/settings/CompanyDialog.tsx:159:11",
-						"data-prohibitions": "[]",
-						className: "space-y-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
-							"data-uid": "src/components/settings/CompanyDialog.tsx:160:13",
-							"data-prohibitions": "[]",
-							children: "Nome da Unidade"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-							"data-uid": "src/components/settings/CompanyDialog.tsx:161:13",
-							"data-prohibitions": "[editContent]",
-							value: name,
-							onChange: (e) => setName(e.target.value),
-							placeholder: "Ex: Broiler Sul"
-						})]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						"data-uid": "src/components/settings/CompanyDialog.tsx:167:11",
-						"data-prohibitions": "[]",
-						className: "space-y-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
-							"data-uid": "src/components/settings/CompanyDialog.tsx:168:13",
-							"data-prohibitions": "[]",
-							children: "Sigla / Nome Curto"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-							"data-uid": "src/components/settings/CompanyDialog.tsx:169:13",
-							"data-prohibitions": "[editContent]",
-							value: shortName,
-							onChange: (e) => setShortName(e.target.value),
-							placeholder: "Ex: Broiler"
-						})]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						"data-uid": "src/components/settings/CompanyDialog.tsx:175:11",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogTitle, {
+						"data-uid": "src/components/settings/CompanyDialog.tsx:143:11",
 						"data-prohibitions": "[editContent]",
-						className: "space-y-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
-							"data-uid": "src/components/settings/CompanyDialog.tsx:176:13",
-							"data-prohibitions": "[]",
-							children: "Logomarca na Nuvem"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/components/settings/CompanyDialog.tsx:177:13",
+						className: "flex items-center gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Building2, {
+							"data-uid": "src/components/settings/CompanyDialog.tsx:144:13",
 							"data-prohibitions": "[editContent]",
-							className: "flex items-center gap-4",
-							children: [previewUrl || logoUrl ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								"data-uid": "src/components/settings/CompanyDialog.tsx:179:17",
-								"data-prohibitions": "[editContent]",
-								className: "w-16 h-16 rounded-md border border-slate-200 overflow-hidden bg-white flex-shrink-0 relative group",
-								children: [previewUrl ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-									"data-uid": "src/components/settings/CompanyDialog.tsx:181:21",
-									"data-prohibitions": "[editContent]",
-									src: previewUrl,
-									alt: "Preview",
-									className: "w-full h-full object-contain p-1"
-								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CloudImage, {
-									"data-uid": "src/components/settings/CompanyDialog.tsx:187:21",
-									"data-prohibitions": "[editContent]",
-									src: logoUrl,
-									version: logoVersao,
-									fallbackText: shortName,
-									className: "w-full h-full object-contain p-1"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									"data-uid": "src/components/settings/CompanyDialog.tsx:194:19",
-									"data-prohibitions": "[]",
-									type: "button",
-									onClick: handleRemoveLogo,
-									className: "absolute inset-0 bg-black/50 text-white opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity",
-									title: "Remover logo",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, {
-										"data-uid": "src/components/settings/CompanyDialog.tsx:200:21",
-										"data-prohibitions": "[editContent]",
-										className: "w-5 h-5"
-									})
-								})]
-							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								"data-uid": "src/components/settings/CompanyDialog.tsx:204:17",
+							className: "w-5 h-5 text-orange-500"
+						}), unitToEdit ? "Editar Unidade" : "Nova Unidade"]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogDescription, {
+						"data-uid": "src/components/settings/CompanyDialog.tsx:147:11",
+						"data-prohibitions": "[]",
+						children: "Configure os dados e a identidade visual desta unidade."
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					"data-uid": "src/components/settings/CompanyDialog.tsx:152:9",
+					"data-prohibitions": "[editContent]",
+					className: "space-y-6 py-4",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							"data-uid": "src/components/settings/CompanyDialog.tsx:153:11",
+							"data-prohibitions": "[editContent]",
+							className: "flex flex-col gap-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
+								"data-uid": "src/components/settings/CompanyDialog.tsx:154:13",
 								"data-prohibitions": "[]",
-								className: "w-16 h-16 rounded-md border border-dashed border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 flex items-center justify-center flex-shrink-0",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Image$1, {
-									"data-uid": "src/components/settings/CompanyDialog.tsx:205:19",
-									"data-prohibitions": "[editContent]",
-									className: "w-6 h-6 text-slate-400 dark:text-zinc-500"
-								})
+								children: "Logomarca da Unidade"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								"data-uid": "src/components/settings/CompanyDialog.tsx:208:15",
-								"data-prohibitions": "[]",
-								className: "flex-1",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-									"data-uid": "src/components/settings/CompanyDialog.tsx:209:17",
+								"data-uid": "src/components/settings/CompanyDialog.tsx:155:13",
+								"data-prohibitions": "[editContent]",
+								className: "flex items-center gap-4",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									"data-uid": "src/components/settings/CompanyDialog.tsx:156:15",
 									"data-prohibitions": "[editContent]",
-									ref: fileInputRef,
-									type: "file",
-									accept: "image/png, image/jpeg, image/jpg, image/webp",
-									onChange: handleFileChange,
-									className: "cursor-pointer file:cursor-pointer file:bg-orange-50 file:text-orange-600 file:border-0 file:rounded-md file:px-3 file:py-1 file:mr-3 file:font-medium hover:file:bg-orange-100 dark:file:bg-orange-950/30 dark:file:text-orange-400 dark:hover:file:bg-orange-900/50"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									"data-uid": "src/components/settings/CompanyDialog.tsx:216:17",
-									"data-prohibitions": "[]",
-									className: "text-xs text-muted-foreground mt-1.5",
-									children: "Formatos: PNG, JPG, WEBP. Tamanho máx: 5MB. Sincronizado automaticamente."
+									className: "w-16 h-16 rounded-md border-2 border-dashed border-slate-300 dark:border-zinc-700 flex items-center justify-center bg-slate-50 dark:bg-zinc-800/50 overflow-hidden relative group shrink-0",
+									children: [formData.logo_url ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CloudImage, {
+										"data-uid": "src/components/settings/CompanyDialog.tsx:158:19",
+										"data-prohibitions": "[editContent]",
+										src: formData.logo_url,
+										version: formData.logo_versao,
+										fallbackText: formData.shortName?.charAt(0) || "U",
+										className: "w-full h-full object-contain p-1"
+									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										"data-uid": "src/components/settings/CompanyDialog.tsx:165:19",
+										"data-prohibitions": "[editContent]",
+										className: "w-full h-full flex items-center justify-center text-xl font-bold text-slate-400",
+										style: {
+											backgroundColor: formData.color ? `${formData.color}20` : "transparent",
+											color: formData.color
+										},
+										children: formData.shortName?.charAt(0) || "U"
+									}), isUploading && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										"data-uid": "src/components/settings/CompanyDialog.tsx:176:19",
+										"data-prohibitions": "[]",
+										className: "absolute inset-0 bg-white/70 dark:bg-black/70 flex items-center justify-center",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											"data-uid": "src/components/settings/CompanyDialog.tsx:177:21",
+											"data-prohibitions": "[]",
+											className: "w-4 h-4 border-2 border-orange-500 border-t-transparent rounded-full animate-spin"
+										})
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									"data-uid": "src/components/settings/CompanyDialog.tsx:181:15",
+									"data-prohibitions": "[editContent]",
+									className: "flex flex-col gap-2",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											"data-uid": "src/components/settings/CompanyDialog.tsx:182:17",
+											"data-prohibitions": "[editContent]",
+											type: "file",
+											accept: "image/png, image/jpeg, image/webp",
+											className: "hidden",
+											ref: fileInputRef,
+											onChange: handleLogoUpload
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
+											"data-uid": "src/components/settings/CompanyDialog.tsx:189:17",
+											"data-prohibitions": "[editContent]",
+											type: "button",
+											onClick: () => fileInputRef.current?.click(),
+											variant: "outline",
+											size: "sm",
+											disabled: isUploading,
+											className: "h-8 bg-white dark:bg-zinc-900",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, {
+												"data-uid": "src/components/settings/CompanyDialog.tsx:197:19",
+												"data-prohibitions": "[editContent]",
+												className: "w-3 h-3 mr-2"
+											}), isUploading ? "Enviando..." : "Carregar Logo"]
+										}),
+										formData.logo_url && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
+											"data-uid": "src/components/settings/CompanyDialog.tsx:201:19",
+											"data-prohibitions": "[]",
+											type: "button",
+											onClick: handleRemoveLogo,
+											variant: "ghost",
+											size: "sm",
+											disabled: isUploading,
+											className: "text-rose-500 hover:text-rose-600 h-8 hover:bg-rose-50 dark:hover:bg-rose-950/30",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, {
+												"data-uid": "src/components/settings/CompanyDialog.tsx:209:21",
+												"data-prohibitions": "[editContent]",
+												className: "w-3 h-3 mr-2"
+											}), "Remover"]
+										})
+									]
 								})]
 							})]
-						})]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
-						"data-uid": "src/components/settings/CompanyDialog.tsx:222:11",
-						"data-prohibitions": "[editContent]",
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							"data-uid": "src/components/settings/CompanyDialog.tsx:217:11",
+							"data-prohibitions": "[]",
+							className: "space-y-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
+								"data-uid": "src/components/settings/CompanyDialog.tsx:218:13",
+								"data-prohibitions": "[]",
+								htmlFor: "name",
+								children: "Nome da Unidade *"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
+								"data-uid": "src/components/settings/CompanyDialog.tsx:219:13",
+								"data-prohibitions": "[editContent]",
+								id: "name",
+								value: formData.name,
+								onChange: (e) => setFormData({
+									...formData,
+									name: e.target.value
+								}),
+								placeholder: "Ex: Restaurante Centro"
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							"data-uid": "src/components/settings/CompanyDialog.tsx:227:11",
+							"data-prohibitions": "[]",
+							className: "grid grid-cols-2 gap-4",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								"data-uid": "src/components/settings/CompanyDialog.tsx:228:13",
+								"data-prohibitions": "[]",
+								className: "space-y-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
+									"data-uid": "src/components/settings/CompanyDialog.tsx:229:15",
+									"data-prohibitions": "[]",
+									htmlFor: "shortName",
+									children: "Nome Curto / Sigla *"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
+									"data-uid": "src/components/settings/CompanyDialog.tsx:230:15",
+									"data-prohibitions": "[editContent]",
+									id: "shortName",
+									value: formData.shortName,
+									onChange: (e) => setFormData({
+										...formData,
+										shortName: e.target.value
+									}),
+									placeholder: "Ex: REST",
+									maxLength: 10
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								"data-uid": "src/components/settings/CompanyDialog.tsx:238:13",
+								"data-prohibitions": "[]",
+								className: "space-y-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
+									"data-uid": "src/components/settings/CompanyDialog.tsx:239:15",
+									"data-prohibitions": "[]",
+									htmlFor: "color",
+									children: "Cor de Destaque"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									"data-uid": "src/components/settings/CompanyDialog.tsx:240:15",
+									"data-prohibitions": "[]",
+									className: "flex gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
+										"data-uid": "src/components/settings/CompanyDialog.tsx:241:17",
+										"data-prohibitions": "[editContent]",
+										id: "color",
+										type: "color",
+										value: formData.color,
+										onChange: (e) => setFormData({
+											...formData,
+											color: e.target.value
+										}),
+										className: "w-10 h-9 p-1 cursor-pointer"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
+										"data-uid": "src/components/settings/CompanyDialog.tsx:248:17",
+										"data-prohibitions": "[editContent]",
+										type: "text",
+										value: formData.color,
+										onChange: (e) => setFormData({
+											...formData,
+											color: e.target.value
+										}),
+										className: "flex-1 uppercase font-mono text-sm",
+										placeholder: "#000000"
+									})]
+								})]
+							})]
+						})
+					]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogFooter, {
+					"data-uid": "src/components/settings/CompanyDialog.tsx:260:9",
+					"data-prohibitions": "[]",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
+						"data-uid": "src/components/settings/CompanyDialog.tsx:261:11",
+						"data-prohibitions": "[]",
+						variant: "outline",
+						onClick: () => onOpenChange(false),
+						children: "Cancelar"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
+						"data-uid": "src/components/settings/CompanyDialog.tsx:264:11",
+						"data-prohibitions": "[]",
 						onClick: handleSave,
-						disabled: !name || !shortName || isSaving,
-						className: "w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold mt-4 disabled:bg-orange-300 dark:disabled:bg-orange-800",
-						children: isSaving ? "Sincronizando..." : "Salvar Unidade"
-					})
-				]
-			})]
+						disabled: !formData.name || !formData.shortName || isUploading,
+						className: "bg-orange-500 hover:bg-orange-600 text-white",
+						children: "Salvar Unidade"
+					})]
+				})
+			]
 		})
 	});
 }
@@ -72275,32 +72347,32 @@ function AppSidebar() {
 	const { units, appLogo, users } = useSettingsStore();
 	const pendingUsersCount = users.filter((u) => u.status === "pending").length;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Sidebar, {
-		"data-uid": "src/components/layout/AppSidebar.tsx:27:5",
+		"data-uid": "src/components/layout/AppSidebar.tsx:28:5",
 		"data-prohibitions": "[editContent]",
 		variant: "sidebar",
 		className: "border-r border-slate-200 bg-slate-50 dark:bg-zinc-950 dark:border-zinc-800",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarHeader, {
-				"data-uid": "src/components/layout/AppSidebar.tsx:31:7",
+				"data-uid": "src/components/layout/AppSidebar.tsx:32:7",
 				"data-prohibitions": "[editContent]",
 				className: "p-4 flex items-center justify-center border-b dark:border-zinc-800",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					"data-uid": "src/components/layout/AppSidebar.tsx:32:9",
+					"data-uid": "src/components/layout/AppSidebar.tsx:33:9",
 					"data-prohibitions": "[editContent]",
 					className: "flex items-center gap-2 font-bold text-xl text-slate-800 dark:text-white",
 					children: [appLogo ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						"data-uid": "src/components/layout/AppSidebar.tsx:34:13",
+						"data-uid": "src/components/layout/AppSidebar.tsx:35:13",
 						"data-prohibitions": "[]",
 						className: "w-8 h-8 rounded-md overflow-hidden flex items-center justify-center border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-sm",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-							"data-uid": "src/components/layout/AppSidebar.tsx:35:15",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CloudImage, {
+							"data-uid": "src/components/layout/AppSidebar.tsx:36:15",
 							"data-prohibitions": "[editContent]",
 							src: appLogo,
-							alt: "Logo",
+							fallbackText: "J",
 							className: "w-full h-full object-contain p-1"
 						})
 					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						"data-uid": "src/components/layout/AppSidebar.tsx:38:13",
+						"data-uid": "src/components/layout/AppSidebar.tsx:43:13",
 						"data-prohibitions": "[]",
 						className: "w-8 h-8 rounded-md bg-black flex items-center justify-center text-orange-500 border border-orange-500 shadow-sm",
 						children: "J"
@@ -72308,40 +72380,40 @@ function AppSidebar() {
 				})
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(SidebarContent, {
-				"data-uid": "src/components/layout/AppSidebar.tsx:45:7",
+				"data-uid": "src/components/layout/AppSidebar.tsx:50:7",
 				"data-prohibitions": "[editContent]",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(SidebarGroup, {
-						"data-uid": "src/components/layout/AppSidebar.tsx:46:9",
+						"data-uid": "src/components/layout/AppSidebar.tsx:51:9",
 						"data-prohibitions": "[]",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarGroupLabel, {
-							"data-uid": "src/components/layout/AppSidebar.tsx:47:11",
+							"data-uid": "src/components/layout/AppSidebar.tsx:52:11",
 							"data-prohibitions": "[]",
 							children: "Visão Geral"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarGroupContent, {
-							"data-uid": "src/components/layout/AppSidebar.tsx:48:11",
+							"data-uid": "src/components/layout/AppSidebar.tsx:53:11",
 							"data-prohibitions": "[]",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarMenu, {
-								"data-uid": "src/components/layout/AppSidebar.tsx:49:13",
+								"data-uid": "src/components/layout/AppSidebar.tsx:54:13",
 								"data-prohibitions": "[]",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarMenuItem, {
-									"data-uid": "src/components/layout/AppSidebar.tsx:50:15",
+									"data-uid": "src/components/layout/AppSidebar.tsx:55:15",
 									"data-prohibitions": "[]",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarMenuButton, {
-										"data-uid": "src/components/layout/AppSidebar.tsx:51:17",
+										"data-uid": "src/components/layout/AppSidebar.tsx:56:17",
 										"data-prohibitions": "[]",
 										asChild: true,
 										isActive: location.pathname === "/",
 										children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Link, {
-											"data-uid": "src/components/layout/AppSidebar.tsx:52:19",
+											"data-uid": "src/components/layout/AppSidebar.tsx:57:19",
 											"data-prohibitions": "[]",
 											to: "/",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LayoutDashboard, {
-												"data-uid": "src/components/layout/AppSidebar.tsx:53:21",
+												"data-uid": "src/components/layout/AppSidebar.tsx:58:21",
 												"data-prohibitions": "[editContent]",
 												className: "w-4 h-4"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												"data-uid": "src/components/layout/AppSidebar.tsx:54:21",
+												"data-uid": "src/components/layout/AppSidebar.tsx:59:21",
 												"data-prohibitions": "[]",
 												children: "Dashboard"
 											})]
@@ -72352,40 +72424,52 @@ function AppSidebar() {
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(SidebarGroup, {
-						"data-uid": "src/components/layout/AppSidebar.tsx:62:9",
+						"data-uid": "src/components/layout/AppSidebar.tsx:67:9",
 						"data-prohibitions": "[editContent]",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarGroupLabel, {
-							"data-uid": "src/components/layout/AppSidebar.tsx:63:11",
+							"data-uid": "src/components/layout/AppSidebar.tsx:68:11",
 							"data-prohibitions": "[]",
 							children: "Unidades"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarGroupContent, {
-							"data-uid": "src/components/layout/AppSidebar.tsx:64:11",
+							"data-uid": "src/components/layout/AppSidebar.tsx:69:11",
 							"data-prohibitions": "[editContent]",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarMenu, {
-								"data-uid": "src/components/layout/AppSidebar.tsx:65:13",
+								"data-uid": "src/components/layout/AppSidebar.tsx:70:13",
 								"data-prohibitions": "[editContent]",
 								children: units.map((unit) => {
 									const isActive = location.pathname === `/unidade/${unit.id}`;
 									return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarMenuItem, {
-										"data-uid": "src/components/layout/AppSidebar.tsx:69:19",
+										"data-uid": "src/components/layout/AppSidebar.tsx:74:19",
 										"data-prohibitions": "[editContent]",
 										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarMenuButton, {
-											"data-uid": "src/components/layout/AppSidebar.tsx:70:21",
+											"data-uid": "src/components/layout/AppSidebar.tsx:75:21",
 											"data-prohibitions": "[editContent]",
 											asChild: true,
 											isActive,
 											children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Link, {
-												"data-uid": "src/components/layout/AppSidebar.tsx:71:23",
+												"data-uid": "src/components/layout/AppSidebar.tsx:76:23",
 												"data-prohibitions": "[editContent]",
 												to: `/unidade/${unit.id}`,
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-													"data-uid": "src/components/layout/AppSidebar.tsx:72:25",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													"data-uid": "src/components/layout/AppSidebar.tsx:77:25",
 													"data-prohibitions": "[editContent]",
-													src: unit.logo,
-													alt: unit.name,
-													className: "w-4 h-4 object-contain"
+													className: "w-4 h-4 flex items-center justify-center shrink-0 rounded-[3px] overflow-hidden bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700",
+													children: unit.logo_url ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CloudImage, {
+														"data-uid": "src/components/layout/AppSidebar.tsx:79:29",
+														"data-prohibitions": "[editContent]",
+														src: unit.logo_url,
+														version: unit.logo_versao,
+														fallbackText: unit.shortName.charAt(0),
+														className: "w-full h-full object-contain"
+													}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+														"data-uid": "src/components/layout/AppSidebar.tsx:86:29",
+														"data-prohibitions": "[editContent]",
+														className: "w-full h-full flex items-center justify-center text-[8px] font-bold text-white",
+														style: { backgroundColor: unit.color || "#f97316" },
+														children: unit.shortName.charAt(0)
+													})
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													"data-uid": "src/components/layout/AppSidebar.tsx:73:25",
+													"data-uid": "src/components/layout/AppSidebar.tsx:94:25",
 													"data-prohibitions": "[editContent]",
 													className: cn$1(isActive && "font-semibold text-orange-600 dark:text-orange-400"),
 													children: unit.name
@@ -72398,68 +72482,68 @@ function AppSidebar() {
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(SidebarGroup, {
-						"data-uid": "src/components/layout/AppSidebar.tsx:89:9",
+						"data-uid": "src/components/layout/AppSidebar.tsx:110:9",
 						"data-prohibitions": "[editContent]",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarGroupLabel, {
-							"data-uid": "src/components/layout/AppSidebar.tsx:90:11",
+							"data-uid": "src/components/layout/AppSidebar.tsx:111:11",
 							"data-prohibitions": "[]",
 							children: "Administração"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarGroupContent, {
-							"data-uid": "src/components/layout/AppSidebar.tsx:91:11",
+							"data-uid": "src/components/layout/AppSidebar.tsx:112:11",
 							"data-prohibitions": "[editContent]",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(SidebarMenu, {
-								"data-uid": "src/components/layout/AppSidebar.tsx:92:13",
+								"data-uid": "src/components/layout/AppSidebar.tsx:113:13",
 								"data-prohibitions": "[editContent]",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarMenuItem, {
-									"data-uid": "src/components/layout/AppSidebar.tsx:93:15",
+									"data-uid": "src/components/layout/AppSidebar.tsx:114:15",
 									"data-prohibitions": "[]",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarMenuButton, {
-										"data-uid": "src/components/layout/AppSidebar.tsx:94:17",
+										"data-uid": "src/components/layout/AppSidebar.tsx:115:17",
 										"data-prohibitions": "[]",
 										asChild: true,
 										isActive: location.pathname === "/relatorios",
 										children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Link, {
-											"data-uid": "src/components/layout/AppSidebar.tsx:95:19",
+											"data-uid": "src/components/layout/AppSidebar.tsx:116:19",
 											"data-prohibitions": "[]",
 											to: "/relatorios",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileText, {
-												"data-uid": "src/components/layout/AppSidebar.tsx:96:21",
+												"data-uid": "src/components/layout/AppSidebar.tsx:117:21",
 												"data-prohibitions": "[editContent]",
 												className: "w-4 h-4"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												"data-uid": "src/components/layout/AppSidebar.tsx:97:21",
+												"data-uid": "src/components/layout/AppSidebar.tsx:118:21",
 												"data-prohibitions": "[]",
 												children: "Relatórios"
 											})]
 										})
 									})
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarMenuItem, {
-									"data-uid": "src/components/layout/AppSidebar.tsx:101:15",
+									"data-uid": "src/components/layout/AppSidebar.tsx:122:15",
 									"data-prohibitions": "[editContent]",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarMenuButton, {
-										"data-uid": "src/components/layout/AppSidebar.tsx:102:17",
+										"data-uid": "src/components/layout/AppSidebar.tsx:123:17",
 										"data-prohibitions": "[editContent]",
 										asChild: true,
 										isActive: location.pathname === "/configuracoes",
 										children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Link, {
-											"data-uid": "src/components/layout/AppSidebar.tsx:103:19",
+											"data-uid": "src/components/layout/AppSidebar.tsx:124:19",
 											"data-prohibitions": "[editContent]",
 											to: "/configuracoes",
 											className: "flex w-full items-center",
 											children: [
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Settings, {
-													"data-uid": "src/components/layout/AppSidebar.tsx:104:21",
+													"data-uid": "src/components/layout/AppSidebar.tsx:125:21",
 													"data-prohibitions": "[editContent]",
 													className: "w-4 h-4 mr-2"
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													"data-uid": "src/components/layout/AppSidebar.tsx:105:21",
+													"data-uid": "src/components/layout/AppSidebar.tsx:126:21",
 													"data-prohibitions": "[]",
 													className: "flex-1",
 													children: "Configurações"
 												}),
 												pendingUsersCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													"data-uid": "src/components/layout/AppSidebar.tsx:107:23",
+													"data-uid": "src/components/layout/AppSidebar.tsx:128:23",
 													"data-prohibitions": "[editContent]",
 													className: "ml-auto bg-rose-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[20px] text-center shrink-0",
 													children: pendingUsersCount
@@ -72474,41 +72558,41 @@ function AppSidebar() {
 				]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarFooter, {
-				"data-uid": "src/components/layout/AppSidebar.tsx:118:7",
+				"data-uid": "src/components/layout/AppSidebar.tsx:139:7",
 				"data-prohibitions": "[editContent]",
 				className: "border-t dark:border-zinc-800 p-2",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarGroup, {
-					"data-uid": "src/components/layout/AppSidebar.tsx:119:9",
+					"data-uid": "src/components/layout/AppSidebar.tsx:140:9",
 					"data-prohibitions": "[editContent]",
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarGroupContent, {
-						"data-uid": "src/components/layout/AppSidebar.tsx:120:11",
+						"data-uid": "src/components/layout/AppSidebar.tsx:141:11",
 						"data-prohibitions": "[editContent]",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(SidebarMenu, {
-							"data-uid": "src/components/layout/AppSidebar.tsx:121:13",
+							"data-uid": "src/components/layout/AppSidebar.tsx:142:13",
 							"data-prohibitions": "[editContent]",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarMenuItem, {
-								"data-uid": "src/components/layout/AppSidebar.tsx:122:15",
+								"data-uid": "src/components/layout/AppSidebar.tsx:143:15",
 								"data-prohibitions": "[editContent]",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									"data-uid": "src/components/layout/AppSidebar.tsx:123:17",
+									"data-uid": "src/components/layout/AppSidebar.tsx:144:17",
 									"data-prohibitions": "[editContent]",
 									className: "px-2 py-1.5 text-xs text-slate-500 truncate",
 									children: user?.name
 								})
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarMenuItem, {
-								"data-uid": "src/components/layout/AppSidebar.tsx:125:15",
+								"data-uid": "src/components/layout/AppSidebar.tsx:146:15",
 								"data-prohibitions": "[]",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(SidebarMenuButton, {
-									"data-uid": "src/components/layout/AppSidebar.tsx:126:17",
+									"data-uid": "src/components/layout/AppSidebar.tsx:147:17",
 									"data-prohibitions": "[]",
 									onClick: logout,
 									className: "text-rose-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LogOut, {
-										"data-uid": "src/components/layout/AppSidebar.tsx:130:19",
+										"data-uid": "src/components/layout/AppSidebar.tsx:151:19",
 										"data-prohibitions": "[editContent]",
 										className: "w-4 h-4"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										"data-uid": "src/components/layout/AppSidebar.tsx:131:19",
+										"data-uid": "src/components/layout/AppSidebar.tsx:152:19",
 										"data-prohibitions": "[]",
 										children: "Sair"
 									})]
@@ -72883,4 +72967,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowserRouter, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-aYmV6ynP.js.map
+//# sourceMappingURL=index-Bby8Brwz.js.map
