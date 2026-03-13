@@ -10,6 +10,7 @@ export interface Transaction {
   supplier?: string
   origin?: string
   createdAt: string
+  parentId?: string
 }
 
 export interface Unit {

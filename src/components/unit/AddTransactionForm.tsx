@@ -70,6 +70,12 @@ const getFormSchema = (type: 'revenue' | 'expense') => {
     )
 }
 
+const normalizeName = (str: string) =>
+  str
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+
 export function AddTransactionForm({
   unitId,
   type,
@@ -105,6 +111,7 @@ export function AddTransactionForm({
 
   function onSubmit(v: z.infer<typeof formSchema>) {
     const currUnit = units.find((u) => u.id === unitId)?.name || 'Desconhecida'
+    const isOffice = normalizeName(currUnit).includes('escritorio')
 
     if (type === 'revenue') {
       if (v.origin === 'Remanejo' && v.sourceUnitId) {
@@ -197,26 +204,54 @@ export function AddTransactionForm({
         for (let i = 1; i <= v.installments; i++) {
           const dDate = addMonths(baseDate, i - 1)
           const dateStr = format(dDate, 'yyyy-MM-dd')
+          const desc = `${v.description} - Parcela ${i}/${v.installments}`
 
-          addTransaction({
+          const mainId = addTransaction({
             unitId,
             type: 'expense',
             amount: instVal,
             date: dateStr,
-            description: `${v.description} - Parcela ${i}/${v.installments}`,
+            description: desc,
             supplier: v.supplier,
             origin: v.paymentMethod,
           })
+
+          if (isOffice) {
+            const weights = [
+              { name: 'Açaí com Chocolate', weight: 1.5 },
+              { name: 'Bróiler', weight: 1.5 },
+              { name: 'Hits', weight: 0.8 },
+              { name: 'Tocanto', weight: 0.6 },
+              { name: 'Boteco', weight: 0.6 },
+            ]
+            weights.forEach((w) => {
+              const destUnit = units.find((u) =>
+                normalizeName(u.name).includes(normalizeName(w.name)),
+              )
+              if (destUnit) {
+                addTransaction({
+                  unitId: destUnit.id,
+                  type: 'expense',
+                  amount: (instVal / 5.0) * w.weight,
+                  date: dateStr,
+                  description: desc,
+                  supplier: v.supplier,
+                  origin: v.paymentMethod,
+                  parentId: mainId,
+                })
+              }
+            })
+          }
         }
         if (user)
           addLog({
             userId: user.id,
             userName: user.name,
             action: 'create',
-            description: `Despesa Parcelada: ${v.description} total de ${formatCurrency(v.amount)} em ${v.installments}x de ${formatCurrency(instVal)}.`,
+            description: `Despesa Parcelada ${isOffice ? '(com Rateio)' : ''}: ${v.description} total de ${formatCurrency(v.amount)} em ${v.installments}x de ${formatCurrency(instVal)}.`,
           })
       } else {
-        addTransaction({
+        const mainId = addTransaction({
           unitId,
           type: 'expense',
           amount: v.amount,
@@ -225,13 +260,49 @@ export function AddTransactionForm({
           supplier: v.supplier,
           origin: v.paymentMethod,
         })
-        if (user)
-          addLog({
-            userId: user.id,
-            userName: user.name,
-            action: 'create',
-            description: `Despesa: ${v.description} no valor de ${formatCurrency(v.amount)} (${v.paymentMethod}).`,
+
+        if (isOffice) {
+          const weights = [
+            { name: 'Açaí com Chocolate', weight: 1.5 },
+            { name: 'Bróiler', weight: 1.5 },
+            { name: 'Hits', weight: 0.8 },
+            { name: 'Tocanto', weight: 0.6 },
+            { name: 'Boteco', weight: 0.6 },
+          ]
+          weights.forEach((w) => {
+            const destUnit = units.find((u) =>
+              normalizeName(u.name).includes(normalizeName(w.name)),
+            )
+            if (destUnit) {
+              addTransaction({
+                unitId: destUnit.id,
+                type: 'expense',
+                amount: (v.amount / 5.0) * w.weight,
+                date: v.date,
+                description: v.description,
+                supplier: v.supplier,
+                origin: v.paymentMethod,
+                parentId: mainId,
+              })
+            }
           })
+          if (user) {
+            addLog({
+              userId: user.id,
+              userName: user.name,
+              action: 'create',
+              description: `Despesa e Rateio Automático: ${v.description} no valor de ${formatCurrency(v.amount)} (${v.paymentMethod}).`,
+            })
+          }
+        } else {
+          if (user)
+            addLog({
+              userId: user.id,
+              userName: user.name,
+              action: 'create',
+              description: `Despesa: ${v.description} no valor de ${formatCurrency(v.amount)} (${v.paymentMethod}).`,
+            })
+        }
       }
     }
     toast({

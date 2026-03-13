@@ -4,7 +4,7 @@ import { initialTransactions } from '@/lib/mockData'
 
 interface FinanceStore {
   transactions: Transaction[]
-  addTransaction: (tx: Omit<Transaction, 'id' | 'createdAt'>) => void
+  addTransaction: (tx: Omit<Transaction, 'id' | 'createdAt'>) => string
   updateTransaction: (
     id: string,
     data: Partial<Omit<Transaction, 'id' | 'createdAt' | 'unitId' | 'type'>>,
@@ -34,28 +34,50 @@ export const FinanceProvider: React.FC<{ children: ReactNode }> = ({ children })
     localStorage.setItem('jcln_transactions', JSON.stringify(transactions))
   }, [transactions])
 
-  const addTransaction = (tx: Omit<Transaction, 'id' | 'createdAt'>) => {
+  const addTransaction = (tx: Omit<Transaction, 'id' | 'createdAt'>): string => {
+    const id = Math.random().toString(36).substr(2, 9)
     const newTx: Transaction = {
       ...tx,
-      id: Math.random().toString(36).substr(2, 9),
+      id,
       createdAt: new Date().toISOString(),
     }
     setTransactions((prev) => [newTx, ...prev])
+    return id
   }
 
   const updateTransaction = (
     id: string,
     data: Partial<Omit<Transaction, 'id' | 'createdAt' | 'unitId' | 'type'>>,
   ) => {
-    setTransactions((prev) => prev.map((t) => (t.id === id ? { ...t, ...data } : t)))
+    setTransactions((prev) => {
+      const mainTx = prev.find((t) => t.id === id)
+      if (!mainTx) return prev
+
+      return prev.map((t) => {
+        if (t.id === id) {
+          return { ...t, ...data }
+        }
+        if (t.parentId === id) {
+          const childData = { ...data }
+          if (data.amount !== undefined && mainTx.amount > 0) {
+            const ratio = t.amount / mainTx.amount
+            childData.amount = data.amount * ratio
+          }
+          return { ...t, ...childData }
+        }
+        return t
+      })
+    })
   }
 
   const deleteTransaction = (id: string) => {
-    setTransactions((prev) => prev.filter((t) => t.id !== id))
+    setTransactions((prev) => prev.filter((t) => t.id !== id && t.parentId !== id))
   }
 
   const deleteTransactions = (ids: string[]) => {
-    setTransactions((prev) => prev.filter((t) => !ids.includes(t.id)))
+    setTransactions((prev) =>
+      prev.filter((t) => !ids.includes(t.id) && (!t.parentId || !ids.includes(t.parentId))),
+    )
   }
 
   const getUnitStats = (unitId: string, monthYear?: string): UnitStats => {
