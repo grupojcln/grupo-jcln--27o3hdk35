@@ -6,6 +6,7 @@ interface FinanceStore {
   transactions: Transaction[]
   addTransaction: (tx: Omit<Transaction, 'id' | 'createdAt'>) => void
   deleteTransaction: (id: string) => void
+  deleteTransactions: (ids: string[]) => void
   getUnitStats: (unitId: string) => UnitStats
   groupStats: GroupStats
 }
@@ -40,6 +41,10 @@ export const FinanceProvider: React.FC<{ children: ReactNode }> = ({ children })
 
   const deleteTransaction = (id: string) => {
     setTransactions((prev) => prev.filter((t) => t.id !== id))
+  }
+
+  const deleteTransactions = (ids: string[]) => {
+    setTransactions((prev) => prev.filter((t) => !ids.includes(t.id)))
   }
 
   const getUnitStats = (unitId: string): UnitStats => {
@@ -82,7 +87,16 @@ export const FinanceProvider: React.FC<{ children: ReactNode }> = ({ children })
 
   return React.createElement(
     FinanceContext.Provider,
-    { value: { transactions, addTransaction, deleteTransaction, getUnitStats, groupStats } },
+    {
+      value: {
+        transactions,
+        addTransaction,
+        deleteTransaction,
+        deleteTransactions,
+        getUnitStats,
+        groupStats,
+      },
+    },
     children,
   )
 }
