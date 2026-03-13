@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
 import { CloudImage } from '@/components/ui/cloud-image'
+import { Loader2 } from 'lucide-react'
 
 export default function Login() {
   const [email, setEmail] = useState('')
@@ -125,7 +126,13 @@ export default function Login() {
               disabled={isSubmitting}
               className="w-full font-semibold mt-4 text-white"
             >
-              {isSubmitting ? 'Autenticando...' : 'Entrar'}
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Autenticando...
+                </>
+              ) : (
+                'Entrar'
+              )}
             </Button>
             <div className="text-center text-sm text-slate-500 pt-4">
               Não possui conta?{' '}

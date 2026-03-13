@@ -78314,67 +78314,67 @@ function Login() {
 		navigate("/");
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		"data-uid": "src/pages/Login.tsx:79:5",
+		"data-uid": "src/pages/Login.tsx:80:5",
 		"data-prohibitions": "[editContent]",
 		className: "min-h-screen flex items-center justify-center bg-slate-50 dark:bg-black p-4 animate-fade-in",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Card, {
-			"data-uid": "src/pages/Login.tsx:80:7",
+			"data-uid": "src/pages/Login.tsx:81:7",
 			"data-prohibitions": "[editContent]",
 			className: "w-full max-w-md shadow-lg border-t-4 border-t-primary dark:bg-zinc-950",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardHeader, {
-				"data-uid": "src/pages/Login.tsx:81:9",
+				"data-uid": "src/pages/Login.tsx:82:9",
 				"data-prohibitions": "[editContent]",
 				className: "text-center space-y-2",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						"data-uid": "src/pages/Login.tsx:82:11",
+						"data-uid": "src/pages/Login.tsx:83:11",
 						"data-prohibitions": "[editContent]",
 						className: "w-20 h-20 mx-auto mb-2 rounded-xl overflow-hidden border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm flex items-center justify-center",
 						children: appLogo ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CloudImage, {
-							"data-uid": "src/pages/Login.tsx:84:15",
+							"data-uid": "src/pages/Login.tsx:85:15",
 							"data-prohibitions": "[editContent]",
 							src: appLogo,
 							fallbackText: "J",
 							className: "w-full h-full object-contain p-2"
 						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							"data-uid": "src/pages/Login.tsx:90:15",
+							"data-uid": "src/pages/Login.tsx:91:15",
 							"data-prohibitions": "[]",
 							className: "w-full h-full flex items-center justify-center text-primary font-bold text-3xl",
 							children: "J"
 						})
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardTitle, {
-						"data-uid": "src/pages/Login.tsx:95:11",
+						"data-uid": "src/pages/Login.tsx:96:11",
 						"data-prohibitions": "[]",
 						className: "text-2xl font-bold",
 						children: "GRUPO JCLN"
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardDescription, {
-						"data-uid": "src/pages/Login.tsx:96:11",
+						"data-uid": "src/pages/Login.tsx:97:11",
 						"data-prohibitions": "[]",
 						children: "Acesse a plataforma de gestão financeira."
 					})
 				]
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardContent, {
-				"data-uid": "src/pages/Login.tsx:98:9",
+				"data-uid": "src/pages/Login.tsx:99:9",
 				"data-prohibitions": "[editContent]",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-					"data-uid": "src/pages/Login.tsx:99:11",
+					"data-uid": "src/pages/Login.tsx:100:11",
 					"data-prohibitions": "[editContent]",
 					onSubmit: handleLogin,
 					className: "space-y-4",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/pages/Login.tsx:100:13",
+							"data-uid": "src/pages/Login.tsx:101:13",
 							"data-prohibitions": "[]",
 							className: "space-y-2 text-left",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
-								"data-uid": "src/pages/Login.tsx:101:15",
+								"data-uid": "src/pages/Login.tsx:102:15",
 								"data-prohibitions": "[]",
 								htmlFor: "email",
 								children: "E-mail de Acesso"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-								"data-uid": "src/pages/Login.tsx:102:15",
+								"data-uid": "src/pages/Login.tsx:103:15",
 								"data-prohibitions": "[editContent]",
 								id: "email",
 								type: "email",
@@ -78386,16 +78386,16 @@ function Login() {
 							})]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/pages/Login.tsx:112:13",
+							"data-uid": "src/pages/Login.tsx:113:13",
 							"data-prohibitions": "[]",
 							className: "space-y-2 text-left",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
-								"data-uid": "src/pages/Login.tsx:113:15",
+								"data-uid": "src/pages/Login.tsx:114:15",
 								"data-prohibitions": "[]",
 								htmlFor: "password",
 								children: "Senha"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-								"data-uid": "src/pages/Login.tsx:114:15",
+								"data-uid": "src/pages/Login.tsx:115:15",
 								"data-prohibitions": "[editContent]",
 								id: "password",
 								type: "password",
@@ -78406,22 +78406,26 @@ function Login() {
 							})]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
-							"data-uid": "src/pages/Login.tsx:123:13",
+							"data-uid": "src/pages/Login.tsx:124:13",
 							"data-prohibitions": "[editContent]",
 							type: "submit",
 							disabled: isSubmitting,
 							className: "w-full font-semibold mt-4 text-white",
-							children: isSubmitting ? "Autenticando..." : "Entrar"
+							children: isSubmitting ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, {
+								"data-uid": "src/pages/Login.tsx:131:19",
+								"data-prohibitions": "[editContent]",
+								className: "w-4 h-4 mr-2 animate-spin"
+							}), " Autenticando..."] }) : "Entrar"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/pages/Login.tsx:130:13",
+							"data-uid": "src/pages/Login.tsx:137:13",
 							"data-prohibitions": "[]",
 							className: "text-center text-sm text-slate-500 pt-4",
 							children: [
 								"Não possui conta?",
 								" ",
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link, {
-									"data-uid": "src/pages/Login.tsx:132:15",
+									"data-uid": "src/pages/Login.tsx:139:15",
 									"data-prohibitions": "[]",
 									to: "/register",
 									className: "text-primary hover:underline font-medium",
@@ -83926,7 +83930,7 @@ function Register() {
 			if (error) {
 				let errorMessage = "Ocorreu um erro ao realizar o cadastro. Tente novamente mais tarde.";
 				const lowerCaseError = error.message?.toLowerCase() || "";
-				if (lowerCaseError.includes("rate limit") || lowerCaseError.includes("too many requests") || error.status === 429 || error.code === "too_many_requests") errorMessage = "Limite de tentativas excedido. Por favor, aguarde alguns minutos antes de tentar novamente.";
+				if (lowerCaseError.includes("rate limit") || lowerCaseError.includes("too many requests") || error.status === 429 || error.code === "too_many_requests" || error.code === "over_email_send_rate_limit") errorMessage = "Limite de tentativas excedido. Por favor, aguarde alguns minutos antes de tentar novamente.";
 				else if (lowerCaseError.includes("already registered") || lowerCaseError.includes("user already exists") || error.code === "user_already_exists") errorMessage = "Este e-mail já está cadastrado no sistema.";
 				toast({
 					title: "Erro de Cadastro",
@@ -83948,51 +83952,51 @@ function Register() {
 		}
 	};
 	if (isSuccess) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		"data-uid": "src/pages/Register.tsx:109:7",
+		"data-uid": "src/pages/Register.tsx:111:7",
 		"data-prohibitions": "[]",
 		className: "min-h-screen flex items-center justify-center bg-slate-50 dark:bg-black p-4 animate-fade-in-up",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Card, {
-			"data-uid": "src/pages/Register.tsx:110:9",
+			"data-uid": "src/pages/Register.tsx:112:9",
 			"data-prohibitions": "[]",
 			className: "w-full max-w-md shadow-lg border-t-4 border-t-amber-500 dark:bg-zinc-950 text-center",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardHeader, {
-				"data-uid": "src/pages/Register.tsx:111:11",
+				"data-uid": "src/pages/Register.tsx:113:11",
 				"data-prohibitions": "[]",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						"data-uid": "src/pages/Register.tsx:112:13",
+						"data-uid": "src/pages/Register.tsx:114:13",
 						"data-prohibitions": "[]",
 						className: "w-16 h-16 bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-500 rounded-full flex items-center justify-center mx-auto mb-4",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Clock, {
-							"data-uid": "src/pages/Register.tsx:113:15",
+							"data-uid": "src/pages/Register.tsx:115:15",
 							"data-prohibitions": "[editContent]",
 							className: "w-8 h-8"
 						})
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardTitle, {
-						"data-uid": "src/pages/Register.tsx:115:13",
+						"data-uid": "src/pages/Register.tsx:117:13",
 						"data-prohibitions": "[]",
 						className: "text-2xl font-bold",
 						children: "Aprovação Pendente"
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardDescription, {
-						"data-uid": "src/pages/Register.tsx:116:13",
+						"data-uid": "src/pages/Register.tsx:118:13",
 						"data-prohibitions": "[]",
 						className: "text-base mt-2 text-slate-600 dark:text-slate-400",
 						children: "Cadastro realizado com sucesso! Sua conta está aguardando aprovação de um administrador para liberar seu acesso."
 					})
 				]
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardContent, {
-				"data-uid": "src/pages/Register.tsx:121:11",
+				"data-uid": "src/pages/Register.tsx:123:11",
 				"data-prohibitions": "[]",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
-					"data-uid": "src/pages/Register.tsx:122:13",
+					"data-uid": "src/pages/Register.tsx:124:13",
 					"data-prohibitions": "[]",
 					asChild: true,
 					className: "w-full font-semibold",
 					variant: "outline",
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link, {
-						"data-uid": "src/pages/Register.tsx:123:15",
+						"data-uid": "src/pages/Register.tsx:125:15",
 						"data-prohibitions": "[]",
 						to: "/login",
 						children: "Voltar para o Login"
@@ -84002,85 +84006,85 @@ function Register() {
 		})
 	});
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		"data-uid": "src/pages/Register.tsx:132:5",
+		"data-uid": "src/pages/Register.tsx:134:5",
 		"data-prohibitions": "[editContent]",
 		className: "min-h-screen flex items-center justify-center bg-slate-50 dark:bg-black p-4 animate-fade-in-up",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Card, {
-			"data-uid": "src/pages/Register.tsx:133:7",
+			"data-uid": "src/pages/Register.tsx:135:7",
 			"data-prohibitions": "[editContent]",
 			className: "w-full max-w-md shadow-lg border-t-4 border-t-primary dark:bg-zinc-950",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardHeader, {
-				"data-uid": "src/pages/Register.tsx:134:9",
+				"data-uid": "src/pages/Register.tsx:136:9",
 				"data-prohibitions": "[editContent]",
 				className: "text-center space-y-2",
 				children: [
 					appLogo ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						"data-uid": "src/pages/Register.tsx:136:13",
+						"data-uid": "src/pages/Register.tsx:138:13",
 						"data-prohibitions": "[]",
 						className: "w-20 h-20 mx-auto mb-2 rounded-xl overflow-hidden border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-							"data-uid": "src/pages/Register.tsx:137:15",
+							"data-uid": "src/pages/Register.tsx:139:15",
 							"data-prohibitions": "[editContent]",
 							src: appLogo,
 							alt: "Logo do App",
 							className: "w-full h-full object-contain p-2"
 						})
 					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						"data-uid": "src/pages/Register.tsx:140:13",
+						"data-uid": "src/pages/Register.tsx:142:13",
 						"data-prohibitions": "[]",
 						className: "w-16 h-16 bg-black rounded-full flex items-center justify-center mx-auto mb-2 border-2 border-primary",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							"data-uid": "src/pages/Register.tsx:141:15",
+							"data-uid": "src/pages/Register.tsx:143:15",
 							"data-prohibitions": "[]",
 							className: "text-primary font-bold text-3xl",
 							children: "J"
 						})
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardTitle, {
-						"data-uid": "src/pages/Register.tsx:144:11",
+						"data-uid": "src/pages/Register.tsx:146:11",
 						"data-prohibitions": "[]",
 						className: "text-2xl font-bold",
 						children: "Registro de Colaborador"
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardDescription, {
-						"data-uid": "src/pages/Register.tsx:145:11",
+						"data-uid": "src/pages/Register.tsx:147:11",
 						"data-prohibitions": "[]",
 						children: "Crie uma conta para solicitar acesso ao sistema."
 					})
 				]
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardContent, {
-				"data-uid": "src/pages/Register.tsx:147:9",
+				"data-uid": "src/pages/Register.tsx:149:9",
 				"data-prohibitions": "[editContent]",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Form, {
-					"data-uid": "src/pages/Register.tsx:148:11",
+					"data-uid": "src/pages/Register.tsx:150:11",
 					"data-prohibitions": "[editContent]",
 					...form,
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-						"data-uid": "src/pages/Register.tsx:149:13",
+						"data-uid": "src/pages/Register.tsx:151:13",
 						"data-prohibitions": "[editContent]",
 						onSubmit: form.handleSubmit(onSubmit),
 						className: "space-y-4",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
-								"data-uid": "src/pages/Register.tsx:150:15",
+								"data-uid": "src/pages/Register.tsx:152:15",
 								"data-prohibitions": "[editContent]",
 								control: form.control,
 								name: "name",
 								render: ({ field }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(FormItem, {
-									"data-uid": "src/pages/Register.tsx:154:19",
+									"data-uid": "src/pages/Register.tsx:156:19",
 									"data-prohibitions": "[]",
 									className: "text-left",
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormLabel, {
-											"data-uid": "src/pages/Register.tsx:155:21",
+											"data-uid": "src/pages/Register.tsx:157:21",
 											"data-prohibitions": "[]",
 											children: "Nome Completo"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormControl, {
-											"data-uid": "src/pages/Register.tsx:156:21",
+											"data-uid": "src/pages/Register.tsx:158:21",
 											"data-prohibitions": "[]",
 											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-												"data-uid": "src/pages/Register.tsx:157:23",
+												"data-uid": "src/pages/Register.tsx:159:23",
 												"data-prohibitions": "[editContent]",
 												placeholder: "Ex: João da Silva",
 												disabled: isSubmitting,
@@ -84088,32 +84092,32 @@ function Register() {
 											})
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormMessage, {
-											"data-uid": "src/pages/Register.tsx:159:21",
+											"data-uid": "src/pages/Register.tsx:161:21",
 											"data-prohibitions": "[editContent]"
 										})
 									]
 								})
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
-								"data-uid": "src/pages/Register.tsx:163:15",
+								"data-uid": "src/pages/Register.tsx:165:15",
 								"data-prohibitions": "[editContent]",
 								control: form.control,
 								name: "email",
 								render: ({ field }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(FormItem, {
-									"data-uid": "src/pages/Register.tsx:167:19",
+									"data-uid": "src/pages/Register.tsx:169:19",
 									"data-prohibitions": "[]",
 									className: "text-left",
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormLabel, {
-											"data-uid": "src/pages/Register.tsx:168:21",
+											"data-uid": "src/pages/Register.tsx:170:21",
 											"data-prohibitions": "[]",
 											children: "E-mail Institucional"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormControl, {
-											"data-uid": "src/pages/Register.tsx:169:21",
+											"data-uid": "src/pages/Register.tsx:171:21",
 											"data-prohibitions": "[]",
 											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-												"data-uid": "src/pages/Register.tsx:170:23",
+												"data-uid": "src/pages/Register.tsx:172:23",
 												"data-prohibitions": "[editContent]",
 												type: "email",
 												placeholder: "exemplo@grupojcln.com",
@@ -84122,32 +84126,32 @@ function Register() {
 											})
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormMessage, {
-											"data-uid": "src/pages/Register.tsx:177:21",
+											"data-uid": "src/pages/Register.tsx:179:21",
 											"data-prohibitions": "[editContent]"
 										})
 									]
 								})
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
-								"data-uid": "src/pages/Register.tsx:181:15",
+								"data-uid": "src/pages/Register.tsx:183:15",
 								"data-prohibitions": "[editContent]",
 								control: form.control,
 								name: "password",
 								render: ({ field }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(FormItem, {
-									"data-uid": "src/pages/Register.tsx:185:19",
+									"data-uid": "src/pages/Register.tsx:187:19",
 									"data-prohibitions": "[]",
 									className: "text-left",
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormLabel, {
-											"data-uid": "src/pages/Register.tsx:186:21",
+											"data-uid": "src/pages/Register.tsx:188:21",
 											"data-prohibitions": "[]",
 											children: "Senha"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormControl, {
-											"data-uid": "src/pages/Register.tsx:187:21",
+											"data-uid": "src/pages/Register.tsx:189:21",
 											"data-prohibitions": "[]",
 											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-												"data-uid": "src/pages/Register.tsx:188:23",
+												"data-uid": "src/pages/Register.tsx:190:23",
 												"data-prohibitions": "[editContent]",
 												type: "password",
 												disabled: isSubmitting,
@@ -84155,33 +84159,33 @@ function Register() {
 											})
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormMessage, {
-											"data-uid": "src/pages/Register.tsx:190:21",
+											"data-uid": "src/pages/Register.tsx:192:21",
 											"data-prohibitions": "[editContent]"
 										})
 									]
 								})
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
-								"data-uid": "src/pages/Register.tsx:194:15",
+								"data-uid": "src/pages/Register.tsx:196:15",
 								"data-prohibitions": "[editContent]",
 								type: "submit",
 								disabled: isSubmitting,
 								className: "w-full font-semibold mt-4 text-white",
 								children: isSubmitting ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, {
-									"data-uid": "src/pages/Register.tsx:201:21",
+									"data-uid": "src/pages/Register.tsx:203:21",
 									"data-prohibitions": "[editContent]",
 									className: "mr-2 h-4 w-4 animate-spin"
 								}), "Processando..."] }) : "Registrar"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								"data-uid": "src/pages/Register.tsx:208:15",
+								"data-uid": "src/pages/Register.tsx:210:15",
 								"data-prohibitions": "[]",
 								className: "text-center text-sm text-slate-500 pt-4",
 								children: [
 									"Já possui conta?",
 									" ",
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link, {
-										"data-uid": "src/pages/Register.tsx:210:17",
+										"data-uid": "src/pages/Register.tsx:212:17",
 										"data-prohibitions": "[]",
 										to: "/login",
 										className: "text-primary hover:underline font-medium",
@@ -85253,7 +85257,7 @@ var ProtectedRoutes = () => {
 		signOut,
 		navigate
 	]);
-	if (authLoading || settingsLoading || financeLoading || user && !profile || profile && !profile.is_active) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+	if (authLoading || settingsLoading || financeLoading || user && profile === null || profile && !profile.is_active) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 		"data-uid": "src/App.tsx:44:7",
 		"data-prohibitions": "[]",
 		className: "min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950",
@@ -85420,4 +85424,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowserRouter, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-BsmPZTa5.js.map
+//# sourceMappingURL=index-Db8wQ4v-.js.map

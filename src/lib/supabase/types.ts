@@ -113,7 +113,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      delete_user: { Args: { target_user_id: string }; Returns: undefined }
     }
     Enums: {
       [_ in never]: never
@@ -307,6 +307,27 @@ export const Constants = {
 //     WITH CHECK: true
 
 // --- DATABASE FUNCTIONS ---
+// FUNCTION delete_user(uuid)
+//   CREATE OR REPLACE FUNCTION public.delete_user(target_user_id uuid)
+//    RETURNS void
+//    LANGUAGE plpgsql
+//    SECURITY DEFINER
+//   AS $function$
+//   DECLARE
+//     caller_role text;
+//   BEGIN
+//     -- Verify caller is admin
+//     SELECT role INTO caller_role FROM public.profiles WHERE id = auth.uid();
+//
+//     IF caller_role != 'admin' THEN
+//       RAISE EXCEPTION 'Permission denied: Only administrators can delete users.';
+//     END IF;
+//
+//     -- Deleting from auth.users will cascade and remove the public.profiles record
+//     DELETE FROM auth.users WHERE id = target_user_id;
+//   END;
+//   $function$
+//
 // FUNCTION handle_new_user()
 //   CREATE OR REPLACE FUNCTION public.handle_new_user()
 //    RETURNS trigger

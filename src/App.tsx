@@ -37,7 +37,7 @@ const ProtectedRoutes = () => {
     authLoading ||
     settingsLoading ||
     financeLoading ||
-    (user && !profile) ||
+    (user && profile === null) ||
     (profile && !profile.is_active)
   ) {
     return (

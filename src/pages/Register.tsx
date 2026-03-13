@@ -17,7 +17,7 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form'
-import { Loader2, CheckCircle, Clock } from 'lucide-react'
+import { Loader2, Clock } from 'lucide-react'
 
 const registerSchema = z.object({
   name: z.string().min(3, 'O nome deve ter pelo menos 3 caracteres'),
@@ -65,12 +65,14 @@ export default function Register() {
         let errorMessage = 'Ocorreu um erro ao realizar o cadastro. Tente novamente mais tarde.'
         const lowerCaseError = error.message?.toLowerCase() || ''
 
-        if (
+        const isRateLimit =
           lowerCaseError.includes('rate limit') ||
           lowerCaseError.includes('too many requests') ||
           error.status === 429 ||
-          error.code === 'too_many_requests'
-        ) {
+          error.code === 'too_many_requests' ||
+          error.code === 'over_email_send_rate_limit'
+
+        if (isRateLimit) {
           errorMessage =
             'Limite de tentativas excedido. Por favor, aguarde alguns minutos antes de tentar novamente.'
         } else if (
