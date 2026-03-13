@@ -30,7 +30,10 @@ export function AppSidebar() {
       className="border-r border-slate-200 bg-slate-50 dark:bg-zinc-950 dark:border-zinc-800"
     >
       <SidebarHeader className="p-4 flex items-center justify-center border-b dark:border-zinc-800">
-        <div className="flex items-center gap-2 font-bold text-xl text-slate-800 dark:text-white">
+        <div
+          className="flex items-center gap-2 font-bold text-xl text-slate-800 dark:text-white"
+          translate="no"
+        >
           {appLogo ? (
             <div className="w-8 h-8 rounded-md overflow-hidden flex items-center justify-center border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-sm">
               <CloudImage
@@ -92,6 +95,7 @@ export function AppSidebar() {
                           )}
                         </div>
                         <span
+                          translate="no"
                           className={cn(
                             isActive && 'font-semibold text-orange-600 dark:text-orange-400',
                           )}

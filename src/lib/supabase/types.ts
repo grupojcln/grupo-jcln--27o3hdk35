@@ -9,6 +9,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      transactions: {
+        Row: {
+          amount: number
+          created_at: string
+          date: string
+          description: string
+          id: string
+          origin: string | null
+          parent_id: string | null
+          supplier: string | null
+          type: string
+          unit_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          date: string
+          description: string
+          id: string
+          origin?: string | null
+          parent_id?: string | null
+          supplier?: string | null
+          type: string
+          unit_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          date?: string
+          description?: string
+          id?: string
+          origin?: string | null
+          parent_id?: string | null
+          supplier?: string | null
+          type?: string
+          unit_id?: string
+        }
+        Relationships: []
+      }
       units: {
         Row: {
           color: string | null
@@ -189,6 +228,17 @@ export const Constants = {
 // --- COLUMN TYPES (actual PostgreSQL types) ---
 // Use this to know the real database type when writing migrations.
 // "string" in TypeScript types above may be uuid, text, varchar, timestamptz, etc.
+// Table: transactions
+//   id: text (not null)
+//   unit_id: text (not null)
+//   type: text (not null)
+//   amount: numeric (not null)
+//   date: text (not null)
+//   description: text (not null)
+//   supplier: text (nullable)
+//   origin: text (nullable)
+//   parent_id: text (nullable)
+//   created_at: timestamp with time zone (not null, default: now())
 // Table: units
 //   id: text (not null)
 //   name: text (not null)
@@ -200,10 +250,16 @@ export const Constants = {
 //   created_at: timestamp with time zone (not null, default: now())
 
 // --- CONSTRAINTS ---
+// Table: transactions
+//   PRIMARY KEY transactions_pkey: PRIMARY KEY (id)
 // Table: units
 //   PRIMARY KEY units_pkey: PRIMARY KEY (id)
 
 // --- ROW LEVEL SECURITY POLICIES ---
+// Table: transactions
+//   Policy "Allow full access to transactions" (ALL, PERMISSIVE) roles={public}
+//     USING: true
+//     WITH CHECK: true
 // Table: units
 //   Policy "Allow full access to units" (ALL, PERMISSIVE) roles={public}
 //     USING: true
