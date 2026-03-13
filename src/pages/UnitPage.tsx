@@ -11,15 +11,16 @@ import {
 } from '@/components/ui/dialog'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { PlusCircle, MinusCircle, Wallet, TrendingUp, TrendingDown } from 'lucide-react'
-import { UNITS } from '@/lib/constants'
 import useFinanceStore from '@/stores/useFinanceStore'
+import useSettingsStore from '@/stores/useSettingsStore'
 import { formatCurrency } from '@/lib/format'
 import { AddTransactionForm } from '@/components/unit/AddTransactionForm'
 import { TransactionTable } from '@/components/unit/TransactionTable'
 
 export default function UnitPage() {
   const { id } = useParams<{ id: string }>()
-  const unit = UNITS.find((u) => u.id === id)
+  const { units } = useSettingsStore()
+  const unit = units.find((u) => u.id === id)
   const { getUnitStats, transactions } = useFinanceStore()
 
   const [revenueOpen, setRevenueOpen] = useState(false)

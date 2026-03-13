@@ -2,16 +2,17 @@ import { Link } from 'react-router-dom'
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { ArrowRight, TrendingUp, TrendingDown } from 'lucide-react'
-import { UNITS } from '@/lib/constants'
 import useFinanceStore from '@/stores/useFinanceStore'
+import useSettingsStore from '@/stores/useSettingsStore'
 import { formatCurrency, cnStatus } from '@/lib/format'
 
 export function UnitGrid() {
   const { getUnitStats } = useFinanceStore()
+  const { units } = useSettingsStore()
 
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mb-8">
-      {UNITS.map((unit) => {
+      {units.map((unit) => {
         const stats = getUnitStats(unit.id)
 
         return (

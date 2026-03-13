@@ -1,0 +1,111 @@
+import { useState } from 'react'
+import { Button } from '@/components/ui/button'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import { Edit2, Trash2, Plus, Building2 } from 'lucide-react'
+import useSettingsStore from '@/stores/useSettingsStore'
+import { CompanyDialog } from './CompanyDialog'
+import { Unit } from '@/types'
+
+export function CompaniesTab() {
+  const { units, deleteUnit } = useSettingsStore()
+  const [dialogOpen, setDialogOpen] = useState(false)
+  const [editingUnit, setEditingUnit] = useState<Unit | null>(null)
+
+  const handleAdd = () => {
+    setEditingUnit(null)
+    setDialogOpen(true)
+  }
+
+  const handleEdit = (unit: Unit) => {
+    setEditingUnit(unit)
+    setDialogOpen(true)
+  }
+
+  const handleDelete = (id: string) => {
+    if (confirm('Tem certeza que deseja excluir esta empresa? (Isso pode afetar os relatórios)')) {
+      deleteUnit(id)
+    }
+  }
+
+  return (
+    <div className="space-y-4 animate-fade-in-up">
+      <div className="flex justify-between items-center bg-white dark:bg-zinc-900 p-4 rounded-lg border border-slate-200 dark:border-zinc-800 shadow-sm">
+        <div>
+          <h3 className="text-lg font-bold text-black dark:text-white flex items-center gap-2">
+            <Building2 className="w-5 h-5 text-orange-500" />
+            Unidades do Grupo
+          </h3>
+          <p className="text-sm text-muted-foreground">Gerencie as empresas e filiais do sistema</p>
+        </div>
+        <Button
+          onClick={handleAdd}
+          className="bg-orange-500 hover:bg-orange-600 text-white font-medium shadow-sm"
+        >
+          <Plus className="w-4 h-4 mr-2" /> Nova Empresa
+        </Button>
+      </div>
+
+      <div className="bg-white dark:bg-zinc-900 rounded-lg border border-slate-200 dark:border-zinc-800 overflow-hidden shadow-sm">
+        <Table>
+          <TableHeader className="bg-slate-50 dark:bg-zinc-950">
+            <TableRow>
+              <TableHead className="font-semibold text-black dark:text-white w-16">Logo</TableHead>
+              <TableHead className="font-semibold text-black dark:text-white">
+                Nome da Empresa
+              </TableHead>
+              <TableHead className="font-semibold text-black dark:text-white">
+                Sigla / Nome Curto
+              </TableHead>
+              <TableHead className="text-right font-semibold text-black dark:text-white">
+                Ações
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {units.map((unit) => (
+              <TableRow key={unit.id} className="hover:bg-orange-50/50 dark:hover:bg-orange-950/20">
+                <TableCell>
+                  <div className="w-10 h-10 rounded-md bg-white border border-slate-200 flex items-center justify-center p-1 shadow-sm overflow-hidden">
+                    <img src={unit.logo} alt={unit.name} className="w-full h-full object-contain" />
+                  </div>
+                </TableCell>
+                <TableCell className="font-medium text-slate-900 dark:text-slate-100">
+                  {unit.name}
+                </TableCell>
+                <TableCell className="text-slate-600 dark:text-slate-400">
+                  {unit.shortName}
+                </TableCell>
+                <TableCell className="text-right">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => handleEdit(unit)}
+                    className="hover:text-orange-500 hover:bg-orange-50 dark:hover:bg-orange-900/30"
+                  >
+                    <Edit2 className="w-4 h-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => handleDelete(unit.id)}
+                    className="hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/30"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+      <CompanyDialog open={dialogOpen} onOpenChange={setDialogOpen} unitToEdit={editingUnit} />
+    </div>
+  )
+}

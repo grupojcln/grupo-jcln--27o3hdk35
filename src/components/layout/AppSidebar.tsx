@@ -11,14 +11,15 @@ import {
   SidebarHeader,
   SidebarFooter,
 } from '@/components/ui/sidebar'
-import { LayoutDashboard, FileText, LogOut } from 'lucide-react'
-import { UNITS } from '@/lib/constants'
+import { LayoutDashboard, FileText, LogOut, Settings } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import useAuthStore from '@/stores/useAuthStore'
+import useSettingsStore from '@/stores/useSettingsStore'
 
 export function AppSidebar() {
   const location = useLocation()
   const { logout, user } = useAuthStore()
+  const { units } = useSettingsStore()
 
   return (
     <Sidebar
@@ -27,7 +28,7 @@ export function AppSidebar() {
     >
       <SidebarHeader className="p-4 flex items-center justify-center border-b dark:border-zinc-800">
         <div className="flex items-center gap-2 font-bold text-xl text-slate-800 dark:text-white">
-          <div className="w-8 h-8 rounded-full bg-black flex items-center justify-center text-primary border-2 border-primary">
+          <div className="w-8 h-8 rounded-full bg-black flex items-center justify-center text-orange-500 border-2 border-orange-500">
             J
           </div>
           Grupo JCLN
@@ -54,14 +55,20 @@ export function AppSidebar() {
           <SidebarGroupLabel>Unidades</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {UNITS.map((unit) => {
+              {units.map((unit) => {
                 const isActive = location.pathname === `/unidade/${unit.id}`
                 return (
                   <SidebarMenuItem key={unit.id}>
                     <SidebarMenuButton asChild isActive={isActive}>
                       <Link to={`/unidade/${unit.id}`}>
                         <img src={unit.logo} alt={unit.name} className="w-4 h-4 object-contain" />
-                        <span className={cn(isActive && 'font-semibold')}>{unit.name}</span>
+                        <span
+                          className={cn(
+                            isActive && 'font-semibold text-orange-600 dark:text-orange-400',
+                          )}
+                        >
+                          {unit.name}
+                        </span>
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -72,7 +79,7 @@ export function AppSidebar() {
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel>Análises</SidebarGroupLabel>
+          <SidebarGroupLabel>Administração</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               <SidebarMenuItem>
@@ -80,6 +87,14 @@ export function AppSidebar() {
                   <Link to="/relatorios">
                     <FileText className="w-4 h-4" />
                     <span>Relatórios</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={location.pathname === '/configuracoes'}>
+                  <Link to="/configuracoes">
+                    <Settings className="w-4 h-4" />
+                    <span>Configurações</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>

@@ -32,3 +32,10 @@ export interface GroupStats {
   totalRevenue: number
   totalExpenses: number
 }
+
+export interface AppUser {
+  id: string
+  name: string
+  email: string
+  role: string
+}

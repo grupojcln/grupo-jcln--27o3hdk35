@@ -1,0 +1,42 @@
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Settings } from 'lucide-react'
+import { CompaniesTab } from '@/components/settings/CompaniesTab'
+import { UsersTab } from '@/components/settings/UsersTab'
+
+export default function SettingsPage() {
+  return (
+    <div className="space-y-6 animate-fade-in">
+      <div>
+        <h2 className="text-2xl font-bold tracking-tight text-black dark:text-white flex items-center gap-2">
+          <Settings className="w-6 h-6 text-orange-500" />
+          Configurações do Sistema
+        </h2>
+        <p className="text-muted-foreground mt-1">Gerencie usuários e empresas do Grupo JCLN.</p>
+      </div>
+
+      <Tabs defaultValue="empresas" className="w-full">
+        <TabsList className="bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 p-1">
+          <TabsTrigger
+            value="empresas"
+            className="data-[state=active]:bg-white dark:data-[state=active]:bg-zinc-800 data-[state=active]:text-orange-500 data-[state=active]:shadow-sm font-medium"
+          >
+            Empresas
+          </TabsTrigger>
+          <TabsTrigger
+            value="usuarios"
+            className="data-[state=active]:bg-white dark:data-[state=active]:bg-zinc-800 data-[state=active]:text-orange-500 data-[state=active]:shadow-sm font-medium"
+          >
+            Usuários
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="empresas" className="mt-4 outline-none">
+          <CompaniesTab />
+        </TabsContent>
+        <TabsContent value="usuarios" className="mt-4 outline-none">
+          <UsersTab />
+        </TabsContent>
+      </Tabs>
+    </div>
+  )
+}

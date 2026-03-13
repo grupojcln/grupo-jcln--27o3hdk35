@@ -5,12 +5,14 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import Index from './pages/Index'
 import UnitPage from './pages/UnitPage'
 import ReportsPage from './pages/ReportsPage'
+import SettingsPage from './pages/SettingsPage'
 import NotFound from './pages/NotFound'
 import Login from './pages/Login'
 import Register from './pages/Register'
 import Layout from './components/Layout'
 import { FinanceProvider } from './stores/useFinanceStore'
 import { AuthProvider } from './stores/useAuthStore'
+import { SettingsProvider } from './stores/useSettingsStore'
 import useAuthStore from './stores/useAuthStore'
 
 const ProtectedRoutes = () => {
@@ -22,23 +24,26 @@ const ProtectedRoutes = () => {
 const App = () => (
   <BrowserRouter future={{ v7_startTransition: false, v7_relativeSplatPath: false }}>
     <AuthProvider>
-      <FinanceProvider>
-        <TooltipProvider>
-          <Toaster />
-          <Sonner />
-          <Routes>
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
-            <Route element={<ProtectedRoutes />}>
-              <Route path="/" element={<Index />} />
-              <Route path="/unidade/:id" element={<UnitPage />} />
-              <Route path="/relatorios" element={<ReportsPage />} />
-              <Route path="/dashboard" element={<Navigate to="/" replace />} />
-            </Route>
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </TooltipProvider>
-      </FinanceProvider>
+      <SettingsProvider>
+        <FinanceProvider>
+          <TooltipProvider>
+            <Toaster />
+            <Sonner />
+            <Routes>
+              <Route path="/login" element={<Login />} />
+              <Route path="/register" element={<Register />} />
+              <Route element={<ProtectedRoutes />}>
+                <Route path="/" element={<Index />} />
+                <Route path="/unidade/:id" element={<UnitPage />} />
+                <Route path="/relatorios" element={<ReportsPage />} />
+                <Route path="/configuracoes" element={<SettingsPage />} />
+                <Route path="/dashboard" element={<Navigate to="/" replace />} />
+              </Route>
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </TooltipProvider>
+        </FinanceProvider>
+      </SettingsProvider>
     </AuthProvider>
   </BrowserRouter>
 )

@@ -9,12 +9,13 @@ import {
 } from '@/components/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import useFinanceStore from '@/stores/useFinanceStore'
-import { UNITS } from '@/lib/constants'
+import useSettingsStore from '@/stores/useSettingsStore'
 import { formatCurrency, cnStatus } from '@/lib/format'
 import { HistoryView } from '@/components/reports/HistoryView'
 
 export default function ReportsPage() {
   const { getUnitStats, groupStats } = useFinanceStore()
+  const { units } = useSettingsStore()
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -58,7 +59,7 @@ export default function ReportsPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {UNITS.map((unit) => {
+                    {units.map((unit) => {
                       const stats = getUnitStats(unit.id)
                       return (
                         <TableRow key={unit.id}>
