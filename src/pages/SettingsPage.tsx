@@ -1,6 +1,5 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Settings } from 'lucide-react'
-import { CompaniesTab } from '@/components/settings/CompaniesTab'
 import { UsersTab } from '@/components/settings/UsersTab'
 import { VisualIdentityTab } from '@/components/settings/VisualIdentityTab'
 import { ContactsTab } from '@/components/settings/ContactsTab'
@@ -14,18 +13,12 @@ export default function SettingsPage() {
           Configurações do Sistema
         </h2>
         <p className="text-muted-foreground mt-1">
-          Gerencie usuários, empresas e configurações globais.
+          Gerencie usuários, contatos e a identidade visual do grupo.
         </p>
       </div>
 
-      <Tabs defaultValue="empresas" className="w-full">
+      <Tabs defaultValue="usuarios" className="w-full">
         <TabsList className="bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 p-1 flex-wrap h-auto justify-start gap-1">
-          <TabsTrigger
-            value="empresas"
-            className="data-[state=active]:bg-white dark:data-[state=active]:bg-zinc-800 data-[state=active]:text-orange-500 data-[state=active]:shadow-sm font-medium"
-          >
-            Empresas
-          </TabsTrigger>
           <TabsTrigger
             value="usuarios"
             className="data-[state=active]:bg-white dark:data-[state=active]:bg-zinc-800 data-[state=active]:text-orange-500 data-[state=active]:shadow-sm font-medium"
@@ -46,9 +39,6 @@ export default function SettingsPage() {
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="empresas" className="mt-4 outline-none">
-          <CompaniesTab />
-        </TabsContent>
         <TabsContent value="usuarios" className="mt-4 outline-none">
           <UsersTab />
         </TabsContent>

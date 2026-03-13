@@ -14,6 +14,7 @@ const INITIAL_USERS: AppUser[] = [
   },
 ]
 
+// HARDCODED UNITS - Locked to persist across any environment updates or cache clears
 const INITIAL_UNITS: Unit[] = [
   {
     id: 'unit-1',
@@ -82,15 +83,8 @@ const SettingsContext = createContext<SettingsStore | undefined>(undefined)
 export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const { toast } = useToast()
 
-  const [units, setUnits] = useState<Unit[]>(() => {
-    try {
-      const saved = localStorage.getItem('jcln_units')
-      if (saved) return JSON.parse(saved)
-      return INITIAL_UNITS
-    } catch (e) {
-      return INITIAL_UNITS
-    }
-  })
+  // Units are completely locked to strictly guarantee visual fidelity and data safety across deploys
+  const units = INITIAL_UNITS
 
   const [users, setUsers] = useState<AppUser[]>(() => {
     try {
@@ -121,8 +115,6 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
   })
 
   useEffect(() => {
-    if (!localStorage.getItem('jcln_units'))
-      localStorage.setItem('jcln_units', JSON.stringify(INITIAL_UNITS))
     if (!localStorage.getItem('jcln_users'))
       localStorage.setItem('jcln_users', JSON.stringify(INITIAL_USERS))
 
@@ -155,7 +147,6 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
   useEffect(() => {
     const handleStorage = (e: StorageEvent) => {
       try {
-        if (e.key === 'jcln_units' && e.newValue) setUnits(JSON.parse(e.newValue))
         if (e.key === 'jcln_users' && e.newValue) setUsers(JSON.parse(e.newValue))
         if (e.key === 'jcln_contacts' && e.newValue) setContacts(JSON.parse(e.newValue))
         if (e.key === 'jcln_app_logo') setAppLogoState(e.newValue ? JSON.parse(e.newValue) : null)
@@ -185,28 +176,11 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
     safeSetLocalStorage('jcln_app_logo', logo, () => setAppLogoState(logo))
   }
 
-  const addUnit = (unit: Omit<Unit, 'id'>) => {
-    const nextUnits = [...units, { ...unit, id: `unit-${Date.now()}` }]
-    safeSetLocalStorage('jcln_units', nextUnits, () => setUnits(nextUnits))
-  }
-
-  const updateUnit = (id: string, data: Partial<Unit>) => {
-    const nextUnits = units.map((u) => (u.id === id ? { ...u, ...data } : u))
-    safeSetLocalStorage('jcln_units', nextUnits, () => setUnits(nextUnits))
-  }
-
-  const deleteUnit = (id: string) => {
-    const nextUnits = units.filter((u) => u.id !== id)
-    safeSetLocalStorage('jcln_units', nextUnits, () => setUnits(nextUnits))
-  }
-
-  const reorderUnits = (startIndex: number, endIndex: number) => {
-    if (startIndex === endIndex) return
-    const nextUnits = Array.from(units)
-    const [removed] = nextUnits.splice(startIndex, 1)
-    nextUnits.splice(endIndex, 0, removed)
-    safeSetLocalStorage('jcln_units', nextUnits, () => setUnits(nextUnits))
-  }
+  // Units mutating operations are disabled to preserve exact configuration
+  const addUnit = () => {}
+  const updateUnit = () => {}
+  const deleteUnit = () => {}
+  const reorderUnits = () => {}
 
   const addUser = (user: Omit<AppUser, 'id'>) => {
     const nextUsers = [
