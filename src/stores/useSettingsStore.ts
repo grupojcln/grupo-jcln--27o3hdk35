@@ -10,6 +10,8 @@ const INITIAL_USERS: AppUser[] = [
 interface SettingsStore {
   units: Unit[]
   users: AppUser[]
+  appLogo: string | null
+  setAppLogo: (logo: string | null) => void
   addUnit: (unit: Omit<Unit, 'id'>) => void
   updateUnit: (id: string, unit: Partial<Unit>) => void
   deleteUnit: (id: string) => void
@@ -41,6 +43,15 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
     }
   })
 
+  const [appLogo, setAppLogoState] = useState<string | null>(() => {
+    try {
+      const saved = localStorage.getItem('jcln_app_logo')
+      return saved ? JSON.parse(saved) : null
+    } catch (e) {
+      return null
+    }
+  })
+
   const safeSetLocalStorage = (key: string, value: any, onSuccess: () => void) => {
     try {
       localStorage.setItem(key, JSON.stringify(value))
@@ -64,6 +75,10 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
         })
       }
     }
+  }
+
+  const setAppLogo = (logo: string | null) => {
+    safeSetLocalStorage('jcln_app_logo', logo, () => setAppLogoState(logo))
   }
 
   const addUnit = (unit: Omit<Unit, 'id'>) => {
@@ -99,7 +114,20 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
 
   return React.createElement(
     SettingsContext.Provider,
-    { value: { units, users, addUnit, updateUnit, deleteUnit, addUser, updateUser, deleteUser } },
+    {
+      value: {
+        units,
+        users,
+        appLogo,
+        setAppLogo,
+        addUnit,
+        updateUnit,
+        deleteUnit,
+        addUser,
+        updateUser,
+        deleteUser,
+      },
+    },
     children,
   )
 }

@@ -1922,6 +1922,10 @@ section[aria-label='Notifications alt+T'] {
   padding: 0px;
 }
 
+.p-0\.5{
+  padding: 0.125rem;
+}
+
 .p-1{
   padding: 0.25rem;
 }
@@ -3910,6 +3914,10 @@ section[aria-label='Notifications alt+T'] {
 .dark\:bg-zinc-800:is(.dark *){
   --tw-bg-opacity: 1;
   background-color: rgb(39 39 42 / var(--tw-bg-opacity, 1));
+}
+
+.dark\:bg-zinc-800\/50:is(.dark *){
+  background-color: rgb(39 39 42 / 0.5);
 }
 
 .dark\:bg-zinc-900:is(.dark *){

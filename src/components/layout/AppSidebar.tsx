@@ -19,7 +19,7 @@ import useSettingsStore from '@/stores/useSettingsStore'
 export function AppSidebar() {
   const location = useLocation()
   const { logout, user } = useAuthStore()
-  const { units } = useSettingsStore()
+  const { units, appLogo } = useSettingsStore()
 
   return (
     <Sidebar
@@ -28,9 +28,15 @@ export function AppSidebar() {
     >
       <SidebarHeader className="p-4 flex items-center justify-center border-b dark:border-zinc-800">
         <div className="flex items-center gap-2 font-bold text-xl text-slate-800 dark:text-white">
-          <div className="w-8 h-8 rounded-full bg-black flex items-center justify-center text-orange-500 border-2 border-orange-500">
-            J
-          </div>
+          {appLogo ? (
+            <div className="w-8 h-8 rounded-full overflow-hidden flex items-center justify-center border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900">
+              <img src={appLogo} alt="Logo" className="w-full h-full object-contain p-0.5" />
+            </div>
+          ) : (
+            <div className="w-8 h-8 rounded-full bg-black flex items-center justify-center text-orange-500 border-2 border-orange-500">
+              J
+            </div>
+          )}
           Grupo JCLN
         </div>
       </SidebarHeader>

@@ -2,6 +2,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Settings } from 'lucide-react'
 import { CompaniesTab } from '@/components/settings/CompaniesTab'
 import { UsersTab } from '@/components/settings/UsersTab'
+import { VisualIdentityTab } from '@/components/settings/VisualIdentityTab'
 
 export default function SettingsPage() {
   return (
@@ -28,6 +29,12 @@ export default function SettingsPage() {
           >
             Usuários
           </TabsTrigger>
+          <TabsTrigger
+            value="identidade"
+            className="data-[state=active]:bg-white dark:data-[state=active]:bg-zinc-800 data-[state=active]:text-orange-500 data-[state=active]:shadow-sm font-medium"
+          >
+            Identidade Visual
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="empresas" className="mt-4 outline-none">
@@ -35,6 +42,9 @@ export default function SettingsPage() {
         </TabsContent>
         <TabsContent value="usuarios" className="mt-4 outline-none">
           <UsersTab />
+        </TabsContent>
+        <TabsContent value="identidade" className="mt-4 outline-none">
+          <VisualIdentityTab />
         </TabsContent>
       </Tabs>
     </div>
