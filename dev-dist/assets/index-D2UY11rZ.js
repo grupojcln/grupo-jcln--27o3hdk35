@@ -38452,6 +38452,30 @@ var FinanceProvider = ({ children }) => {
 	const [transactions, setTransactions] = (0, import_react.useState)([]);
 	const transactionsRef = (0, import_react.useRef)([]);
 	const [isLoading, setIsLoading] = (0, import_react.useState)(true);
+	const silentFetch = async () => {
+		try {
+			const { data, error } = await supabase.from("transactions").select("*").order("date", { ascending: false });
+			if (!error && data) {
+				const mapped = data.map((d) => ({
+					id: d.id,
+					unitId: d.unit_id,
+					type: d.type,
+					amount: Number(d.amount),
+					date: d.date,
+					description: d.description,
+					supplier: d.supplier,
+					origin: d.origin,
+					parentId: d.parent_id,
+					createdAt: d.created_at
+				}));
+				transactionsRef.current = mapped;
+				setTransactions(mapped);
+				await mockCloud.setTransactions(mapped);
+			}
+		} catch (e) {
+			console.error("Failed silent fetch", e);
+		}
+	};
 	const fetchData = (0, import_react.useCallback)(async () => {
 		setIsLoading(true);
 		try {
@@ -38524,6 +38548,7 @@ var FinanceProvider = ({ children }) => {
 		setTransactions(next);
 		await mockCloud.setTransactions(next);
 		await syncToSupabase([newTx]);
+		await silentFetch();
 		return id;
 	};
 	const addTransactions = async (txs) => {
@@ -38537,33 +38562,23 @@ var FinanceProvider = ({ children }) => {
 		setTransactions(next);
 		await mockCloud.setTransactions(next);
 		await syncToSupabase(newTxs);
+		await silentFetch();
 		return newTxs.map((t) => t.id);
 	};
 	const updateTransaction = async (id, data) => {
-		const mainTx = transactionsRef.current.find((mt) => mt.id === id);
 		const next = transactionsRef.current.map((t) => {
 			if (t.id === id) return {
 				...t,
 				...data
 			};
-			if (t.parentId === id) {
-				const childData = { ...data };
-				if (data.amount !== void 0 && mainTx && mainTx.amount > 0) {
-					const ratio = t.amount / mainTx.amount;
-					childData.amount = data.amount * ratio;
-				}
-				return {
-					...t,
-					...childData
-				};
-			}
 			return t;
 		});
-		const modifiedTxs = next.filter((t) => t.id === id || t.parentId === id);
 		transactionsRef.current = next;
 		setTransactions(next);
 		await mockCloud.setTransactions(next);
+		const modifiedTxs = next.filter((t) => t.id === id);
 		if (modifiedTxs.length > 0) await syncToSupabase(modifiedTxs);
+		await silentFetch();
 	};
 	const deleteTransaction = async (id) => {
 		const next = transactionsRef.current.filter((t) => t.id !== id && t.parentId !== id);
@@ -38576,6 +38591,7 @@ var FinanceProvider = ({ children }) => {
 		} catch (e) {
 			console.error("Supabase delete error:", e);
 		}
+		await silentFetch();
 	};
 	const deleteTransactions = async (ids) => {
 		const next = transactionsRef.current.filter((t) => !ids.includes(t.id) && (!t.parentId || !ids.includes(t.parentId)));
@@ -38588,6 +38604,7 @@ var FinanceProvider = ({ children }) => {
 		} catch (e) {
 			console.error("Supabase delete error:", e);
 		}
+		await silentFetch();
 	};
 	const getUnitStats = (0, import_react.useCallback)((unitId, monthYear) => {
 		const unitTxs = transactions.filter((t) => t.unitId === unitId);
@@ -79880,4 +79897,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowserRouter, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-CPALjBgK.js.map
+//# sourceMappingURL=index-D2UY11rZ.js.map
