@@ -24969,6 +24969,13 @@ var INITIAL_UNITS = [
 		shortName: "Boteco",
 		color: "#3b82f6",
 		logo: "https://img.usecurling.com/i?q=beer&shape=fill&color=blue"
+	},
+	{
+		id: "unit-6",
+		name: "Escritório JCLN",
+		shortName: "Escritório",
+		color: "#64748b",
+		logo: "https://img.usecurling.com/i?q=office&shape=fill&color=gray"
 	}
 ];
 var SettingsContext = (0, import_react.createContext)(void 0);
@@ -25026,6 +25033,15 @@ var SettingsProvider = ({ children }) => {
 					role: "Administrador"
 				} : u);
 				localStorage.setItem("jcln_users", JSON.stringify(next));
+				return next;
+			}
+			return prev;
+		});
+		setUnits((prev) => {
+			if (!prev.some((u) => u.name === "Escritório JCLN" || u.id === "unit-6")) {
+				const escritorio = INITIAL_UNITS.find((u) => u.id === "unit-6");
+				const next = [...prev, escritorio];
+				localStorage.setItem("jcln_units", JSON.stringify(next));
 				return next;
 			}
 			return prev;
@@ -72581,4 +72597,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowserRouter, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-C2z1mEt7.js.map
+//# sourceMappingURL=index-BtWd2oRm.js.map

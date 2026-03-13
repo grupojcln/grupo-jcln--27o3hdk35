@@ -50,6 +50,13 @@ const INITIAL_UNITS: Unit[] = [
     color: '#3b82f6',
     logo: 'https://img.usecurling.com/i?q=beer&shape=fill&color=blue',
   },
+  {
+    id: 'unit-6',
+    name: 'Escritório JCLN',
+    shortName: 'Escritório',
+    color: '#64748b',
+    logo: 'https://img.usecurling.com/i?q=office&shape=fill&color=gray',
+  },
 ]
 
 interface SettingsStore {
@@ -139,6 +146,18 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
             : u,
         )
         localStorage.setItem('jcln_users', JSON.stringify(next))
+        return next
+      }
+      return prev
+    })
+
+    // Ensure Escritório JCLN unit is always present
+    setUnits((prev) => {
+      const hasEscritorio = prev.some((u) => u.name === 'Escritório JCLN' || u.id === 'unit-6')
+      if (!hasEscritorio) {
+        const escritorio = INITIAL_UNITS.find((u) => u.id === 'unit-6')!
+        const next = [...prev, escritorio]
+        localStorage.setItem('jcln_units', JSON.stringify(next))
         return next
       }
       return prev
