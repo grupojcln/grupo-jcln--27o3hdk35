@@ -94,7 +94,6 @@ export function TransactionTable({
       else n.delete(id)
       return n
     })
-
   const allSel = filtered.length > 0 && selIds.size === filtered.length
   const sum = Array.from(selIds).reduce(
     (a, id) => a + (transactions.find((t) => t.id === id)?.amount || 0),
@@ -154,7 +153,7 @@ export function TransactionTable({
               </TableHead>
               <TableHead>Data</TableHead>
               <TableHead>Descrição</TableHead>
-              {type === 'expense' && <TableHead>Fornecedor</TableHead>}
+              {type === 'expense' && <TableHead>Fornecedor / Pagto</TableHead>}
               {type === 'revenue' && <TableHead>Origem</TableHead>}
               <TableHead className="text-right">Valor</TableHead>
               <TableHead />
@@ -173,7 +172,14 @@ export function TransactionTable({
                 <TableCell>{tx.description}</TableCell>
                 {type === 'expense' && (
                   <TableCell>
-                    {tx.supplier ? <Badge variant="outline">{tx.supplier}</Badge> : '-'}
+                    <div className="flex flex-wrap gap-1">
+                      {tx.supplier ? <Badge variant="outline">{tx.supplier}</Badge> : '-'}
+                      {tx.origin && (
+                        <Badge variant="secondary" className="text-[10px]">
+                          {tx.origin}
+                        </Badge>
+                      )}
+                    </div>
                   </TableCell>
                 )}
                 {type === 'revenue' && (
@@ -223,6 +229,11 @@ export function TransactionTable({
                   {type === 'expense' && tx.supplier && (
                     <Badge variant="outline" className="text-[10px] h-4">
                       {tx.supplier}
+                    </Badge>
+                  )}
+                  {type === 'expense' && tx.origin && (
+                    <Badge variant="secondary" className="text-[10px] h-4">
+                      {tx.origin}
                     </Badge>
                   )}
                   {type === 'revenue' && tx.origin && (

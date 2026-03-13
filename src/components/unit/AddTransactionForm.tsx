@@ -35,23 +35,38 @@ const ORIGIN_OPTS = [
   'Empréstimo',
   'Remanejo',
 ]
+const EXPENSE_PAYMENTS = ['Pix', 'Dinheiro', 'Boleto', 'Remanejo', 'Parcelamento']
 
 const getFormSchema = (type: 'revenue' | 'expense') => {
   const base = z.object({
     amount: z.coerce.number().min(0.01, 'Valor inválido'),
-    date: z.string().min(1, 'Data obrigatória'),
-    description: z.string().min(3, 'Descrição muito curta'),
+    date: z.string().min(1, 'Obrigatório'),
+    description: z.string().min(3, 'Curto demais'),
     supplier: type === 'expense' ? z.string().min(2, 'Obrigatório') : z.string().optional(),
     origin: type === 'revenue' ? z.string().min(1, 'Obrigatório') : z.string().optional(),
     sourceUnitId: z.string().optional(),
+    paymentMethod: type === 'expense' ? z.string().min(1, 'Obrigatório') : z.string().optional(),
+    destinationUnitId: z.string().optional(),
+    installments: z.coerce.number().optional(),
   })
   if (type === 'revenue') {
     return base.refine((d) => !(d.origin === 'Remanejo' && !d.sourceUnitId), {
-      message: 'Selecione a unidade',
+      message: 'Selecione',
       path: ['sourceUnitId'],
     })
   }
   return base
+    .refine((d) => !(d.paymentMethod === 'Remanejo' && !d.destinationUnitId), {
+      message: 'Selecione a unidade',
+      path: ['destinationUnitId'],
+    })
+    .refine(
+      (d) => !(d.paymentMethod === 'Parcelamento' && (!d.installments || d.installments < 2)),
+      {
+        message: 'Mínimo de 2 parcelas',
+        path: ['installments'],
+      },
+    )
 }
 
 export function AddTransactionForm({
@@ -79,64 +94,147 @@ export function AddTransactionForm({
       supplier: '',
       origin: '',
       sourceUnitId: '',
+      paymentMethod: '',
+      destinationUnitId: '',
+      installments: 2,
     },
   })
-  const originValue = form.watch('origin')
+
+  const { origin: originVal, paymentMethod: pmVal } = form.watch()
 
   function onSubmit(v: z.infer<typeof formSchema>) {
     const currUnit = units.find((u) => u.id === unitId)?.name || 'Desconhecida'
 
-    if (type === 'revenue' && v.origin === 'Remanejo' && v.sourceUnitId) {
-      const srcUnit = units.find((u) => u.id === v.sourceUnitId)?.name || 'Desconhecida'
-      addTransaction({
-        unitId,
-        type: 'revenue',
-        amount: v.amount,
-        date: v.date,
-        description: v.description,
-        origin: v.origin,
-      })
-      addTransaction({
-        unitId: v.sourceUnitId,
-        type: 'expense',
-        amount: v.amount,
-        date: v.date,
-        description: `Remanejo para ${currUnit} - ${v.description}`,
-        supplier: 'Remanejo Interno',
-      })
-      if (user) {
-        addLog({
-          userId: user.id,
-          userName: user.name,
-          action: 'create',
-          description: `Recebimento de Remanejo: ${formatCurrency(v.amount)} na unidade ${currUnit} vindo de ${srcUnit}.`,
+    if (type === 'revenue') {
+      if (v.origin === 'Remanejo' && v.sourceUnitId) {
+        const srcUnit = units.find((u) => u.id === v.sourceUnitId)?.name || 'Desconhecida'
+        addTransaction({
+          unitId,
+          type: 'revenue',
+          amount: v.amount,
+          date: v.date,
+          description: v.description,
+          origin: v.origin,
         })
-        addLog({
-          userId: user.id,
-          userName: user.name,
-          action: 'create',
-          description: `Despesa Automática de Remanejo: ${formatCurrency(v.amount)} na unidade ${srcUnit} para ${currUnit}.`,
+        addTransaction({
+          unitId: v.sourceUnitId,
+          type: 'expense',
+          amount: v.amount,
+          date: v.date,
+          description: `Remanejo para ${currUnit} - ${v.description}`,
+          supplier: 'Remanejo Interno',
         })
+        if (user) {
+          addLog({
+            userId: user.id,
+            userName: user.name,
+            action: 'create',
+            description: `Recebimento de Remanejo: ${formatCurrency(v.amount)} em ${currUnit} de ${srcUnit}.`,
+          })
+          addLog({
+            userId: user.id,
+            userName: user.name,
+            action: 'create',
+            description: `Despesa Automática de Remanejo: ${formatCurrency(v.amount)} de ${srcUnit} para ${currUnit}.`,
+          })
+        }
+      } else {
+        addTransaction({
+          unitId,
+          type,
+          amount: v.amount,
+          date: v.date,
+          description: v.description,
+          origin: v.origin,
+        })
+        if (user)
+          addLog({
+            userId: user.id,
+            userName: user.name,
+            action: 'create',
+            description: `Receita: ${v.description} (${formatCurrency(v.amount)})`,
+          })
       }
     } else {
-      addTransaction({
-        unitId,
-        type,
-        amount: v.amount,
-        date: v.date,
-        description: v.description,
-        supplier: v.supplier,
-        origin: v.origin,
-      })
-      if (user)
-        addLog({
-          userId: user.id,
-          userName: user.name,
-          action: 'create',
-          description: `Transação Criada: ${v.description} no valor de ${formatCurrency(v.amount)}`,
+      if (v.paymentMethod === 'Remanejo' && v.destinationUnitId) {
+        const destUnit = units.find((u) => u.id === v.destinationUnitId)?.name || 'Desconhecida'
+        addTransaction({
+          unitId,
+          type: 'expense',
+          amount: v.amount,
+          date: v.date,
+          description: v.description,
+          supplier: `Remanejo para ${destUnit}`,
+          origin: v.paymentMethod,
         })
+        addTransaction({
+          unitId: v.destinationUnitId,
+          type: 'revenue',
+          amount: v.amount,
+          date: v.date,
+          description: `Remanejo de ${currUnit} - ${v.description}`,
+          origin: 'Remanejo Interno',
+        })
+        if (user) {
+          addLog({
+            userId: user.id,
+            userName: user.name,
+            action: 'create',
+            description: `Despesa Remanejo: ${formatCurrency(v.amount)} de ${currUnit} para ${destUnit}.`,
+          })
+          addLog({
+            userId: user.id,
+            userName: user.name,
+            action: 'create',
+            description: `Recebimento Automático Remanejo: ${formatCurrency(v.amount)} em ${destUnit} de ${currUnit}.`,
+          })
+        }
+      } else if (v.paymentMethod === 'Parcelamento' && v.installments && v.installments > 1) {
+        const instVal = v.amount / v.installments
+        const [y, m, d] = v.date.split('-').map(Number)
+        for (let i = 1; i <= v.installments; i++) {
+          const dDate = new Date(y, m - 1 + (i - 1), d)
+          const dateStr = [
+            dDate.getFullYear(),
+            String(dDate.getMonth() + 1).padStart(2, '0'),
+            String(dDate.getDate()).padStart(2, '0'),
+          ].join('-')
+          addTransaction({
+            unitId,
+            type: 'expense',
+            amount: instVal,
+            date: dateStr,
+            description: `${v.description} - Parcela ${i}/${v.installments}`,
+            supplier: v.supplier,
+            origin: v.paymentMethod,
+          })
+        }
+        if (user)
+          addLog({
+            userId: user.id,
+            userName: user.name,
+            action: 'create',
+            description: `Despesa Parcelada: ${v.description} total de ${formatCurrency(v.amount)} em ${v.installments}x de ${formatCurrency(instVal)}.`,
+          })
+      } else {
+        addTransaction({
+          unitId,
+          type: 'expense',
+          amount: v.amount,
+          date: v.date,
+          description: v.description,
+          supplier: v.supplier,
+          origin: v.paymentMethod,
+        })
+        if (user)
+          addLog({
+            userId: user.id,
+            userName: user.name,
+            action: 'create',
+            description: `Despesa: ${v.description} no valor de ${formatCurrency(v.amount)} (${v.paymentMethod}).`,
+          })
+      }
     }
-
     toast({
       title: 'Sucesso',
       description: 'Registrado com sucesso!',
@@ -174,13 +272,67 @@ export function AddTransactionForm({
             )}
           />
         )}
-        {type === 'revenue' && originValue === 'Remanejo' && (
+        {type === 'revenue' && originVal === 'Remanejo' && (
           <FormField
             control={form.control}
             name="sourceUnitId"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>De qual conta (unidade) o valor será retirado?</FormLabel>
+                <FormLabel>De qual conta o valor será retirado?</FormLabel>
+                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <FormControl>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Selecione a unidade" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    {units
+                      .filter((u) => u.id !== unitId)
+                      .map((u) => (
+                        <SelectItem key={u.id} value={u.id}>
+                          {u.name}
+                        </SelectItem>
+                      ))}
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        )}
+        {type === 'expense' && (
+          <FormField
+            control={form.control}
+            name="paymentMethod"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Forma de Pagamento</FormLabel>
+                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <FormControl>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Selecione a forma" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    {EXPENSE_PAYMENTS.map((o) => (
+                      <SelectItem key={o} value={o}>
+                        {o}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        )}
+        {type === 'expense' && pmVal === 'Remanejo' && (
+          <FormField
+            control={form.control}
+            name="destinationUnitId"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Para qual conta o valor será enviado?</FormLabel>
                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                   <FormControl>
                     <SelectTrigger>
@@ -225,7 +377,7 @@ export function AddTransactionForm({
               <FormLabel>Descrição</FormLabel>
               <FormControl>
                 <Input
-                  placeholder={type === 'revenue' ? 'Ex: Vendas do dia' : 'Ex: Embalagens'}
+                  placeholder={type === 'revenue' ? 'Ex: Vendas' : 'Ex: Embalagens'}
                   {...field}
                 />
               </FormControl>
@@ -239,7 +391,9 @@ export function AddTransactionForm({
             name="amount"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Valor (R$)</FormLabel>
+                <FormLabel>
+                  {type === 'expense' && pmVal === 'Parcelamento' ? 'Valor Total' : 'Valor'} (R$)
+                </FormLabel>
                 <FormControl>
                   <Input type="number" step="0.01" min="0" {...field} />
                 </FormControl>
@@ -252,7 +406,9 @@ export function AddTransactionForm({
             name="date"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Data</FormLabel>
+                <FormLabel>
+                  {type === 'expense' && pmVal === 'Parcelamento' ? 'Data 1ª Parcela' : 'Data'}
+                </FormLabel>
                 <FormControl>
                   <Input type="date" {...field} />
                 </FormControl>
@@ -261,6 +417,21 @@ export function AddTransactionForm({
             )}
           />
         </div>
+        {type === 'expense' && pmVal === 'Parcelamento' && (
+          <FormField
+            control={form.control}
+            name="installments"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Quantidade de Parcelas</FormLabel>
+                <FormControl>
+                  <Input type="number" min="2" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        )}
         <div className="pt-4 flex justify-end">
           <Button
             type="submit"
