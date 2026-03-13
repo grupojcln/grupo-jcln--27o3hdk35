@@ -1,4 +1,5 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { useEffect } from 'react'
+import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom'
 import { Toaster } from '@/components/ui/toaster'
 import { Toaster as Sonner } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
@@ -16,16 +17,29 @@ import { SettingsProvider } from './stores/useSettingsStore'
 import { LogProvider } from './stores/useLogStore'
 import useSettingsStore from './stores/useSettingsStore'
 import useFinanceStore from './stores/useFinanceStore'
-import { ShieldAlert } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 
 const ProtectedRoutes = () => {
-  const { user, profile, loading: authLoading, signOut, refreshProfile } = useAuth()
+  const { user, profile, loading: authLoading, signOut } = useAuth()
   const { isLoading: settingsLoading } = useSettingsStore()
   const { isLoading: financeLoading } = useFinanceStore()
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    if (user && profile && !profile.is_active) {
+      signOut().then(() => {
+        navigate('/login', { state: { accountPending: true }, replace: true })
+      })
+    }
+  }, [user, profile, signOut, navigate])
 
   // Prevent UI rendering until we have the profile to correctly block inactive users
-  if (authLoading || settingsLoading || financeLoading || (user && !profile)) {
+  if (
+    authLoading ||
+    settingsLoading ||
+    financeLoading ||
+    (user && !profile) ||
+    (profile && !profile.is_active)
+  ) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950">
         <div className="flex flex-col items-center gap-4 animate-fade-in">
@@ -37,30 +51,6 @@ const ProtectedRoutes = () => {
   }
 
   if (!user) return <Navigate to="/login" replace />
-
-  if (profile && !profile.is_active) {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-950 p-4">
-        <div className="max-w-md w-full bg-white dark:bg-zinc-900 p-8 rounded-xl shadow-lg border border-slate-200 dark:border-zinc-800 text-center space-y-6">
-          <div className="w-16 h-16 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-4">
-            <ShieldAlert className="w-8 h-8" />
-          </div>
-          <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Acesso Pendente</h2>
-          <p className="text-slate-600 dark:text-slate-400">
-            Sua conta está aguardando a aprovação de um administrador para acessar o sistema.
-          </p>
-          <div className="flex flex-col gap-3 pt-4">
-            <Button onClick={refreshProfile} variant="outline" className="w-full font-semibold">
-              Verificar Status Novamente
-            </Button>
-            <Button onClick={signOut} variant="ghost" className="w-full text-slate-500">
-              Sair da Conta
-            </Button>
-          </div>
-        </div>
-      </div>
-    )
-  }
 
   return <Layout />
 }

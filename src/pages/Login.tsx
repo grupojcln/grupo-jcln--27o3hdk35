@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useState, useEffect } from 'react'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '@/hooks/use-auth'
 import useSettingsStore from '@/stores/useSettingsStore'
 import { useToast } from '@/hooks/use-toast'
@@ -14,10 +14,30 @@ export default function Login() {
   const [password, setPassword] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const { signIn } = useAuth()
+  const { signIn, user, profile } = useAuth()
   const { appLogo } = useSettingsStore()
   const { toast } = useToast()
   const navigate = useNavigate()
+  const location = useLocation()
+
+  useEffect(() => {
+    if (user && profile?.is_active) {
+      navigate('/')
+    }
+  }, [user, profile, navigate])
+
+  useEffect(() => {
+    if (location.state?.accountPending) {
+      toast({
+        title: 'Acesso Pendente',
+        description:
+          'Sua conta está aguardando aprovação do administrador. Por favor, tente novamente mais tarde.',
+        variant: 'default',
+      })
+      // Clear state to prevent toast on refresh
+      window.history.replaceState({}, document.title)
+    }
+  }, [location, toast])
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -29,18 +49,26 @@ export default function Login() {
 
     if (error) {
       const isInactiveError =
-        error.message === 'Sua conta ainda não foi ativada. Entre em contato com o administrador.'
+        error.message ===
+        'Sua conta está aguardando aprovação do administrador. Por favor, tente novamente mais tarde.'
 
-      toast({
-        title: 'Acesso Negado',
-        description: isInactiveError
-          ? error.message
-          : error.message?.toLowerCase().includes('invalid login') ||
-              error.message?.toLowerCase().includes('invalid credentials')
-            ? 'E-mail ou senha incorretos.'
-            : 'Ocorreu um erro ao tentar entrar. Tente novamente.',
-        variant: 'destructive',
-      })
+      if (isInactiveError) {
+        toast({
+          title: 'Acesso Pendente',
+          description: error.message,
+          variant: 'default',
+        })
+      } else {
+        toast({
+          title: 'Acesso Negado',
+          description:
+            error.message?.toLowerCase().includes('invalid login') ||
+            error.message?.toLowerCase().includes('invalid credentials')
+              ? 'E-mail ou senha incorretos.'
+              : 'Ocorreu um erro ao tentar entrar. Tente novamente.',
+          variant: 'destructive',
+        })
+      }
       return
     }
 

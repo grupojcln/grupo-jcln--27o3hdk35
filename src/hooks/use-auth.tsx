@@ -123,7 +123,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           await supabase.auth.signOut()
           return {
             error: {
-              message: 'Sua conta ainda não foi ativada. Entre em contato com o administrador.',
+              message:
+                'Sua conta está aguardando aprovação do administrador. Por favor, tente novamente mais tarde.',
             },
           }
         }
