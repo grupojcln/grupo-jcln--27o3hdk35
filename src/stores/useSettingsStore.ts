@@ -8,6 +8,7 @@ import React, {
 } from 'react'
 import { Unit, AppUser, Contact } from '@/types'
 import { mockCloud } from '@/lib/mockCloud'
+import { getUnits, createUnitApi, updateUnitApi, deleteUnitApi } from '@/services/units'
 
 interface SettingsStore {
   units: Unit[]
@@ -40,12 +41,24 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
 
   const fetchData = useCallback(async () => {
     setIsLoading(true)
-    const [fetchedUnits, fetchedUsers, fetchedContacts, fetchedLogo] = await Promise.all([
-      mockCloud.getUnits(),
+
+    let fetchedUnits: Unit[] = []
+    try {
+      fetchedUnits = await getUnits()
+      if (fetchedUnits.length === 0) {
+        fetchedUnits = await mockCloud.getUnits()
+      }
+    } catch (e) {
+      console.error('Failed to fetch units from API, falling back to local', e)
+      fetchedUnits = await mockCloud.getUnits()
+    }
+
+    const [fetchedUsers, fetchedContacts, fetchedLogo] = await Promise.all([
       mockCloud.getUsers(),
       mockCloud.getContacts(),
       mockCloud.getAppLogo(),
     ])
+
     setUnits(fetchedUnits)
     setUsers(fetchedUsers)
     setContacts(fetchedContacts)
@@ -58,8 +71,15 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
   }, [fetchData])
 
   useEffect(() => {
-    const unsub = mockCloud.subscribe((key) => {
-      if (key === 'units') mockCloud.getUnits().then(setUnits)
+    const unsub = mockCloud.subscribe(async (key) => {
+      if (key === 'units') {
+        try {
+          const dbUnits = await getUnits()
+          setUnits(dbUnits.length > 0 ? dbUnits : await mockCloud.getUnits())
+        } catch {
+          mockCloud.getUnits().then(setUnits)
+        }
+      }
       if (key === 'users') mockCloud.getUsers().then(setUsers)
       if (key === 'contacts') mockCloud.getContacts().then(setContacts)
       if (key === 'appLogo') mockCloud.getAppLogo().then(setAppLogoState)
@@ -73,21 +93,45 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
   }
 
   const addUnit = async (unit: Omit<Unit, 'id'>) => {
-    const next = [...units, { ...unit, id: `unit-${Date.now()}` }]
-    setUnits(next)
-    await mockCloud.setUnits(next)
+    try {
+      const newUnit = await createUnitApi(unit)
+      const next = [...units, newUnit]
+      setUnits(next)
+      await mockCloud.setUnits(next)
+    } catch (e) {
+      console.error('API create failed, saving local', e)
+      const next = [...units, { ...unit, id: `unit-${Date.now()}` }]
+      setUnits(next)
+      await mockCloud.setUnits(next)
+    }
   }
 
   const updateUnit = async (id: string, data: Partial<Unit>) => {
-    const next = units.map((u) => (u.id === id ? { ...u, ...data } : u))
-    setUnits(next)
-    await mockCloud.setUnits(next)
+    try {
+      await updateUnitApi(id, data)
+      const next = units.map((u) => (u.id === id ? { ...u, ...data } : u))
+      setUnits(next)
+      await mockCloud.setUnits(next)
+    } catch (e) {
+      console.error('API update failed, saving local', e)
+      const next = units.map((u) => (u.id === id ? { ...u, ...data } : u))
+      setUnits(next)
+      await mockCloud.setUnits(next)
+    }
   }
 
   const deleteUnit = async (id: string) => {
-    const next = units.filter((u) => u.id !== id)
-    setUnits(next)
-    await mockCloud.setUnits(next)
+    try {
+      await deleteUnitApi(id)
+      const next = units.filter((u) => u.id !== id)
+      setUnits(next)
+      await mockCloud.setUnits(next)
+    } catch (e) {
+      console.error('API delete failed, saving local', e)
+      const next = units.filter((u) => u.id !== id)
+      setUnits(next)
+      await mockCloud.setUnits(next)
+    }
   }
 
   const reorderUnits = async (startIndex: number, endIndex: number) => {

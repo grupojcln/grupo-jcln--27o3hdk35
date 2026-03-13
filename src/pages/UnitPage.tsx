@@ -27,6 +27,7 @@ import useSettingsStore from '@/stores/useSettingsStore'
 import { formatCurrency } from '@/lib/format'
 import { AddTransactionForm } from '@/components/unit/AddTransactionForm'
 import { TransactionTable } from '@/components/unit/TransactionTable'
+import { CloudImage } from '@/components/ui/cloud-image'
 
 export default function UnitPage() {
   const { id } = useParams<{ id: string }>()
@@ -56,7 +57,18 @@ export default function UnitPage() {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h2 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-3">
-            <img src={unit.logo} alt={unit.name} className="w-8 h-8 object-contain" />
+            <div className="w-8 h-8 rounded-md bg-white border border-slate-200 dark:border-zinc-700 dark:bg-zinc-900 shadow-sm flex items-center justify-center p-0.5 overflow-hidden shrink-0">
+              {unit.logo_url ? (
+                <CloudImage
+                  src={unit.logo_url}
+                  version={unit.logo_versao}
+                  fallbackText={unit.shortName.charAt(0)}
+                  className="w-full h-full object-contain"
+                />
+              ) : (
+                <span className="font-bold text-slate-500 text-sm">{unit.shortName.charAt(0)}</span>
+              )}
+            </div>
             {unit.name}
           </h2>
           <p className="text-muted-foreground text-sm mt-1">Gestão financeira da unidade</p>

@@ -23,7 +23,7 @@ const INITIAL_UNITS: Unit[] = [
   },
   {
     id: 'unit-2',
-    name: 'Broiler Forno e Brasa',
+    name: 'Broiler',
     shortName: 'Broiler',
     color: '#ef4444',
     logo_url: 'https://img.usecurling.com/i?q=fire&shape=fill&color=red',

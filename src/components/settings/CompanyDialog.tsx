@@ -15,6 +15,7 @@ import { Unit } from '@/types'
 import { CloudImage } from '@/components/ui/cloud-image'
 import { Upload, Trash2, Building2 } from 'lucide-react'
 import { uploadFileToCloud } from '@/lib/cloudStorage'
+import { supabase } from '@/lib/supabase/client'
 
 const resizeImageToBlob = (file: File, maxWidth: number, maxHeight: number): Promise<Blob> => {
   return new Promise((resolve, reject) => {
@@ -103,7 +104,23 @@ export function CompanyDialog({ open, onOpenChange, unitToEdit }: CompanyDialogP
       const safeName = formData.shortName
         ? formData.shortName.toLowerCase().replace(/\s+/g, '_')
         : 'unit_logo'
-      const url = await uploadFileToCloud(resizedBlob, `logo_${safeName}`)
+
+      const fileName = `logo_${safeName}_${Date.now()}.webp`
+      let url = ''
+
+      try {
+        const { error } = await supabase.storage.from('logos').upload(fileName, resizedBlob, {
+          contentType: 'image/webp',
+          upsert: true,
+        })
+        if (error) throw error
+
+        const { data } = supabase.storage.from('logos').getPublicUrl(fileName)
+        url = data.publicUrl
+      } catch (err) {
+        console.error('Supabase storage upload failed, falling back to local simulation', err)
+        url = await uploadFileToCloud(resizedBlob, fileName)
+      }
 
       setFormData((prev) => ({
         ...prev,
