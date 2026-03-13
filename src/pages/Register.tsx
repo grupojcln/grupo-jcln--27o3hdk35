@@ -28,11 +28,22 @@ export default function Register() {
     setIsSubmitting(false)
 
     if (error) {
+      let errorMessage = 'Ocorreu um erro ao realizar o cadastro. Tente novamente mais tarde.'
+      const lowerCaseError = error.message.toLowerCase()
+
+      if (lowerCaseError.includes('rate limit')) {
+        errorMessage =
+          'Muitas tentativas de cadastro em curto período. Por favor, aguarde alguns minutos e tente novamente.'
+      } else if (
+        lowerCaseError.includes('already registered') ||
+        lowerCaseError.includes('user already exists')
+      ) {
+        errorMessage = 'Este e-mail já está cadastrado no sistema.'
+      }
+
       toast({
         title: 'Erro de Cadastro',
-        description: error.message.includes('already registered')
-          ? 'Este e-mail já está em uso em nosso sistema.'
-          : error.message,
+        description: errorMessage,
         variant: 'destructive',
       })
       return
@@ -53,11 +64,7 @@ export default function Register() {
         <CardHeader className="text-center space-y-2">
           {appLogo ? (
             <div className="w-20 h-20 mx-auto mb-2 rounded-xl overflow-hidden border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm">
-              <img
-                src={appLogo}
-                alt="Grupo JCLN Logo"
-                className="w-full h-full object-contain p-2"
-              />
+              <img src={appLogo} alt="Logo do App" className="w-full h-full object-contain p-2" />
             </div>
           ) : (
             <div className="w-16 h-16 bg-black rounded-full flex items-center justify-center mx-auto mb-2 border-2 border-primary">
