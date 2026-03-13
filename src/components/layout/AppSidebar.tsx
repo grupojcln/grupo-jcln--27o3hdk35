@@ -9,19 +9,25 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarHeader,
+  SidebarFooter,
 } from '@/components/ui/sidebar'
-import { LayoutDashboard, Store, FileText, Building2 } from 'lucide-react'
+import { LayoutDashboard, FileText, LogOut } from 'lucide-react'
 import { UNITS } from '@/lib/constants'
 import { cn } from '@/lib/utils'
+import useAuthStore from '@/stores/useAuthStore'
 
 export function AppSidebar() {
   const location = useLocation()
+  const { logout, user } = useAuthStore()
 
   return (
-    <Sidebar variant="sidebar" className="border-r border-slate-200 bg-slate-50 dark:bg-slate-900">
-      <SidebarHeader className="p-4 flex items-center justify-center border-b">
+    <Sidebar
+      variant="sidebar"
+      className="border-r border-slate-200 bg-slate-50 dark:bg-zinc-950 dark:border-zinc-800"
+    >
+      <SidebarHeader className="p-4 flex items-center justify-center border-b dark:border-zinc-800">
         <div className="flex items-center gap-2 font-bold text-xl text-slate-800 dark:text-white">
-          <div className="w-8 h-8 rounded bg-[#FFD100] flex items-center justify-center text-slate-900">
+          <div className="w-8 h-8 rounded-full bg-black flex items-center justify-center text-primary border-2 border-primary">
             J
           </div>
           Grupo JCLN
@@ -50,16 +56,11 @@ export function AppSidebar() {
             <SidebarMenu>
               {UNITS.map((unit) => {
                 const isActive = location.pathname === `/unidade/${unit.id}`
-                const isOffice = unit.id === 'office'
                 return (
                   <SidebarMenuItem key={unit.id}>
                     <SidebarMenuButton asChild isActive={isActive}>
                       <Link to={`/unidade/${unit.id}`}>
-                        {isOffice ? (
-                          <Building2 className="w-4 h-4" />
-                        ) : (
-                          <Store className="w-4 h-4" />
-                        )}
+                        <img src={unit.logo} alt={unit.name} className="w-4 h-4 object-contain" />
                         <span className={cn(isActive && 'font-semibold')}>{unit.name}</span>
                       </Link>
                     </SidebarMenuButton>
@@ -86,6 +87,26 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+      <SidebarFooter className="border-t dark:border-zinc-800 p-2">
+        <SidebarGroup>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <div className="px-2 py-1.5 text-xs text-slate-500 truncate">{user?.name}</div>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  onClick={logout}
+                  className="text-rose-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30"
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span>Sair</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarFooter>
     </Sidebar>
   )
 }

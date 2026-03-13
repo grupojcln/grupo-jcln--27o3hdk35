@@ -5,12 +5,12 @@ export const formatCurrency = (value: number): string => {
   }).format(value)
 }
 
-export const formatDate = (dateString: string): string => {
+export const formatDate = (dateValue: string | Date): string => {
   return new Intl.DateTimeFormat('pt-BR', {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
-  }).format(new Date(dateString))
+  }).format(new Date(dateValue))
 }
 
 export const cnStatus = (amount: number, type: 'revenue' | 'expense' | 'balance') => {

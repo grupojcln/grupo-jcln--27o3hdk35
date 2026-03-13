@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ArrowUpCircle, ArrowDownCircle, Wallet } from 'lucide-react'
 import useFinanceStore from '@/stores/useFinanceStore'
-import { formatCurrency, cnStatus } from '@/lib/format'
+import { formatCurrency } from '@/lib/format'
 
 export function OverviewCards() {
   const { groupStats } = useFinanceStore()
@@ -36,19 +36,19 @@ export function OverviewCards() {
         </CardContent>
       </Card>
 
-      <Card className="bg-slate-900 text-white shadow-md relative overflow-hidden">
+      <Card className="bg-black text-white shadow-md relative overflow-hidden border-2 border-transparent">
         <div className="absolute top-0 right-0 p-4 opacity-10">
-          <Wallet className="w-24 h-24 text-[#FFD100]" />
+          <Wallet className="w-24 h-24 text-primary" />
         </div>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 relative z-10">
           <CardTitle className="text-sm font-medium text-slate-300">Saldo Líquido Grupo</CardTitle>
-          <div className="w-8 h-8 rounded-full bg-[#FFD100]/20 flex items-center justify-center">
-            <span className="text-[#FFD100] font-bold text-xs">R$</span>
+          <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
+            <span className="text-primary font-bold text-xs">R$</span>
           </div>
         </CardHeader>
         <CardContent className="relative z-10">
           <div
-            className={`text-3xl font-bold ${groupStats.totalBalance >= 0 ? 'text-[#FFD100]' : 'text-rose-400'}`}
+            className={`text-3xl font-bold ${groupStats.totalBalance >= 0 ? 'text-primary' : 'text-rose-400'}`}
           >
             {formatCurrency(groupStats.totalBalance)}
           </div>

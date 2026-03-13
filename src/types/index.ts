@@ -16,6 +16,7 @@ export interface Unit {
   name: string
   shortName: string
   color: string
+  logo: string
 }
 
 export interface UnitStats {

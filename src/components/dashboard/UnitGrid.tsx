@@ -18,7 +18,7 @@ export function UnitGrid() {
           <Card key={unit.id} className="hover:shadow-md transition-shadow group">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-base font-bold flex items-center gap-2">
-                <span className={`w-3 h-3 rounded-full ${unit.color}`} />
+                <img src={unit.logo} alt={unit.name} className="w-5 h-5 object-contain" />
                 {unit.name}
               </CardTitle>
             </CardHeader>

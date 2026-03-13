@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useMemo, ReactNode } from 'react'
+import React, { createContext, useContext, useState, useMemo, ReactNode, useEffect } from 'react'
 import { Transaction, UnitStats, GroupStats } from '@/types'
 import { initialTransactions } from '@/lib/mockData'
 
@@ -13,7 +13,21 @@ interface FinanceStore {
 const FinanceContext = createContext<FinanceStore | undefined>(undefined)
 
 export const FinanceProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [transactions, setTransactions] = useState<Transaction[]>(initialTransactions)
+  const [transactions, setTransactions] = useState<Transaction[]>(() => {
+    const saved = localStorage.getItem('jcln_transactions')
+    if (saved) {
+      try {
+        return JSON.parse(saved)
+      } catch (e) {
+        return initialTransactions
+      }
+    }
+    return initialTransactions
+  })
+
+  useEffect(() => {
+    localStorage.setItem('jcln_transactions', JSON.stringify(transactions))
+  }, [transactions])
 
   const addTransaction = (tx: Omit<Transaction, 'id' | 'createdAt'>) => {
     const newTx: Transaction = {
