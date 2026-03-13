@@ -18,9 +18,10 @@ import { Badge } from '@/components/ui/badge'
 
 interface Props {
   transactions: Transaction[]
+  type: 'revenue' | 'expense'
 }
 
-export function TransactionTable({ transactions }: Props) {
+export function TransactionTable({ transactions, type }: Props) {
   const { deleteTransaction } = useFinanceStore()
   const { toast } = useToast()
   const [searchTerm, setSearchTerm] = useState('')
@@ -28,6 +29,7 @@ export function TransactionTable({ transactions }: Props) {
   const filtered = transactions.filter(
     (tx) =>
       tx.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (tx.supplier && tx.supplier.toLowerCase().includes(searchTerm.toLowerCase())) ||
       tx.amount.toString().includes(searchTerm),
   )
 
@@ -39,10 +41,10 @@ export function TransactionTable({ transactions }: Props) {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
       <div className="flex justify-between items-center">
         <Input
-          placeholder="Buscar transação..."
+          placeholder="Buscar registro..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           className="max-w-xs bg-white dark:bg-slate-900"
@@ -56,7 +58,7 @@ export function TransactionTable({ transactions }: Props) {
             <TableRow>
               <TableHead>Data</TableHead>
               <TableHead>Descrição</TableHead>
-              <TableHead>Tipo</TableHead>
+              {type === 'expense' && <TableHead>Fornecedor</TableHead>}
               <TableHead className="text-right">Valor</TableHead>
               <TableHead className="w-[80px]"></TableHead>
             </TableRow>
@@ -64,7 +66,10 @@ export function TransactionTable({ transactions }: Props) {
           <TableBody>
             {filtered.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5} className="text-center py-8 text-slate-500">
+                <TableCell
+                  colSpan={type === 'expense' ? 5 : 4}
+                  className="text-center py-8 text-slate-500"
+                >
                   Nenhum registro encontrado.
                 </TableCell>
               </TableRow>
@@ -76,18 +81,20 @@ export function TransactionTable({ transactions }: Props) {
                 >
                   <TableCell className="font-medium">{formatDate(tx.date)}</TableCell>
                   <TableCell>{tx.description}</TableCell>
-                  <TableCell>
-                    <Badge
-                      variant="outline"
-                      className={
-                        tx.type === 'revenue'
-                          ? 'text-emerald-600 border-emerald-200 bg-emerald-50 dark:bg-emerald-950/30'
-                          : 'text-rose-600 border-rose-200 bg-rose-50 dark:bg-rose-950/30'
-                      }
-                    >
-                      {tx.type === 'revenue' ? 'Entrada' : 'Saída'}
-                    </Badge>
-                  </TableCell>
+                  {type === 'expense' && (
+                    <TableCell>
+                      {tx.supplier ? (
+                        <Badge
+                          variant="outline"
+                          className="text-slate-600 bg-slate-50 dark:bg-slate-800/50 dark:text-slate-300 font-normal"
+                        >
+                          {tx.supplier}
+                        </Badge>
+                      ) : (
+                        <span className="text-slate-400">-</span>
+                      )}
+                    </TableCell>
+                  )}
                   <TableCell
                     className={`text-right font-semibold ${tx.type === 'revenue' ? 'text-emerald-600' : 'text-rose-600'}`}
                   >
@@ -132,7 +139,17 @@ export function TransactionTable({ transactions }: Props) {
                 <p className="font-medium text-slate-800 dark:text-slate-200 text-sm leading-tight">
                   {tx.description}
                 </p>
-                <p className="text-xs text-slate-500 mt-1">{formatDate(tx.date)}</p>
+                <div className="flex flex-wrap items-center gap-2 mt-1">
+                  <span className="text-xs text-slate-500">{formatDate(tx.date)}</span>
+                  {type === 'expense' && tx.supplier && (
+                    <Badge
+                      variant="outline"
+                      className="text-[10px] px-1.5 py-0 h-4 bg-slate-50 text-slate-600 dark:bg-slate-800/50 dark:text-slate-300 font-normal"
+                    >
+                      {tx.supplier}
+                    </Badge>
+                  )}
+                </div>
               </div>
             </div>
             <div className="flex flex-col items-end gap-2">
@@ -153,6 +170,11 @@ export function TransactionTable({ transactions }: Props) {
             </div>
           </div>
         ))}
+        {filtered.length === 0 && (
+          <div className="text-center py-8 text-slate-500 border rounded-lg bg-slate-50 dark:bg-slate-900/50 shadow-sm">
+            Nenhum registro encontrado.
+          </div>
+        )}
       </div>
     </div>
   )

@@ -846,6 +846,10 @@ section[aria-label='Notifications alt+T'] {
   margin-bottom: 1rem;
 }
 
+.mb-6{
+  margin-bottom: 1.5rem;
+}
+
 .mb-8{
   margin-bottom: 2rem;
 }
@@ -864,6 +868,10 @@ section[aria-label='Notifications alt+T'] {
 
 .mr-2{
   margin-right: 0.5rem;
+}
+
+.mt-0{
+  margin-top: 0px;
 }
 
 .mt-1{
@@ -1631,11 +1639,6 @@ section[aria-label='Notifications alt+T'] {
   border-color: rgb(209 250 229 / var(--tw-border-opacity, 1));
 }
 
-.border-emerald-200{
-  --tw-border-opacity: 1;
-  border-color: rgb(167 243 208 / var(--tw-border-opacity, 1));
-}
-
 .border-emerald-500{
   --tw-border-opacity: 1;
   border-color: rgb(16 185 129 / var(--tw-border-opacity, 1));
@@ -1732,11 +1735,6 @@ section[aria-label='Notifications alt+T'] {
   background-color: rgb(209 250 229 / var(--tw-bg-opacity, 1));
 }
 
-.bg-emerald-50{
-  --tw-bg-opacity: 1;
-  background-color: rgb(236 253 245 / var(--tw-bg-opacity, 1));
-}
-
 .bg-emerald-50\/30{
   background-color: rgb(236 253 245 / 0.3);
 }
@@ -1786,11 +1784,6 @@ section[aria-label='Notifications alt+T'] {
   background-color: rgb(255 228 230 / var(--tw-bg-opacity, 1));
 }
 
-.bg-rose-50{
-  --tw-bg-opacity: 1;
-  background-color: rgb(255 241 242 / var(--tw-bg-opacity, 1));
-}
-
 .bg-rose-50\/30{
   background-color: rgb(255 241 242 / 0.3);
 }
@@ -1810,6 +1803,11 @@ section[aria-label='Notifications alt+T'] {
 
 .bg-sidebar-border{
   background-color: hsl(var(--sidebar-border));
+}
+
+.bg-slate-100{
+  --tw-bg-opacity: 1;
+  background-color: rgb(241 245 249 / var(--tw-bg-opacity, 1));
 }
 
 .bg-slate-50{
@@ -2469,6 +2467,10 @@ section[aria-label='Notifications alt+T'] {
   transition-duration: 200ms;
 }
 
+.duration-300{
+  transition-duration: 300ms;
+}
+
 .ease-in-out{
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -2503,6 +2505,10 @@ section[aria-label='Notifications alt+T'] {
   --tw-enter-translate-y: initial;
 }
 
+.fade-in{
+  --tw-enter-opacity: 0;
+}
+
 .fade-in-0{
   --tw-enter-opacity: 0;
 }
@@ -2515,12 +2521,20 @@ section[aria-label='Notifications alt+T'] {
   --tw-enter-scale: .95;
 }
 
+.slide-in-from-bottom-2{
+  --tw-enter-translate-y: 0.5rem;
+}
+
 .duration-1000{
   animation-duration: 1000ms;
 }
 
 .duration-200{
   animation-duration: 200ms;
+}
+
+.duration-300{
+  animation-duration: 300ms;
 }
 
 .ease-in-out{
@@ -3116,6 +3130,11 @@ section[aria-label='Notifications alt+T'] {
   background-color: hsl(var(--background));
 }
 
+.data-\[state\=active\]\:bg-white[data-state="active"]{
+  --tw-bg-opacity: 1;
+  background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
+}
+
 .data-\[state\=checked\]\:bg-primary[data-state="checked"]{
   background-color: hsl(var(--primary));
 }
@@ -3176,8 +3195,18 @@ section[aria-label='Notifications alt+T'] {
   color: hsl(var(--accent-foreground));
 }
 
+.data-\[state\=active\]\:text-emerald-700[data-state="active"]{
+  --tw-text-opacity: 1;
+  color: rgb(4 120 87 / var(--tw-text-opacity, 1));
+}
+
 .data-\[state\=active\]\:text-foreground[data-state="active"]{
   color: hsl(var(--foreground));
+}
+
+.data-\[state\=active\]\:text-rose-700[data-state="active"]{
+  --tw-text-opacity: 1;
+  color: rgb(190 18 60 / var(--tw-text-opacity, 1));
 }
 
 .data-\[state\=checked\]\:text-primary-foreground[data-state="checked"]{
@@ -3647,16 +3676,13 @@ section[aria-label='Notifications alt+T'] {
   background-color: rgb(2 44 34 / 0.2);
 }
 
-.dark\:bg-emerald-950\/30:is(.dark *){
-  background-color: rgb(2 44 34 / 0.3);
-}
-
 .dark\:bg-rose-950\/20:is(.dark *){
   background-color: rgb(76 5 25 / 0.2);
 }
 
-.dark\:bg-rose-950\/30:is(.dark *){
-  background-color: rgb(76 5 25 / 0.3);
+.dark\:bg-slate-800:is(.dark *){
+  --tw-bg-opacity: 1;
+  background-color: rgb(30 41 59 / var(--tw-bg-opacity, 1));
 }
 
 .dark\:bg-slate-800\/50:is(.dark *){
@@ -3666,6 +3692,10 @@ section[aria-label='Notifications alt+T'] {
 .dark\:bg-slate-900:is(.dark *){
   --tw-bg-opacity: 1;
   background-color: rgb(15 23 42 / var(--tw-bg-opacity, 1));
+}
+
+.dark\:bg-slate-900\/50:is(.dark *){
+  background-color: rgb(15 23 42 / 0.5);
 }
 
 .dark\:bg-slate-950:is(.dark *){
@@ -3703,6 +3733,11 @@ section[aria-label='Notifications alt+T'] {
   color: rgb(226 232 240 / var(--tw-text-opacity, 1));
 }
 
+.dark\:text-slate-300:is(.dark *){
+  --tw-text-opacity: 1;
+  color: rgb(203 213 225 / var(--tw-text-opacity, 1));
+}
+
 .dark\:text-slate-400:is(.dark *){
   --tw-text-opacity: 1;
   color: rgb(148 163 184 / var(--tw-text-opacity, 1));
@@ -3734,6 +3769,21 @@ section[aria-label='Notifications alt+T'] {
 .dark\:hover\:bg-slate-900:hover:is(.dark *){
   --tw-bg-opacity: 1;
   background-color: rgb(15 23 42 / var(--tw-bg-opacity, 1));
+}
+
+.dark\:data-\[state\=active\]\:bg-slate-900[data-state="active"]:is(.dark *){
+  --tw-bg-opacity: 1;
+  background-color: rgb(15 23 42 / var(--tw-bg-opacity, 1));
+}
+
+.dark\:data-\[state\=active\]\:text-emerald-400[data-state="active"]:is(.dark *){
+  --tw-text-opacity: 1;
+  color: rgb(52 211 153 / var(--tw-text-opacity, 1));
+}
+
+.dark\:data-\[state\=active\]\:text-rose-400[data-state="active"]:is(.dark *){
+  --tw-text-opacity: 1;
+  color: rgb(251 113 133 / var(--tw-text-opacity, 1));
 }
 
 @media (min-width: 640px){

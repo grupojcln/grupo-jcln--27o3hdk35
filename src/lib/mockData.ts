@@ -40,6 +40,7 @@ const generateMockData = (): Transaction[] => {
           amount,
           date: dateStr,
           description: isOffice ? 'Pagamento Fornecedor Geral' : 'Insumos Locais',
+          supplier: isOffice ? 'Distribuidora JCLN' : 'Mercado Atacadão',
           createdAt: new Date().toISOString(),
         })
       }

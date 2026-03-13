@@ -18147,7 +18147,7 @@ function handleAndDispatchCustomEvent$1(name, handler, detail, { discrete }) {
 	if (discrete) dispatchDiscreteCustomEvent(target, event);
 	else target.dispatchEvent(event);
 }
-var Root$5 = DismissableLayer;
+var Root$6 = DismissableLayer;
 var Branch = DismissableLayerBranch;
 //#endregion
 //#region ../../cache/modules/gestao-financeira-restaurantes-aab04/node_modules/.pnpm/@radix-ui+react-use-layout-effect@1.1.1_@types+react@19.2.14_react@19.2.4/node_modules/@radix-ui/react-use-layout-effect/dist/index.mjs
@@ -18347,12 +18347,12 @@ var VisuallyHidden = import_react.forwardRef((props, forwardedRef) => {
 	});
 });
 VisuallyHidden.displayName = NAME$3;
-var Root$4 = VisuallyHidden;
+var Root$5 = VisuallyHidden;
 //#endregion
 //#region ../../cache/modules/gestao-financeira-restaurantes-aab04/node_modules/.pnpm/@radix-ui+react-toast@1.2.15_@types+react-dom@19.2.3_@types+react@19.2.14__@types+react_4581e89c6ba13e4159ce65546c8b2a16/node_modules/@radix-ui/react-toast/dist/index.mjs
 var PROVIDER_NAME$1 = "ToastProvider";
-var [Collection, useCollection, createCollectionScope] = createCollection("Toast");
-var [createToastContext, createToastScope] = createContextScope("Toast", [createCollectionScope]);
+var [Collection$1, useCollection$1, createCollectionScope$1] = createCollection("Toast");
+var [createToastContext, createToastScope] = createContextScope("Toast", [createCollectionScope$1]);
 var [ToastProviderProvider, useToastProviderContext] = createToastContext(PROVIDER_NAME$1);
 var ToastProvider$1 = (props) => {
 	const { __scopeToast, label = "Notification", duration = 5e3, swipeDirection = "right", swipeThreshold = 50, children } = props;
@@ -18361,7 +18361,7 @@ var ToastProvider$1 = (props) => {
 	const isFocusedToastEscapeKeyDownRef = import_react.useRef(false);
 	const isClosePausedRef = import_react.useRef(false);
 	if (!label.trim()) console.error(`Invalid prop \`label\` supplied to \`${PROVIDER_NAME$1}\`. Expected non-empty \`string\`.`);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Collection.Provider, {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Collection$1.Provider, {
 		scope: __scopeToast,
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToastProviderProvider, {
 			scope: __scopeToast,
@@ -18388,7 +18388,7 @@ var VIEWPORT_RESUME = "toast.viewportResume";
 var ToastViewport$1 = import_react.forwardRef((props, forwardedRef) => {
 	const { __scopeToast, hotkey = VIEWPORT_DEFAULT_HOTKEY, label = "Notifications ({hotkey})", ...viewportProps } = props;
 	const context = useToastProviderContext(VIEWPORT_NAME, __scopeToast);
-	const getItems = useCollection(__scopeToast);
+	const getItems = useCollection$1(__scopeToast);
 	const wrapperRef = import_react.useRef(null);
 	const headFocusProxyRef = import_react.useRef(null);
 	const tailFocusProxyRef = import_react.useRef(null);
@@ -18465,7 +18465,7 @@ var ToastViewport$1 = import_react.forwardRef((props, forwardedRef) => {
 					}
 					const sortedCandidates = getSortedTabbableCandidates({ tabbingDirection: isTabbingBackwards ? "backwards" : "forwards" });
 					const index = sortedCandidates.findIndex((candidate) => candidate === focusedElement);
-					if (focusFirst$1(sortedCandidates.slice(index + 1))) event.preventDefault();
+					if (focusFirst$2(sortedCandidates.slice(index + 1))) event.preventDefault();
 					else isTabbingBackwards ? headFocusProxyRef.current?.focus() : tailFocusProxyRef.current?.focus();
 				}
 			};
@@ -18483,10 +18483,10 @@ var ToastViewport$1 = import_react.forwardRef((props, forwardedRef) => {
 			hasToasts && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FocusProxy, {
 				ref: headFocusProxyRef,
 				onFocusFromOutsideViewport: () => {
-					focusFirst$1(getSortedTabbableCandidates({ tabbingDirection: "forwards" }));
+					focusFirst$2(getSortedTabbableCandidates({ tabbingDirection: "forwards" }));
 				}
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Collection.Slot, {
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Collection$1.Slot, {
 				scope: __scopeToast,
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Primitive$1.ol, {
 					tabIndex: -1,
@@ -18497,7 +18497,7 @@ var ToastViewport$1 = import_react.forwardRef((props, forwardedRef) => {
 			hasToasts && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FocusProxy, {
 				ref: tailFocusProxyRef,
 				onFocusFromOutsideViewport: () => {
-					focusFirst$1(getSortedTabbableCandidates({ tabbingDirection: "backwards" }));
+					focusFirst$2(getSortedTabbableCandidates({ tabbingDirection: "backwards" }));
 				}
 			})
 		]
@@ -18645,9 +18645,9 @@ var ToastImpl = import_react.forwardRef((props, forwardedRef) => {
 	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToastInteractiveProvider, {
 		scope: __scopeToast,
 		onClose: handleClose,
-		children: import_react_dom.createPortal(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Collection.ItemSlot, {
+		children: import_react_dom.createPortal(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Collection$1.ItemSlot, {
 			scope: __scopeToast,
-			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Root$5, {
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Root$6, {
 				asChild: true,
 				onEscapeKeyDown: composeEventHandlers(onEscapeKeyDown, () => {
 					if (!context.isFocusedToastEscapeKeyDownRef.current) handleClose();
@@ -18867,7 +18867,7 @@ function getTabbableCandidates$1(container) {
 	while (walker.nextNode()) nodes.push(walker.currentNode);
 	return nodes;
 }
-function focusFirst$1(candidates) {
+function focusFirst$2(candidates) {
 	const previouslyFocusedElement = document.activeElement;
 	return candidates.some((candidate) => {
 		if (candidate === previouslyFocusedElement) return true;
@@ -18877,7 +18877,7 @@ function focusFirst$1(candidates) {
 }
 var Provider$1 = ToastProvider$1;
 var Viewport = ToastViewport$1;
-var Root2$1 = Toast$2;
+var Root2$2 = Toast$2;
 var Title$1 = ToastTitle$1;
 var Description$1 = ToastDescription$1;
 var Action = ToastAction$1;
@@ -20730,7 +20730,7 @@ var toastVariants = cva("group pointer-events-auto relative flex w-full items-ce
 	defaultVariants: { variant: "default" }
 });
 var Toast$1 = import_react.forwardRef(({ className, variant, ...props }, ref) => {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Root2$1, {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Root2$2, {
 		"data-uid": "src/components/ui/toast.tsx:47:5",
 		"data-prohibitions": "[editContent]",
 		ref,
@@ -20738,7 +20738,7 @@ var Toast$1 = import_react.forwardRef(({ className, variant, ...props }, ref) =>
 		...props
 	});
 });
-Toast$1.displayName = Root2$1.displayName;
+Toast$1.displayName = Root2$2.displayName;
 var ToastAction = import_react.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Action, {
 	"data-uid": "src/components/ui/toast.tsx:60:3",
 	"data-prohibitions": "[editContent]",
@@ -23464,7 +23464,7 @@ var Arrow$1 = import_react.forwardRef((props, forwardedRef) => {
 	});
 });
 Arrow$1.displayName = NAME$2;
-var Root$3 = Arrow$1;
+var Root$4 = Arrow$1;
 //#endregion
 //#region ../../cache/modules/gestao-financeira-restaurantes-aab04/node_modules/.pnpm/@radix-ui+react-use-size@1.1.1_@types+react@19.2.14_react@19.2.4/node_modules/@radix-ui/react-use-size/dist/index.mjs
 function useSize(element) {
@@ -23535,11 +23535,11 @@ var PopperAnchor = import_react.forwardRef((props, forwardedRef) => {
 	});
 });
 PopperAnchor.displayName = ANCHOR_NAME;
-var CONTENT_NAME$2 = "PopperContent";
-var [PopperContentProvider, useContentContext] = createPopperContext(CONTENT_NAME$2);
+var CONTENT_NAME$3 = "PopperContent";
+var [PopperContentProvider, useContentContext] = createPopperContext(CONTENT_NAME$3);
 var PopperContent = import_react.forwardRef((props, forwardedRef) => {
 	const { __scopePopper, side = "bottom", sideOffset = 0, align = "center", alignOffset = 0, arrowPadding = 0, avoidCollisions = true, collisionBoundary = [], collisionPadding: collisionPaddingProp = 0, sticky = "partial", hideWhenDetached = false, updatePositionStrategy = "optimized", onPlaced, ...contentProps } = props;
-	const context = usePopperContext(CONTENT_NAME$2, __scopePopper);
+	const context = usePopperContext(CONTENT_NAME$3, __scopePopper);
 	const [content, setContent] = import_react.useState(null);
 	const composedRefs = useComposedRefs(forwardedRef, (node) => setContent(node));
 	const [arrow$4, setArrow] = import_react.useState(null);
@@ -23652,7 +23652,7 @@ var PopperContent = import_react.forwardRef((props, forwardedRef) => {
 		})
 	});
 });
-PopperContent.displayName = CONTENT_NAME$2;
+PopperContent.displayName = CONTENT_NAME$3;
 var ARROW_NAME$1 = "PopperArrow";
 var OPPOSITE_SIDE = {
 	top: "bottom",
@@ -23685,7 +23685,7 @@ var PopperArrow = import_react.forwardRef(function PopperArrow2(props, forwarded
 			}[contentContext.placedSide],
 			visibility: contentContext.shouldHideArrow ? "hidden" : void 0
 		},
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Root$3, {
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Root$4, {
 			...arrowProps,
 			ref: forwardedRef,
 			style: {
@@ -23740,9 +23740,9 @@ function getSideAndAlignFromPlacement(placement) {
 	const [side, align = "center"] = placement.split("-");
 	return [side, align];
 }
-var Root2 = Popper;
+var Root2$1 = Popper;
 var Anchor = PopperAnchor;
-var Content$1 = PopperContent;
+var Content$2 = PopperContent;
 var Arrow = PopperArrow;
 //#endregion
 //#region ../../cache/modules/gestao-financeira-restaurantes-aab04/node_modules/.pnpm/@radix-ui+react-tooltip@1.2.8_@types+react-dom@19.2.3_@types+react@19.2.14__@types+reac_9074d9fb06315b089b2bee17c4c65951/node_modules/@radix-ui/react-tooltip/dist/index.mjs
@@ -23836,7 +23836,7 @@ var Tooltip$2 = (props) => {
 			}
 		};
 	}, []);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Root2, {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Root2$1, {
 		...popperScope,
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TooltipContextProvider, {
 			scope: __scopeTooltip,
@@ -23868,11 +23868,11 @@ var Tooltip$2 = (props) => {
 	});
 };
 Tooltip$2.displayName = TOOLTIP_NAME;
-var TRIGGER_NAME$1 = "TooltipTrigger";
+var TRIGGER_NAME$2 = "TooltipTrigger";
 var TooltipTrigger$1 = import_react.forwardRef((props, forwardedRef) => {
 	const { __scopeTooltip, ...triggerProps } = props;
-	const context = useTooltipContext(TRIGGER_NAME$1, __scopeTooltip);
-	const providerContext = useTooltipProviderContext(TRIGGER_NAME$1, __scopeTooltip);
+	const context = useTooltipContext(TRIGGER_NAME$2, __scopeTooltip);
+	const providerContext = useTooltipProviderContext(TRIGGER_NAME$2, __scopeTooltip);
 	const popperScope = usePopperScope(__scopeTooltip);
 	const composedRefs = useComposedRefs(forwardedRef, import_react.useRef(null), context.onTriggerChange);
 	const isPointerDownRef = import_react.useRef(false);
@@ -23913,7 +23913,7 @@ var TooltipTrigger$1 = import_react.forwardRef((props, forwardedRef) => {
 		})
 	});
 });
-TooltipTrigger$1.displayName = TRIGGER_NAME$1;
+TooltipTrigger$1.displayName = TRIGGER_NAME$2;
 var PORTAL_NAME$1 = "TooltipPortal";
 var [PortalProvider$1, usePortalContext$1] = createTooltipContext(PORTAL_NAME$1, { forceMount: void 0 });
 var TooltipPortal = (props) => {
@@ -23933,11 +23933,11 @@ var TooltipPortal = (props) => {
 	});
 };
 TooltipPortal.displayName = PORTAL_NAME$1;
-var CONTENT_NAME$1 = "TooltipContent";
+var CONTENT_NAME$2 = "TooltipContent";
 var TooltipContent$1 = import_react.forwardRef((props, forwardedRef) => {
-	const portalContext = usePortalContext$1(CONTENT_NAME$1, props.__scopeTooltip);
+	const portalContext = usePortalContext$1(CONTENT_NAME$2, props.__scopeTooltip);
 	const { forceMount = portalContext.forceMount, side = "top", ...contentProps } = props;
-	const context = useTooltipContext(CONTENT_NAME$1, props.__scopeTooltip);
+	const context = useTooltipContext(CONTENT_NAME$2, props.__scopeTooltip);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Presence, {
 		present: forceMount || context.open,
 		children: context.disableHoverableContent ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TooltipContentImpl, {
@@ -23952,8 +23952,8 @@ var TooltipContent$1 = import_react.forwardRef((props, forwardedRef) => {
 	});
 });
 var TooltipContentHoverable = import_react.forwardRef((props, forwardedRef) => {
-	const context = useTooltipContext(CONTENT_NAME$1, props.__scopeTooltip);
-	const providerContext = useTooltipProviderContext(CONTENT_NAME$1, props.__scopeTooltip);
+	const context = useTooltipContext(CONTENT_NAME$2, props.__scopeTooltip);
+	const providerContext = useTooltipProviderContext(CONTENT_NAME$2, props.__scopeTooltip);
 	const ref = import_react.useRef(null);
 	const composedRefs = useComposedRefs(forwardedRef, ref);
 	const [pointerGraceArea, setPointerGraceArea] = import_react.useState(null);
@@ -24030,7 +24030,7 @@ var [VisuallyHiddenContentContextProvider, useVisuallyHiddenContentContext] = cr
 var Slottable = /* @__PURE__ */ createSlottable("TooltipContent");
 var TooltipContentImpl = import_react.forwardRef((props, forwardedRef) => {
 	const { __scopeTooltip, children, "aria-label": ariaLabel, onEscapeKeyDown, onPointerDownOutside, ...contentProps } = props;
-	const context = useTooltipContext(CONTENT_NAME$1, __scopeTooltip);
+	const context = useTooltipContext(CONTENT_NAME$2, __scopeTooltip);
 	const popperScope = usePopperScope(__scopeTooltip);
 	const { onClose } = context;
 	import_react.useEffect(() => {
@@ -24053,7 +24053,7 @@ var TooltipContentImpl = import_react.forwardRef((props, forwardedRef) => {
 		onPointerDownOutside,
 		onFocusOutside: (event) => event.preventDefault(),
 		onDismiss: onClose,
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Content$1, {
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Content$2, {
 			"data-state": context.stateAttribute,
 			...popperScope,
 			...contentProps,
@@ -24069,7 +24069,7 @@ var TooltipContentImpl = import_react.forwardRef((props, forwardedRef) => {
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slottable, { children }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(VisuallyHiddenContentContextProvider, {
 				scope: __scopeTooltip,
 				isInside: true,
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Root$4, {
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Root$5, {
 					id: context.contentId,
 					role: "tooltip",
 					children: ariaLabel || children
@@ -24078,7 +24078,7 @@ var TooltipContentImpl = import_react.forwardRef((props, forwardedRef) => {
 		})
 	});
 });
-TooltipContent$1.displayName = CONTENT_NAME$1;
+TooltipContent$1.displayName = CONTENT_NAME$2;
 var ARROW_NAME = "TooltipArrow";
 var TooltipArrow = import_react.forwardRef((props, forwardedRef) => {
 	const { __scopeTooltip, ...arrowProps } = props;
@@ -24222,13 +24222,13 @@ function getHullPresorted(points) {
 }
 var Provider = TooltipProvider$1;
 var Root3 = Tooltip$2;
-var Trigger$1 = TooltipTrigger$1;
+var Trigger$2 = TooltipTrigger$1;
 var Content2 = TooltipContent$1;
 //#endregion
 //#region src/components/ui/tooltip.tsx
 var TooltipProvider = Provider;
 var Tooltip$1 = Root3;
-var TooltipTrigger = Trigger$1;
+var TooltipTrigger = Trigger$2;
 var TooltipContent = import_react.forwardRef(({ className, sideOffset = 4, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Content2, {
 	"data-uid": "src/components/ui/tooltip.tsx:17:3",
 	"data-prohibitions": "[editContent]",
@@ -24358,6 +24358,7 @@ var generateMockData = () => {
 					amount,
 					date: dateStr,
 					description: isOffice ? "Pagamento Fornecedor Geral" : "Insumos Locais",
+					supplier: isOffice ? "Distribuidora JCLN" : "Mercado Atacadão",
 					createdAt: (/* @__PURE__ */ new Date()).toISOString()
 				});
 			}
@@ -49334,7 +49335,7 @@ function Index() {
 //#region ../../cache/modules/gestao-financeira-restaurantes-aab04/node_modules/.pnpm/@radix-ui+react-focus-scope@1.1.7_@types+react-dom@19.2.3_@types+react@19.2.14__@types+_f62f3af4ca2ba305a7aecf04c8534604/node_modules/@radix-ui/react-focus-scope/dist/index.mjs
 var AUTOFOCUS_ON_MOUNT = "focusScope.autoFocusOnMount";
 var AUTOFOCUS_ON_UNMOUNT = "focusScope.autoFocusOnUnmount";
-var EVENT_OPTIONS = {
+var EVENT_OPTIONS$1 = {
 	bubbles: false,
 	cancelable: true
 };
@@ -49394,18 +49395,18 @@ var FocusScope = import_react.forwardRef((props, forwardedRef) => {
 			focusScopesStack.add(focusScope);
 			const previouslyFocusedElement = document.activeElement;
 			if (!container.contains(previouslyFocusedElement)) {
-				const mountEvent = new CustomEvent(AUTOFOCUS_ON_MOUNT, EVENT_OPTIONS);
+				const mountEvent = new CustomEvent(AUTOFOCUS_ON_MOUNT, EVENT_OPTIONS$1);
 				container.addEventListener(AUTOFOCUS_ON_MOUNT, onMountAutoFocus);
 				container.dispatchEvent(mountEvent);
 				if (!mountEvent.defaultPrevented) {
-					focusFirst(removeLinks(getTabbableCandidates(container)), { select: true });
+					focusFirst$1(removeLinks(getTabbableCandidates(container)), { select: true });
 					if (document.activeElement === previouslyFocusedElement) focus(container);
 				}
 			}
 			return () => {
 				container.removeEventListener(AUTOFOCUS_ON_MOUNT, onMountAutoFocus);
 				setTimeout(() => {
-					const unmountEvent = new CustomEvent(AUTOFOCUS_ON_UNMOUNT, EVENT_OPTIONS);
+					const unmountEvent = new CustomEvent(AUTOFOCUS_ON_UNMOUNT, EVENT_OPTIONS$1);
 					container.addEventListener(AUTOFOCUS_ON_UNMOUNT, onUnmountAutoFocus);
 					container.dispatchEvent(unmountEvent);
 					if (!unmountEvent.defaultPrevented) focus(previouslyFocusedElement ?? document.body, { select: true });
@@ -49451,7 +49452,7 @@ var FocusScope = import_react.forwardRef((props, forwardedRef) => {
 	});
 });
 FocusScope.displayName = FOCUS_SCOPE_NAME;
-function focusFirst(candidates, { select = false } = {}) {
+function focusFirst$1(candidates, { select = false } = {}) {
 	const previouslyFocusedElement = document.activeElement;
 	for (const candidate of candidates) {
 		focus(candidate, { select });
@@ -50393,10 +50394,10 @@ var Dialog$1 = (props) => {
 	});
 };
 Dialog$1.displayName = DIALOG_NAME;
-var TRIGGER_NAME = "DialogTrigger";
+var TRIGGER_NAME$1 = "DialogTrigger";
 var DialogTrigger$1 = import_react.forwardRef((props, forwardedRef) => {
 	const { __scopeDialog, ...triggerProps } = props;
-	const context = useDialogContext(TRIGGER_NAME, __scopeDialog);
+	const context = useDialogContext(TRIGGER_NAME$1, __scopeDialog);
 	const composedTriggerRef = useComposedRefs(forwardedRef, context.triggerRef);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Primitive$1.button, {
 		type: "button",
@@ -50409,7 +50410,7 @@ var DialogTrigger$1 = import_react.forwardRef((props, forwardedRef) => {
 		onClick: composeEventHandlers(props.onClick, context.onOpenToggle)
 	});
 });
-DialogTrigger$1.displayName = TRIGGER_NAME;
+DialogTrigger$1.displayName = TRIGGER_NAME$1;
 var PORTAL_NAME = "DialogPortal";
 var [PortalProvider, usePortalContext] = createDialogContext(PORTAL_NAME, { forceMount: void 0 });
 var DialogPortal$1 = (props) => {
@@ -50462,11 +50463,11 @@ var DialogOverlayImpl = import_react.forwardRef((props, forwardedRef) => {
 		})
 	});
 });
-var CONTENT_NAME = "DialogContent";
+var CONTENT_NAME$1 = "DialogContent";
 var DialogContent$1 = import_react.forwardRef((props, forwardedRef) => {
-	const portalContext = usePortalContext(CONTENT_NAME, props.__scopeDialog);
+	const portalContext = usePortalContext(CONTENT_NAME$1, props.__scopeDialog);
 	const { forceMount = portalContext.forceMount, ...contentProps } = props;
-	const context = useDialogContext(CONTENT_NAME, props.__scopeDialog);
+	const context = useDialogContext(CONTENT_NAME$1, props.__scopeDialog);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Presence, {
 		present: forceMount || context.open,
 		children: context.modal ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogContentModal, {
@@ -50478,9 +50479,9 @@ var DialogContent$1 = import_react.forwardRef((props, forwardedRef) => {
 		})
 	});
 });
-DialogContent$1.displayName = CONTENT_NAME;
+DialogContent$1.displayName = CONTENT_NAME$1;
 var DialogContentModal = import_react.forwardRef((props, forwardedRef) => {
-	const context = useDialogContext(CONTENT_NAME, props.__scopeDialog);
+	const context = useDialogContext(CONTENT_NAME$1, props.__scopeDialog);
 	const contentRef = import_react.useRef(null);
 	const composedRefs = useComposedRefs(forwardedRef, context.contentRef, contentRef);
 	import_react.useEffect(() => {
@@ -50505,7 +50506,7 @@ var DialogContentModal = import_react.forwardRef((props, forwardedRef) => {
 	});
 });
 var DialogContentNonModal = import_react.forwardRef((props, forwardedRef) => {
-	const context = useDialogContext(CONTENT_NAME, props.__scopeDialog);
+	const context = useDialogContext(CONTENT_NAME$1, props.__scopeDialog);
 	const hasInteractedOutsideRef = import_react.useRef(false);
 	const hasPointerDownOutsideRef = import_react.useRef(false);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogContentImpl, {
@@ -50536,7 +50537,7 @@ var DialogContentNonModal = import_react.forwardRef((props, forwardedRef) => {
 });
 var DialogContentImpl = import_react.forwardRef((props, forwardedRef) => {
 	const { __scopeDialog, trapFocus, onOpenAutoFocus, onCloseAutoFocus, ...contentProps } = props;
-	const context = useDialogContext(CONTENT_NAME, __scopeDialog);
+	const context = useDialogContext(CONTENT_NAME$1, __scopeDialog);
 	const contentRef = import_react.useRef(null);
 	const composedRefs = useComposedRefs(forwardedRef, contentRef);
 	useFocusGuards();
@@ -50600,7 +50601,7 @@ function getState(open) {
 }
 var TITLE_WARNING_NAME = "DialogTitleWarning";
 var [WarningProvider, useWarningContext] = createContext2(TITLE_WARNING_NAME, {
-	contentName: CONTENT_NAME,
+	contentName: CONTENT_NAME$1,
 	titleName: TITLE_NAME,
 	docsSlug: "dialog"
 });
@@ -50633,18 +50634,18 @@ var DescriptionWarning = ({ contentRef, descriptionId }) => {
 	]);
 	return null;
 };
-var Root$2 = Dialog$1;
-var Trigger = DialogTrigger$1;
+var Root$3 = Dialog$1;
+var Trigger$1 = DialogTrigger$1;
 var Portal = DialogPortal$1;
 var Overlay = DialogOverlay$1;
-var Content = DialogContent$1;
+var Content$1 = DialogContent$1;
 var Title = DialogTitle$1;
 var Description = DialogDescription$1;
 var Close = DialogClose$1;
 //#endregion
 //#region src/components/ui/dialog.tsx
-var Dialog = Root$2;
-var DialogTrigger = Trigger;
+var Dialog = Root$3;
+var DialogTrigger = Trigger$1;
 var DialogPortal = Portal;
 var DialogOverlay = import_react.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Overlay, {
 	"data-uid": "src/components/ui/dialog.tsx:20:3",
@@ -50660,7 +50661,7 @@ var DialogContent = import_react.forwardRef(({ className, children, ...props }, 
 	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogOverlay, {
 		"data-uid": "src/components/ui/dialog.tsx:36:5",
 		"data-prohibitions": "[editContent]"
-	}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Content, {
+	}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Content$1, {
 		"data-uid": "src/components/ui/dialog.tsx:37:5",
 		"data-prohibitions": "[editContent]",
 		ref,
@@ -50683,7 +50684,7 @@ var DialogContent = import_react.forwardRef(({ className, children, ...props }, 
 		})]
 	})]
 }));
-DialogContent.displayName = Content.displayName;
+DialogContent.displayName = Content$1.displayName;
 var DialogHeader = ({ className, ...props }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 	"data-uid": "src/components/ui/dialog.tsx:56:3",
 	"data-prohibitions": "[editContent]",
@@ -50714,6 +50715,358 @@ var DialogDescription = import_react.forwardRef(({ className, ...props }, ref) =
 	...props
 }));
 DialogDescription.displayName = Description.displayName;
+//#endregion
+//#region ../../cache/modules/gestao-financeira-restaurantes-aab04/node_modules/.pnpm/@radix-ui+react-direction@1.1.1_@types+react@19.2.14_react@19.2.4/node_modules/@radix-ui/react-direction/dist/index.mjs
+var DirectionContext = import_react.createContext(void 0);
+function useDirection(localDir) {
+	const globalDir = import_react.useContext(DirectionContext);
+	return localDir || globalDir || "ltr";
+}
+//#endregion
+//#region ../../cache/modules/gestao-financeira-restaurantes-aab04/node_modules/.pnpm/@radix-ui+react-roving-focus@1.1.11_@types+react-dom@19.2.3_@types+react@19.2.14__@type_4eeb29c998b846c35358e2f929e7490e/node_modules/@radix-ui/react-roving-focus/dist/index.mjs
+var ENTRY_FOCUS = "rovingFocusGroup.onEntryFocus";
+var EVENT_OPTIONS = {
+	bubbles: false,
+	cancelable: true
+};
+var GROUP_NAME = "RovingFocusGroup";
+var [Collection, useCollection, createCollectionScope] = createCollection(GROUP_NAME);
+var [createRovingFocusGroupContext, createRovingFocusGroupScope] = createContextScope(GROUP_NAME, [createCollectionScope]);
+var [RovingFocusProvider, useRovingFocusContext] = createRovingFocusGroupContext(GROUP_NAME);
+var RovingFocusGroup = import_react.forwardRef((props, forwardedRef) => {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Collection.Provider, {
+		scope: props.__scopeRovingFocusGroup,
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Collection.Slot, {
+			scope: props.__scopeRovingFocusGroup,
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RovingFocusGroupImpl, {
+				...props,
+				ref: forwardedRef
+			})
+		})
+	});
+});
+RovingFocusGroup.displayName = GROUP_NAME;
+var RovingFocusGroupImpl = import_react.forwardRef((props, forwardedRef) => {
+	const { __scopeRovingFocusGroup, orientation, loop = false, dir, currentTabStopId: currentTabStopIdProp, defaultCurrentTabStopId, onCurrentTabStopIdChange, onEntryFocus, preventScrollOnEntryFocus = false, ...groupProps } = props;
+	const ref = import_react.useRef(null);
+	const composedRefs = useComposedRefs(forwardedRef, ref);
+	const direction = useDirection(dir);
+	const [currentTabStopId, setCurrentTabStopId] = useControllableState({
+		prop: currentTabStopIdProp,
+		defaultProp: defaultCurrentTabStopId ?? null,
+		onChange: onCurrentTabStopIdChange,
+		caller: GROUP_NAME
+	});
+	const [isTabbingBackOut, setIsTabbingBackOut] = import_react.useState(false);
+	const handleEntryFocus = useCallbackRef$1(onEntryFocus);
+	const getItems = useCollection(__scopeRovingFocusGroup);
+	const isClickFocusRef = import_react.useRef(false);
+	const [focusableItemsCount, setFocusableItemsCount] = import_react.useState(0);
+	import_react.useEffect(() => {
+		const node = ref.current;
+		if (node) {
+			node.addEventListener(ENTRY_FOCUS, handleEntryFocus);
+			return () => node.removeEventListener(ENTRY_FOCUS, handleEntryFocus);
+		}
+	}, [handleEntryFocus]);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RovingFocusProvider, {
+		scope: __scopeRovingFocusGroup,
+		orientation,
+		dir: direction,
+		loop,
+		currentTabStopId,
+		onItemFocus: import_react.useCallback((tabStopId) => setCurrentTabStopId(tabStopId), [setCurrentTabStopId]),
+		onItemShiftTab: import_react.useCallback(() => setIsTabbingBackOut(true), []),
+		onFocusableItemAdd: import_react.useCallback(() => setFocusableItemsCount((prevCount) => prevCount + 1), []),
+		onFocusableItemRemove: import_react.useCallback(() => setFocusableItemsCount((prevCount) => prevCount - 1), []),
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Primitive$1.div, {
+			tabIndex: isTabbingBackOut || focusableItemsCount === 0 ? -1 : 0,
+			"data-orientation": orientation,
+			...groupProps,
+			ref: composedRefs,
+			style: {
+				outline: "none",
+				...props.style
+			},
+			onMouseDown: composeEventHandlers(props.onMouseDown, () => {
+				isClickFocusRef.current = true;
+			}),
+			onFocus: composeEventHandlers(props.onFocus, (event) => {
+				const isKeyboardFocus = !isClickFocusRef.current;
+				if (event.target === event.currentTarget && isKeyboardFocus && !isTabbingBackOut) {
+					const entryFocusEvent = new CustomEvent(ENTRY_FOCUS, EVENT_OPTIONS);
+					event.currentTarget.dispatchEvent(entryFocusEvent);
+					if (!entryFocusEvent.defaultPrevented) {
+						const items = getItems().filter((item) => item.focusable);
+						focusFirst([
+							items.find((item) => item.active),
+							items.find((item) => item.id === currentTabStopId),
+							...items
+						].filter(Boolean).map((item) => item.ref.current), preventScrollOnEntryFocus);
+					}
+				}
+				isClickFocusRef.current = false;
+			}),
+			onBlur: composeEventHandlers(props.onBlur, () => setIsTabbingBackOut(false))
+		})
+	});
+});
+var ITEM_NAME = "RovingFocusGroupItem";
+var RovingFocusGroupItem = import_react.forwardRef((props, forwardedRef) => {
+	const { __scopeRovingFocusGroup, focusable = true, active = false, tabStopId, children, ...itemProps } = props;
+	const autoId = useId();
+	const id = tabStopId || autoId;
+	const context = useRovingFocusContext(ITEM_NAME, __scopeRovingFocusGroup);
+	const isCurrentTabStop = context.currentTabStopId === id;
+	const getItems = useCollection(__scopeRovingFocusGroup);
+	const { onFocusableItemAdd, onFocusableItemRemove, currentTabStopId } = context;
+	import_react.useEffect(() => {
+		if (focusable) {
+			onFocusableItemAdd();
+			return () => onFocusableItemRemove();
+		}
+	}, [
+		focusable,
+		onFocusableItemAdd,
+		onFocusableItemRemove
+	]);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Collection.ItemSlot, {
+		scope: __scopeRovingFocusGroup,
+		id,
+		focusable,
+		active,
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Primitive$1.span, {
+			tabIndex: isCurrentTabStop ? 0 : -1,
+			"data-orientation": context.orientation,
+			...itemProps,
+			ref: forwardedRef,
+			onMouseDown: composeEventHandlers(props.onMouseDown, (event) => {
+				if (!focusable) event.preventDefault();
+				else context.onItemFocus(id);
+			}),
+			onFocus: composeEventHandlers(props.onFocus, () => context.onItemFocus(id)),
+			onKeyDown: composeEventHandlers(props.onKeyDown, (event) => {
+				if (event.key === "Tab" && event.shiftKey) {
+					context.onItemShiftTab();
+					return;
+				}
+				if (event.target !== event.currentTarget) return;
+				const focusIntent = getFocusIntent(event, context.orientation, context.dir);
+				if (focusIntent !== void 0) {
+					if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+					event.preventDefault();
+					let candidateNodes = getItems().filter((item) => item.focusable).map((item) => item.ref.current);
+					if (focusIntent === "last") candidateNodes.reverse();
+					else if (focusIntent === "prev" || focusIntent === "next") {
+						if (focusIntent === "prev") candidateNodes.reverse();
+						const currentIndex = candidateNodes.indexOf(event.currentTarget);
+						candidateNodes = context.loop ? wrapArray(candidateNodes, currentIndex + 1) : candidateNodes.slice(currentIndex + 1);
+					}
+					setTimeout(() => focusFirst(candidateNodes));
+				}
+			}),
+			children: typeof children === "function" ? children({
+				isCurrentTabStop,
+				hasTabStop: currentTabStopId != null
+			}) : children
+		})
+	});
+});
+RovingFocusGroupItem.displayName = ITEM_NAME;
+var MAP_KEY_TO_FOCUS_INTENT = {
+	ArrowLeft: "prev",
+	ArrowUp: "prev",
+	ArrowRight: "next",
+	ArrowDown: "next",
+	PageUp: "first",
+	Home: "first",
+	PageDown: "last",
+	End: "last"
+};
+function getDirectionAwareKey(key, dir) {
+	if (dir !== "rtl") return key;
+	return key === "ArrowLeft" ? "ArrowRight" : key === "ArrowRight" ? "ArrowLeft" : key;
+}
+function getFocusIntent(event, orientation, dir) {
+	const key = getDirectionAwareKey(event.key, dir);
+	if (orientation === "vertical" && ["ArrowLeft", "ArrowRight"].includes(key)) return void 0;
+	if (orientation === "horizontal" && ["ArrowUp", "ArrowDown"].includes(key)) return void 0;
+	return MAP_KEY_TO_FOCUS_INTENT[key];
+}
+function focusFirst(candidates, preventScroll = false) {
+	const PREVIOUSLY_FOCUSED_ELEMENT = document.activeElement;
+	for (const candidate of candidates) {
+		if (candidate === PREVIOUSLY_FOCUSED_ELEMENT) return;
+		candidate.focus({ preventScroll });
+		if (document.activeElement !== PREVIOUSLY_FOCUSED_ELEMENT) return;
+	}
+}
+function wrapArray(array, startIndex) {
+	return array.map((_, index) => array[(startIndex + index) % array.length]);
+}
+var Root$2 = RovingFocusGroup;
+var Item = RovingFocusGroupItem;
+//#endregion
+//#region ../../cache/modules/gestao-financeira-restaurantes-aab04/node_modules/.pnpm/@radix-ui+react-tabs@1.1.13_@types+react-dom@19.2.3_@types+react@19.2.14__@types+react@_2ad0945e3cb98dc5bbfaaf29c105e977/node_modules/@radix-ui/react-tabs/dist/index.mjs
+var TABS_NAME = "Tabs";
+var [createTabsContext, createTabsScope] = createContextScope(TABS_NAME, [createRovingFocusGroupScope]);
+var useRovingFocusGroupScope = createRovingFocusGroupScope();
+var [TabsProvider, useTabsContext] = createTabsContext(TABS_NAME);
+var Tabs$1 = import_react.forwardRef((props, forwardedRef) => {
+	const { __scopeTabs, value: valueProp, onValueChange, defaultValue, orientation = "horizontal", dir, activationMode = "automatic", ...tabsProps } = props;
+	const direction = useDirection(dir);
+	const [value, setValue] = useControllableState({
+		prop: valueProp,
+		onChange: onValueChange,
+		defaultProp: defaultValue ?? "",
+		caller: TABS_NAME
+	});
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TabsProvider, {
+		scope: __scopeTabs,
+		baseId: useId(),
+		value,
+		onValueChange: setValue,
+		orientation,
+		dir: direction,
+		activationMode,
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Primitive$1.div, {
+			dir: direction,
+			"data-orientation": orientation,
+			...tabsProps,
+			ref: forwardedRef
+		})
+	});
+});
+Tabs$1.displayName = TABS_NAME;
+var TAB_LIST_NAME = "TabsList";
+var TabsList$1 = import_react.forwardRef((props, forwardedRef) => {
+	const { __scopeTabs, loop = true, ...listProps } = props;
+	const context = useTabsContext(TAB_LIST_NAME, __scopeTabs);
+	const rovingFocusGroupScope = useRovingFocusGroupScope(__scopeTabs);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Root$2, {
+		asChild: true,
+		...rovingFocusGroupScope,
+		orientation: context.orientation,
+		dir: context.dir,
+		loop,
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Primitive$1.div, {
+			role: "tablist",
+			"aria-orientation": context.orientation,
+			...listProps,
+			ref: forwardedRef
+		})
+	});
+});
+TabsList$1.displayName = TAB_LIST_NAME;
+var TRIGGER_NAME = "TabsTrigger";
+var TabsTrigger$1 = import_react.forwardRef((props, forwardedRef) => {
+	const { __scopeTabs, value, disabled = false, ...triggerProps } = props;
+	const context = useTabsContext(TRIGGER_NAME, __scopeTabs);
+	const rovingFocusGroupScope = useRovingFocusGroupScope(__scopeTabs);
+	const triggerId = makeTriggerId(context.baseId, value);
+	const contentId = makeContentId(context.baseId, value);
+	const isSelected = value === context.value;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Item, {
+		asChild: true,
+		...rovingFocusGroupScope,
+		focusable: !disabled,
+		active: isSelected,
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Primitive$1.button, {
+			type: "button",
+			role: "tab",
+			"aria-selected": isSelected,
+			"aria-controls": contentId,
+			"data-state": isSelected ? "active" : "inactive",
+			"data-disabled": disabled ? "" : void 0,
+			disabled,
+			id: triggerId,
+			...triggerProps,
+			ref: forwardedRef,
+			onMouseDown: composeEventHandlers(props.onMouseDown, (event) => {
+				if (!disabled && event.button === 0 && event.ctrlKey === false) context.onValueChange(value);
+				else event.preventDefault();
+			}),
+			onKeyDown: composeEventHandlers(props.onKeyDown, (event) => {
+				if ([" ", "Enter"].includes(event.key)) context.onValueChange(value);
+			}),
+			onFocus: composeEventHandlers(props.onFocus, () => {
+				const isAutomaticActivation = context.activationMode !== "manual";
+				if (!isSelected && !disabled && isAutomaticActivation) context.onValueChange(value);
+			})
+		})
+	});
+});
+TabsTrigger$1.displayName = TRIGGER_NAME;
+var CONTENT_NAME = "TabsContent";
+var TabsContent$1 = import_react.forwardRef((props, forwardedRef) => {
+	const { __scopeTabs, value, forceMount, children, ...contentProps } = props;
+	const context = useTabsContext(CONTENT_NAME, __scopeTabs);
+	const triggerId = makeTriggerId(context.baseId, value);
+	const contentId = makeContentId(context.baseId, value);
+	const isSelected = value === context.value;
+	const isMountAnimationPreventedRef = import_react.useRef(isSelected);
+	import_react.useEffect(() => {
+		const rAF = requestAnimationFrame(() => isMountAnimationPreventedRef.current = false);
+		return () => cancelAnimationFrame(rAF);
+	}, []);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Presence, {
+		present: forceMount || isSelected,
+		children: ({ present }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Primitive$1.div, {
+			"data-state": isSelected ? "active" : "inactive",
+			"data-orientation": context.orientation,
+			role: "tabpanel",
+			"aria-labelledby": triggerId,
+			hidden: !present,
+			id: contentId,
+			tabIndex: 0,
+			...contentProps,
+			ref: forwardedRef,
+			style: {
+				...props.style,
+				animationDuration: isMountAnimationPreventedRef.current ? "0s" : void 0
+			},
+			children: present && children
+		})
+	});
+});
+TabsContent$1.displayName = CONTENT_NAME;
+function makeTriggerId(baseId, value) {
+	return `${baseId}-trigger-${value}`;
+}
+function makeContentId(baseId, value) {
+	return `${baseId}-content-${value}`;
+}
+var Root2 = Tabs$1;
+var List = TabsList$1;
+var Trigger = TabsTrigger$1;
+var Content = TabsContent$1;
+//#endregion
+//#region src/components/ui/tabs.tsx
+var Tabs = Root2;
+var TabsList = import_react.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(List, {
+	"data-uid": "src/components/ui/tabs.tsx:13:3",
+	"data-prohibitions": "[editContent]",
+	ref,
+	className: cn$1("inline-flex h-10 items-center justify-center rounded-md bg-muted p-1 text-muted-foreground", className),
+	...props
+}));
+TabsList.displayName = List.displayName;
+var TabsTrigger = import_react.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trigger, {
+	"data-uid": "src/components/ui/tabs.tsx:28:3",
+	"data-prohibitions": "[editContent]",
+	ref,
+	className: cn$1("inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm", className),
+	...props
+}));
+TabsTrigger.displayName = Trigger.displayName;
+var TabsContent = import_react.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Content, {
+	"data-uid": "src/components/ui/tabs.tsx:43:3",
+	"data-prohibitions": "[editContent]",
+	ref,
+	className: cn$1("mt-2 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2", className),
+	...props
+}));
+TabsContent.displayName = Content.displayName;
 //#endregion
 //#region ../../cache/modules/gestao-financeira-restaurantes-aab04/node_modules/.pnpm/react-hook-form@7.71.2_react@19.2.4/node_modules/react-hook-form/dist/index.esm.mjs
 var isCheckBoxInput = (element) => element.type === "checkbox";
@@ -56555,20 +56908,22 @@ var Input = import_react.forwardRef(({ className, type, ...props }, ref) => {
 Input.displayName = "Input";
 //#endregion
 //#region src/components/unit/AddTransactionForm.tsx
-var formSchema = object({
+var getFormSchema = (type) => object({
 	amount: number().min(.01, "Valor deve ser maior que zero"),
 	date: string().min(1, "Data é obrigatória"),
-	description: string().min(3, "Descrição muito curta")
+	description: string().min(3, "Descrição muito curta"),
+	supplier: type === "expense" ? string().min(2, "Fornecedor é obrigatório") : string().optional()
 });
 function AddTransactionForm({ unitId, type, onSuccess }) {
 	const { addTransaction } = useFinanceStore();
 	const { toast } = useToast();
 	const form = useForm({
-		resolver: a(formSchema),
+		resolver: a(getFormSchema(type)),
 		defaultValues: {
 			amount: 0,
 			date: (/* @__PURE__ */ new Date()).toISOString().split("T")[0],
-			description: ""
+			description: "",
+			supplier: ""
 		}
 	});
 	function onSubmit(values) {
@@ -56577,80 +56932,112 @@ function AddTransactionForm({ unitId, type, onSuccess }) {
 			type,
 			amount: values.amount,
 			date: values.date,
-			description: values.description
+			description: values.description,
+			...type === "expense" && values.supplier ? { supplier: values.supplier } : {}
 		});
 		toast({
 			title: "Sucesso",
-			description: `${type === "revenue" ? "Entrada" : "Saída"} registrada com sucesso!`,
+			description: `${type === "revenue" ? "Recebimento" : "Despesa"} registrado(a) com sucesso!`,
 			variant: "default",
 			className: type === "revenue" ? "border-emerald-500" : "border-rose-500"
 		});
 		onSuccess();
 	}
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Form, {
-		"data-uid": "src/components/unit/AddTransactionForm.tsx:64:5",
+		"data-uid": "src/components/unit/AddTransactionForm.tsx:70:5",
 		"data-prohibitions": "[editContent]",
 		...form,
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-			"data-uid": "src/components/unit/AddTransactionForm.tsx:65:7",
+			"data-uid": "src/components/unit/AddTransactionForm.tsx:71:7",
 			"data-prohibitions": "[editContent]",
 			onSubmit: form.handleSubmit(onSubmit),
 			className: "space-y-4 py-4",
 			children: [
+				type === "expense" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
+					"data-uid": "src/components/unit/AddTransactionForm.tsx:73:11",
+					"data-prohibitions": "[editContent]",
+					control: form.control,
+					name: "supplier",
+					render: ({ field }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(FormItem, {
+						"data-uid": "src/components/unit/AddTransactionForm.tsx:77:15",
+						"data-prohibitions": "[]",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormLabel, {
+								"data-uid": "src/components/unit/AddTransactionForm.tsx:78:17",
+								"data-prohibitions": "[]",
+								children: "Fornecedor"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormControl, {
+								"data-uid": "src/components/unit/AddTransactionForm.tsx:79:17",
+								"data-prohibitions": "[]",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
+									"data-uid": "src/components/unit/AddTransactionForm.tsx:80:19",
+									"data-prohibitions": "[editContent]",
+									placeholder: "Ex: Mercado Atacadão",
+									...field
+								})
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormMessage, {
+								"data-uid": "src/components/unit/AddTransactionForm.tsx:82:17",
+								"data-prohibitions": "[editContent]"
+							})
+						]
+					})
+				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
-					"data-uid": "src/components/unit/AddTransactionForm.tsx:66:9",
+					"data-uid": "src/components/unit/AddTransactionForm.tsx:87:9",
 					"data-prohibitions": "[editContent]",
 					control: form.control,
 					name: "description",
 					render: ({ field }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(FormItem, {
-						"data-uid": "src/components/unit/AddTransactionForm.tsx:70:13",
+						"data-uid": "src/components/unit/AddTransactionForm.tsx:91:13",
 						"data-prohibitions": "[editContent]",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormLabel, {
-								"data-uid": "src/components/unit/AddTransactionForm.tsx:71:15",
+								"data-uid": "src/components/unit/AddTransactionForm.tsx:92:15",
 								"data-prohibitions": "[editContent]",
-								children: type === "revenue" ? "Cód. Máquina / Origem" : "Descrição / Fornecedor"
+								children: type === "revenue" ? "Cód. Máquina PagBank / Origem" : "Descrição do Pagamento"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormControl, {
-								"data-uid": "src/components/unit/AddTransactionForm.tsx:74:15",
+								"data-uid": "src/components/unit/AddTransactionForm.tsx:95:15",
 								"data-prohibitions": "[]",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-									"data-uid": "src/components/unit/AddTransactionForm.tsx:75:17",
+									"data-uid": "src/components/unit/AddTransactionForm.tsx:96:17",
 									"data-prohibitions": "[editContent]",
 									placeholder: type === "revenue" ? "Ex: PagBank 1234" : "Ex: Compra de embalagens",
 									...field
 								})
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormMessage, {
-								"data-uid": "src/components/unit/AddTransactionForm.tsx:80:15",
+								"data-uid": "src/components/unit/AddTransactionForm.tsx:101:15",
 								"data-prohibitions": "[editContent]"
 							})
 						]
 					})
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					"data-uid": "src/components/unit/AddTransactionForm.tsx:84:9",
+					"data-uid": "src/components/unit/AddTransactionForm.tsx:105:9",
 					"data-prohibitions": "[]",
 					className: "grid grid-cols-2 gap-4",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
-						"data-uid": "src/components/unit/AddTransactionForm.tsx:85:11",
+						"data-uid": "src/components/unit/AddTransactionForm.tsx:106:11",
 						"data-prohibitions": "[editContent]",
 						control: form.control,
 						name: "amount",
 						render: ({ field }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(FormItem, {
-							"data-uid": "src/components/unit/AddTransactionForm.tsx:89:15",
+							"data-uid": "src/components/unit/AddTransactionForm.tsx:110:15",
 							"data-prohibitions": "[]",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormLabel, {
-									"data-uid": "src/components/unit/AddTransactionForm.tsx:90:17",
+									"data-uid": "src/components/unit/AddTransactionForm.tsx:111:17",
 									"data-prohibitions": "[]",
 									children: "Valor (R$)"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormControl, {
-									"data-uid": "src/components/unit/AddTransactionForm.tsx:91:17",
+									"data-uid": "src/components/unit/AddTransactionForm.tsx:112:17",
 									"data-prohibitions": "[]",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-										"data-uid": "src/components/unit/AddTransactionForm.tsx:92:19",
+										"data-uid": "src/components/unit/AddTransactionForm.tsx:113:19",
 										"data-prohibitions": "[editContent]",
 										type: "number",
 										step: "0.01",
@@ -56660,37 +57047,37 @@ function AddTransactionForm({ unitId, type, onSuccess }) {
 									})
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormMessage, {
-									"data-uid": "src/components/unit/AddTransactionForm.tsx:94:17",
+									"data-uid": "src/components/unit/AddTransactionForm.tsx:115:17",
 									"data-prohibitions": "[editContent]"
 								})
 							]
 						})
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
-						"data-uid": "src/components/unit/AddTransactionForm.tsx:98:11",
+						"data-uid": "src/components/unit/AddTransactionForm.tsx:119:11",
 						"data-prohibitions": "[editContent]",
 						control: form.control,
 						name: "date",
 						render: ({ field }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(FormItem, {
-							"data-uid": "src/components/unit/AddTransactionForm.tsx:102:15",
+							"data-uid": "src/components/unit/AddTransactionForm.tsx:123:15",
 							"data-prohibitions": "[]",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormLabel, {
-									"data-uid": "src/components/unit/AddTransactionForm.tsx:103:17",
+									"data-uid": "src/components/unit/AddTransactionForm.tsx:124:17",
 									"data-prohibitions": "[]",
 									children: "Data"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormControl, {
-									"data-uid": "src/components/unit/AddTransactionForm.tsx:104:17",
+									"data-uid": "src/components/unit/AddTransactionForm.tsx:125:17",
 									"data-prohibitions": "[]",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-										"data-uid": "src/components/unit/AddTransactionForm.tsx:105:19",
+										"data-uid": "src/components/unit/AddTransactionForm.tsx:126:19",
 										"data-prohibitions": "[editContent]",
 										type: "date",
 										...field
 									})
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormMessage, {
-									"data-uid": "src/components/unit/AddTransactionForm.tsx:107:17",
+									"data-uid": "src/components/unit/AddTransactionForm.tsx:128:17",
 									"data-prohibitions": "[editContent]"
 								})
 							]
@@ -56698,11 +57085,11 @@ function AddTransactionForm({ unitId, type, onSuccess }) {
 					})]
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					"data-uid": "src/components/unit/AddTransactionForm.tsx:112:9",
+					"data-uid": "src/components/unit/AddTransactionForm.tsx:133:9",
 					"data-prohibitions": "[editContent]",
 					className: "pt-4 flex justify-end",
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-						"data-uid": "src/components/unit/AddTransactionForm.tsx:113:11",
+						"data-uid": "src/components/unit/AddTransactionForm.tsx:134:11",
 						"data-prohibitions": "[editContent]",
 						type: "submit",
 						className: type === "revenue" ? "bg-emerald-600 hover:bg-emerald-700 text-white" : "bg-rose-600 hover:bg-rose-700 text-white",
@@ -56786,11 +57173,11 @@ var TableCaption = import_react.forwardRef(({ className, ...props }, ref) => /* 
 TableCaption.displayName = "TableCaption";
 //#endregion
 //#region src/components/unit/TransactionTable.tsx
-function TransactionTable({ transactions }) {
+function TransactionTable({ transactions, type }) {
 	const { deleteTransaction } = useFinanceStore();
 	const { toast } = useToast();
 	const [searchTerm, setSearchTerm] = (0, import_react.useState)("");
-	const filtered = transactions.filter((tx) => tx.description.toLowerCase().includes(searchTerm.toLowerCase()) || tx.amount.toString().includes(searchTerm));
+	const filtered = transactions.filter((tx) => tx.description.toLowerCase().includes(searchTerm.toLowerCase()) || tx.supplier && tx.supplier.toLowerCase().includes(searchTerm.toLowerCase()) || tx.amount.toString().includes(searchTerm));
 	const handleDelete = (id) => {
 		if (confirm("Tem certeza que deseja excluir este registro?")) {
 			deleteTransaction(id);
@@ -56801,124 +57188,129 @@ function TransactionTable({ transactions }) {
 		}
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		"data-uid": "src/components/unit/TransactionTable.tsx:42:5",
+		"data-uid": "src/components/unit/TransactionTable.tsx:44:5",
 		"data-prohibitions": "[editContent]",
-		className: "space-y-4",
+		className: "space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-300",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				"data-uid": "src/components/unit/TransactionTable.tsx:43:7",
+				"data-uid": "src/components/unit/TransactionTable.tsx:45:7",
 				"data-prohibitions": "[]",
 				className: "flex justify-between items-center",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-					"data-uid": "src/components/unit/TransactionTable.tsx:44:9",
+					"data-uid": "src/components/unit/TransactionTable.tsx:46:9",
 					"data-prohibitions": "[editContent]",
-					placeholder: "Buscar transação...",
+					placeholder: "Buscar registro...",
 					value: searchTerm,
 					onChange: (e) => setSearchTerm(e.target.value),
 					className: "max-w-xs bg-white dark:bg-slate-900"
 				})
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				"data-uid": "src/components/unit/TransactionTable.tsx:53:7",
+				"data-uid": "src/components/unit/TransactionTable.tsx:55:7",
 				"data-prohibitions": "[editContent]",
 				className: "hidden md:block rounded-md border bg-white dark:bg-slate-900 overflow-hidden shadow-sm",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Table, {
-					"data-uid": "src/components/unit/TransactionTable.tsx:54:9",
+					"data-uid": "src/components/unit/TransactionTable.tsx:56:9",
 					"data-prohibitions": "[editContent]",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHeader, {
-						"data-uid": "src/components/unit/TransactionTable.tsx:55:11",
-						"data-prohibitions": "[]",
+						"data-uid": "src/components/unit/TransactionTable.tsx:57:11",
+						"data-prohibitions": "[editContent]",
 						className: "bg-slate-50 dark:bg-slate-800/50",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableRow, {
-							"data-uid": "src/components/unit/TransactionTable.tsx:56:13",
-							"data-prohibitions": "[]",
+							"data-uid": "src/components/unit/TransactionTable.tsx:58:13",
+							"data-prohibitions": "[editContent]",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-									"data-uid": "src/components/unit/TransactionTable.tsx:57:15",
+									"data-uid": "src/components/unit/TransactionTable.tsx:59:15",
 									"data-prohibitions": "[]",
 									children: "Data"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-									"data-uid": "src/components/unit/TransactionTable.tsx:58:15",
+									"data-uid": "src/components/unit/TransactionTable.tsx:60:15",
 									"data-prohibitions": "[]",
 									children: "Descrição"
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-									"data-uid": "src/components/unit/TransactionTable.tsx:59:15",
+								type === "expense" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
+									"data-uid": "src/components/unit/TransactionTable.tsx:61:38",
 									"data-prohibitions": "[]",
-									children: "Tipo"
+									children: "Fornecedor"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-									"data-uid": "src/components/unit/TransactionTable.tsx:60:15",
+									"data-uid": "src/components/unit/TransactionTable.tsx:62:15",
 									"data-prohibitions": "[]",
 									className: "text-right",
 									children: "Valor"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-									"data-uid": "src/components/unit/TransactionTable.tsx:61:15",
+									"data-uid": "src/components/unit/TransactionTable.tsx:63:15",
 									"data-prohibitions": "[]",
 									className: "w-[80px]"
 								})
 							]
 						})
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableBody, {
-						"data-uid": "src/components/unit/TransactionTable.tsx:64:11",
+						"data-uid": "src/components/unit/TransactionTable.tsx:66:11",
 						"data-prohibitions": "[editContent]",
 						children: filtered.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableRow, {
-							"data-uid": "src/components/unit/TransactionTable.tsx:66:15",
+							"data-uid": "src/components/unit/TransactionTable.tsx:68:15",
 							"data-prohibitions": "[]",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-								"data-uid": "src/components/unit/TransactionTable.tsx:67:17",
+								"data-uid": "src/components/unit/TransactionTable.tsx:69:17",
 								"data-prohibitions": "[]",
-								colSpan: 5,
+								colSpan: type === "expense" ? 5 : 4,
 								className: "text-center py-8 text-slate-500",
 								children: "Nenhum registro encontrado."
 							})
 						}) : filtered.map((tx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableRow, {
-							"data-uid": "src/components/unit/TransactionTable.tsx:73:17",
+							"data-uid": "src/components/unit/TransactionTable.tsx:78:17",
 							"data-prohibitions": "[editContent]",
 							className: "hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-									"data-uid": "src/components/unit/TransactionTable.tsx:77:19",
+									"data-uid": "src/components/unit/TransactionTable.tsx:82:19",
 									"data-prohibitions": "[editContent]",
 									className: "font-medium",
 									children: formatDate(tx.date)
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-									"data-uid": "src/components/unit/TransactionTable.tsx:78:19",
+									"data-uid": "src/components/unit/TransactionTable.tsx:83:19",
 									"data-prohibitions": "[editContent]",
 									children: tx.description
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-									"data-uid": "src/components/unit/TransactionTable.tsx:79:19",
+								type === "expense" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
+									"data-uid": "src/components/unit/TransactionTable.tsx:85:21",
 									"data-prohibitions": "[editContent]",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Badge, {
-										"data-uid": "src/components/unit/TransactionTable.tsx:80:21",
+									children: tx.supplier ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Badge, {
+										"data-uid": "src/components/unit/TransactionTable.tsx:87:25",
 										"data-prohibitions": "[editContent]",
 										variant: "outline",
-										className: tx.type === "revenue" ? "text-emerald-600 border-emerald-200 bg-emerald-50 dark:bg-emerald-950/30" : "text-rose-600 border-rose-200 bg-rose-50 dark:bg-rose-950/30",
-										children: tx.type === "revenue" ? "Entrada" : "Saída"
+										className: "text-slate-600 bg-slate-50 dark:bg-slate-800/50 dark:text-slate-300 font-normal",
+										children: tx.supplier
+									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										"data-uid": "src/components/unit/TransactionTable.tsx:94:25",
+										"data-prohibitions": "[]",
+										className: "text-slate-400",
+										children: "-"
 									})
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableCell, {
-									"data-uid": "src/components/unit/TransactionTable.tsx:91:19",
+									"data-uid": "src/components/unit/TransactionTable.tsx:98:19",
 									"data-prohibitions": "[editContent]",
 									className: `text-right font-semibold ${tx.type === "revenue" ? "text-emerald-600" : "text-rose-600"}`,
 									children: [tx.type === "revenue" ? "+" : "-", formatCurrency(tx.amount)]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-									"data-uid": "src/components/unit/TransactionTable.tsx:97:19",
+									"data-uid": "src/components/unit/TransactionTable.tsx:104:19",
 									"data-prohibitions": "[]",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-										"data-uid": "src/components/unit/TransactionTable.tsx:98:21",
+										"data-uid": "src/components/unit/TransactionTable.tsx:105:21",
 										"data-prohibitions": "[]",
 										variant: "ghost",
 										size: "icon",
 										onClick: () => handleDelete(tx.id),
 										className: "h-8 w-8 text-slate-400 hover:text-rose-600",
 										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, {
-											"data-uid": "src/components/unit/TransactionTable.tsx:104:23",
+											"data-uid": "src/components/unit/TransactionTable.tsx:111:23",
 											"data-prohibitions": "[editContent]",
 											className: "h-4 w-4"
 										})
@@ -56929,70 +57321,86 @@ function TransactionTable({ transactions }) {
 					})]
 				})
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				"data-uid": "src/components/unit/TransactionTable.tsx:115:7",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				"data-uid": "src/components/unit/TransactionTable.tsx:122:7",
 				"data-prohibitions": "[editContent]",
 				className: "grid gap-3 md:hidden",
-				children: filtered.map((tx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					"data-uid": "src/components/unit/TransactionTable.tsx:117:11",
+				children: [filtered.map((tx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					"data-uid": "src/components/unit/TransactionTable.tsx:124:11",
 					"data-prohibitions": "[editContent]",
 					className: "bg-white dark:bg-slate-900 p-4 rounded-lg border shadow-sm flex items-center justify-between",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						"data-uid": "src/components/unit/TransactionTable.tsx:121:13",
+						"data-uid": "src/components/unit/TransactionTable.tsx:128:13",
 						"data-prohibitions": "[editContent]",
 						className: "flex items-start gap-3",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							"data-uid": "src/components/unit/TransactionTable.tsx:122:15",
+							"data-uid": "src/components/unit/TransactionTable.tsx:129:15",
 							"data-prohibitions": "[editContent]",
 							className: `mt-1 p-2 rounded-full ${tx.type === "revenue" ? "bg-emerald-100 text-emerald-600" : "bg-rose-100 text-rose-600"}`,
 							children: tx.type === "revenue" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowUpRight, {
-								"data-uid": "src/components/unit/TransactionTable.tsx:126:19",
+								"data-uid": "src/components/unit/TransactionTable.tsx:133:19",
 								"data-prohibitions": "[editContent]",
 								className: "w-4 h-4"
 							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowDownRight, {
-								"data-uid": "src/components/unit/TransactionTable.tsx:128:19",
+								"data-uid": "src/components/unit/TransactionTable.tsx:135:19",
 								"data-prohibitions": "[editContent]",
 								className: "w-4 h-4"
 							})
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/components/unit/TransactionTable.tsx:131:15",
+							"data-uid": "src/components/unit/TransactionTable.tsx:138:15",
 							"data-prohibitions": "[editContent]",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								"data-uid": "src/components/unit/TransactionTable.tsx:132:17",
+								"data-uid": "src/components/unit/TransactionTable.tsx:139:17",
 								"data-prohibitions": "[editContent]",
 								className: "font-medium text-slate-800 dark:text-slate-200 text-sm leading-tight",
 								children: tx.description
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								"data-uid": "src/components/unit/TransactionTable.tsx:135:17",
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								"data-uid": "src/components/unit/TransactionTable.tsx:142:17",
 								"data-prohibitions": "[editContent]",
-								className: "text-xs text-slate-500 mt-1",
-								children: formatDate(tx.date)
+								className: "flex flex-wrap items-center gap-2 mt-1",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									"data-uid": "src/components/unit/TransactionTable.tsx:143:19",
+									"data-prohibitions": "[editContent]",
+									className: "text-xs text-slate-500",
+									children: formatDate(tx.date)
+								}), type === "expense" && tx.supplier && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Badge, {
+									"data-uid": "src/components/unit/TransactionTable.tsx:145:21",
+									"data-prohibitions": "[editContent]",
+									variant: "outline",
+									className: "text-[10px] px-1.5 py-0 h-4 bg-slate-50 text-slate-600 dark:bg-slate-800/50 dark:text-slate-300 font-normal",
+									children: tx.supplier
+								})]
 							})]
 						})]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						"data-uid": "src/components/unit/TransactionTable.tsx:138:13",
+						"data-uid": "src/components/unit/TransactionTable.tsx:155:13",
 						"data-prohibitions": "[editContent]",
 						className: "flex flex-col items-end gap-2",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-							"data-uid": "src/components/unit/TransactionTable.tsx:139:15",
+							"data-uid": "src/components/unit/TransactionTable.tsx:156:15",
 							"data-prohibitions": "[editContent]",
 							className: `font-bold ${tx.type === "revenue" ? "text-emerald-600" : "text-rose-600"}`,
 							children: [tx.type === "revenue" ? "+" : "-", formatCurrency(tx.amount)]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-							"data-uid": "src/components/unit/TransactionTable.tsx:145:15",
+							"data-uid": "src/components/unit/TransactionTable.tsx:162:15",
 							"data-prohibitions": "[]",
 							variant: "ghost",
 							size: "icon",
 							onClick: () => handleDelete(tx.id),
 							className: "h-6 w-6 -mr-2 text-slate-400 hover:text-rose-600",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, {
-								"data-uid": "src/components/unit/TransactionTable.tsx:151:17",
+								"data-uid": "src/components/unit/TransactionTable.tsx:168:17",
 								"data-prohibitions": "[editContent]",
 								className: "h-3 w-3"
 							})
 						})]
 					})]
-				}, tx.id))
+				}, tx.id)), filtered.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					"data-uid": "src/components/unit/TransactionTable.tsx:174:11",
+					"data-prohibitions": "[]",
+					className: "text-center py-8 text-slate-500 border rounded-lg bg-slate-50 dark:bg-slate-900/50 shadow-sm",
+					children: "Nenhum registro encontrado."
+				})]
 			})
 		]
 	});
@@ -57006,7 +57414,7 @@ function UnitPage() {
 	const [revenueOpen, setRevenueOpen] = (0, import_react.useState)(false);
 	const [expenseOpen, setExpenseOpen] = (0, import_react.useState)(false);
 	if (!unit) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Navigate, {
-		"data-uid": "src/pages/UnitPage.tsx:27:21",
+		"data-uid": "src/pages/UnitPage.tsx:28:21",
 		"data-prohibitions": "[editContent]",
 		to: "/",
 		replace: true
@@ -57014,70 +57422,70 @@ function UnitPage() {
 	const stats = getUnitStats(unit.id);
 	const unitTransactions = transactions.filter((t) => t.unitId === unit.id);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		"data-uid": "src/pages/UnitPage.tsx:33:5",
+		"data-uid": "src/pages/UnitPage.tsx:34:5",
 		"data-prohibitions": "[editContent]",
 		className: "space-y-6 animate-fade-in",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				"data-uid": "src/pages/UnitPage.tsx:34:7",
+				"data-uid": "src/pages/UnitPage.tsx:35:7",
 				"data-prohibitions": "[editContent]",
 				className: "flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					"data-uid": "src/pages/UnitPage.tsx:35:9",
+					"data-uid": "src/pages/UnitPage.tsx:36:9",
 					"data-prohibitions": "[editContent]",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
-						"data-uid": "src/pages/UnitPage.tsx:36:11",
+						"data-uid": "src/pages/UnitPage.tsx:37:11",
 						"data-prohibitions": "[editContent]",
 						className: "text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							"data-uid": "src/pages/UnitPage.tsx:37:13",
+							"data-uid": "src/pages/UnitPage.tsx:38:13",
 							"data-prohibitions": "[editContent]",
 							className: `w-4 h-4 rounded-full ${unit.color}`
 						}), unit.name]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						"data-uid": "src/pages/UnitPage.tsx:40:11",
+						"data-uid": "src/pages/UnitPage.tsx:41:11",
 						"data-prohibitions": "[]",
 						className: "text-muted-foreground text-sm mt-1",
 						children: "Gestão financeira da unidade"
 					})]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					"data-uid": "src/pages/UnitPage.tsx:43:9",
+					"data-uid": "src/pages/UnitPage.tsx:44:9",
 					"data-prohibitions": "[editContent]",
 					className: "flex w-full sm:w-auto gap-2",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Dialog, {
-						"data-uid": "src/pages/UnitPage.tsx:44:11",
+						"data-uid": "src/pages/UnitPage.tsx:45:11",
 						"data-prohibitions": "[editContent]",
 						open: revenueOpen,
 						onOpenChange: setRevenueOpen,
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogTrigger, {
-							"data-uid": "src/pages/UnitPage.tsx:45:13",
+							"data-uid": "src/pages/UnitPage.tsx:46:13",
 							"data-prohibitions": "[]",
 							asChild: true,
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
-								"data-uid": "src/pages/UnitPage.tsx:46:15",
+								"data-uid": "src/pages/UnitPage.tsx:47:15",
 								"data-prohibitions": "[]",
 								className: "flex-1 bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CirclePlus, {
-									"data-uid": "src/pages/UnitPage.tsx:47:17",
+									"data-uid": "src/pages/UnitPage.tsx:48:17",
 									"data-prohibitions": "[editContent]",
 									className: "w-4 h-4 mr-2"
-								}), "Nova Entrada"]
+								}), "Novo Recebimento"]
 							})
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogContent, {
-							"data-uid": "src/pages/UnitPage.tsx:51:13",
+							"data-uid": "src/pages/UnitPage.tsx:52:13",
 							"data-prohibitions": "[editContent]",
 							className: "sm:max-w-[425px]",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogHeader, {
-								"data-uid": "src/pages/UnitPage.tsx:52:15",
+								"data-uid": "src/pages/UnitPage.tsx:53:15",
 								"data-prohibitions": "[editContent]",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogTitle, {
-									"data-uid": "src/pages/UnitPage.tsx:53:17",
+									"data-uid": "src/pages/UnitPage.tsx:54:17",
 									"data-prohibitions": "[editContent]",
 									className: "text-emerald-700",
-									children: ["Registrar Entrada - ", unit.shortName]
+									children: ["Registrar Recebimento - ", unit.shortName]
 								})
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AddTransactionForm, {
-								"data-uid": "src/pages/UnitPage.tsx:57:15",
+								"data-uid": "src/pages/UnitPage.tsx:58:15",
 								"data-prohibitions": "[editContent]",
 								unitId: unit.id,
 								type: "revenue",
@@ -57085,40 +57493,40 @@ function UnitPage() {
 							})]
 						})]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Dialog, {
-						"data-uid": "src/pages/UnitPage.tsx:65:11",
+						"data-uid": "src/pages/UnitPage.tsx:66:11",
 						"data-prohibitions": "[editContent]",
 						open: expenseOpen,
 						onOpenChange: setExpenseOpen,
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogTrigger, {
-							"data-uid": "src/pages/UnitPage.tsx:66:13",
+							"data-uid": "src/pages/UnitPage.tsx:67:13",
 							"data-prohibitions": "[]",
 							asChild: true,
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
-								"data-uid": "src/pages/UnitPage.tsx:67:15",
+								"data-uid": "src/pages/UnitPage.tsx:68:15",
 								"data-prohibitions": "[]",
 								variant: "outline",
-								className: "flex-1 border-rose-200 text-rose-600 hover:bg-rose-50 hover:text-rose-700 dark:border-rose-900 dark:hover:bg-rose-950/30",
+								className: "flex-1 border-rose-200 text-rose-600 hover:bg-rose-50 hover:text-rose-700 dark:border-rose-900 dark:hover:bg-rose-950/30 shadow-sm",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleMinus, {
-									"data-uid": "src/pages/UnitPage.tsx:71:17",
+									"data-uid": "src/pages/UnitPage.tsx:72:17",
 									"data-prohibitions": "[editContent]",
 									className: "w-4 h-4 mr-2"
-								}), "Nova Saída"]
+								}), "Nova Despesa"]
 							})
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogContent, {
-							"data-uid": "src/pages/UnitPage.tsx:75:13",
+							"data-uid": "src/pages/UnitPage.tsx:76:13",
 							"data-prohibitions": "[editContent]",
 							className: "sm:max-w-[425px]",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogHeader, {
-								"data-uid": "src/pages/UnitPage.tsx:76:15",
+								"data-uid": "src/pages/UnitPage.tsx:77:15",
 								"data-prohibitions": "[editContent]",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogTitle, {
-									"data-uid": "src/pages/UnitPage.tsx:77:17",
+									"data-uid": "src/pages/UnitPage.tsx:78:17",
 									"data-prohibitions": "[editContent]",
 									className: "text-rose-700",
-									children: ["Registrar Saída - ", unit.shortName]
+									children: ["Registrar Despesa - ", unit.shortName]
 								})
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AddTransactionForm, {
-								"data-uid": "src/pages/UnitPage.tsx:81:15",
+								"data-uid": "src/pages/UnitPage.tsx:82:15",
 								"data-prohibitions": "[editContent]",
 								unitId: unit.id,
 								type: "expense",
@@ -57129,33 +57537,33 @@ function UnitPage() {
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				"data-uid": "src/pages/UnitPage.tsx:91:7",
+				"data-uid": "src/pages/UnitPage.tsx:92:7",
 				"data-prohibitions": "[editContent]",
 				className: "grid gap-4 md:grid-cols-3",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Card, {
-						"data-uid": "src/pages/UnitPage.tsx:92:9",
+						"data-uid": "src/pages/UnitPage.tsx:93:9",
 						"data-prohibitions": "[editContent]",
 						className: "shadow-sm",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardHeader, {
-							"data-uid": "src/pages/UnitPage.tsx:93:11",
+							"data-uid": "src/pages/UnitPage.tsx:94:11",
 							"data-prohibitions": "[editContent]",
 							className: "flex flex-row items-center justify-between space-y-0 pb-2",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardTitle, {
-								"data-uid": "src/pages/UnitPage.tsx:94:13",
+								"data-uid": "src/pages/UnitPage.tsx:95:13",
 								"data-prohibitions": "[]",
 								className: "text-sm font-medium text-slate-500",
 								children: "Saldo da Unidade"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Wallet, {
-								"data-uid": "src/pages/UnitPage.tsx:95:13",
+								"data-uid": "src/pages/UnitPage.tsx:96:13",
 								"data-prohibitions": "[editContent]",
 								className: `h-4 w-4 ${stats.balance >= 0 ? "text-emerald-500" : "text-rose-500"}`
 							})]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardContent, {
-							"data-uid": "src/pages/UnitPage.tsx:99:11",
+							"data-uid": "src/pages/UnitPage.tsx:100:11",
 							"data-prohibitions": "[editContent]",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								"data-uid": "src/pages/UnitPage.tsx:100:13",
+								"data-uid": "src/pages/UnitPage.tsx:101:13",
 								"data-prohibitions": "[editContent]",
 								className: `text-2xl font-bold ${stats.balance >= 0 ? "text-emerald-600" : "text-rose-600"}`,
 								children: formatCurrency(stats.balance)
@@ -57163,28 +57571,28 @@ function UnitPage() {
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Card, {
-						"data-uid": "src/pages/UnitPage.tsx:107:9",
+						"data-uid": "src/pages/UnitPage.tsx:108:9",
 						"data-prohibitions": "[editContent]",
 						className: "shadow-sm",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardHeader, {
-							"data-uid": "src/pages/UnitPage.tsx:108:11",
+							"data-uid": "src/pages/UnitPage.tsx:109:11",
 							"data-prohibitions": "[]",
 							className: "flex flex-row items-center justify-between space-y-0 pb-2",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardTitle, {
-								"data-uid": "src/pages/UnitPage.tsx:109:13",
+								"data-uid": "src/pages/UnitPage.tsx:110:13",
 								"data-prohibitions": "[]",
 								className: "text-sm font-medium text-slate-500",
-								children: "Total Faturado"
+								children: "Total Recebimentos"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TrendingUp, {
-								"data-uid": "src/pages/UnitPage.tsx:110:13",
+								"data-uid": "src/pages/UnitPage.tsx:111:13",
 								"data-prohibitions": "[editContent]",
 								className: "h-4 w-4 text-emerald-500"
 							})]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardContent, {
-							"data-uid": "src/pages/UnitPage.tsx:112:11",
+							"data-uid": "src/pages/UnitPage.tsx:113:11",
 							"data-prohibitions": "[editContent]",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								"data-uid": "src/pages/UnitPage.tsx:113:13",
+								"data-uid": "src/pages/UnitPage.tsx:114:13",
 								"data-prohibitions": "[editContent]",
 								className: "text-2xl font-bold text-slate-800 dark:text-slate-200",
 								children: formatCurrency(stats.revenue)
@@ -57192,28 +57600,28 @@ function UnitPage() {
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Card, {
-						"data-uid": "src/pages/UnitPage.tsx:118:9",
+						"data-uid": "src/pages/UnitPage.tsx:119:9",
 						"data-prohibitions": "[editContent]",
 						className: "shadow-sm",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardHeader, {
-							"data-uid": "src/pages/UnitPage.tsx:119:11",
+							"data-uid": "src/pages/UnitPage.tsx:120:11",
 							"data-prohibitions": "[]",
 							className: "flex flex-row items-center justify-between space-y-0 pb-2",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardTitle, {
-								"data-uid": "src/pages/UnitPage.tsx:120:13",
+								"data-uid": "src/pages/UnitPage.tsx:121:13",
 								"data-prohibitions": "[]",
 								className: "text-sm font-medium text-slate-500",
-								children: "Total de Despesas"
+								children: "Total Despesas"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TrendingDown, {
-								"data-uid": "src/pages/UnitPage.tsx:121:13",
+								"data-uid": "src/pages/UnitPage.tsx:122:13",
 								"data-prohibitions": "[editContent]",
 								className: "h-4 w-4 text-rose-500"
 							})]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardContent, {
-							"data-uid": "src/pages/UnitPage.tsx:123:11",
+							"data-uid": "src/pages/UnitPage.tsx:124:11",
 							"data-prohibitions": "[editContent]",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								"data-uid": "src/pages/UnitPage.tsx:124:13",
+								"data-uid": "src/pages/UnitPage.tsx:125:13",
 								"data-prohibitions": "[editContent]",
 								className: "text-2xl font-bold text-slate-800 dark:text-slate-200",
 								children: formatCurrency(stats.expenses)
@@ -57222,20 +57630,70 @@ function UnitPage() {
 					})
 				]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				"data-uid": "src/pages/UnitPage.tsx:131:7",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				"data-uid": "src/pages/UnitPage.tsx:132:7",
 				"data-prohibitions": "[]",
 				className: "mt-8",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-					"data-uid": "src/pages/UnitPage.tsx:132:9",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Tabs, {
+					"data-uid": "src/pages/UnitPage.tsx:133:9",
 					"data-prohibitions": "[]",
-					className: "text-lg font-semibold mb-4 text-slate-800 dark:text-slate-100",
-					children: "Histórico de Transações"
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TransactionTable, {
-					"data-uid": "src/pages/UnitPage.tsx:135:9",
-					"data-prohibitions": "[editContent]",
-					transactions: unitTransactions
-				})]
+					defaultValue: "recebimentos",
+					className: "w-full",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							"data-uid": "src/pages/UnitPage.tsx:134:11",
+							"data-prohibitions": "[]",
+							className: "flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+								"data-uid": "src/pages/UnitPage.tsx:135:13",
+								"data-prohibitions": "[]",
+								className: "text-lg font-semibold text-slate-800 dark:text-slate-100",
+								children: "Histórico de Transações"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TabsList, {
+								"data-uid": "src/pages/UnitPage.tsx:138:13",
+								"data-prohibitions": "[]",
+								className: "w-full sm:w-auto grid grid-cols-2 bg-slate-100 dark:bg-slate-800",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TabsTrigger, {
+									"data-uid": "src/pages/UnitPage.tsx:139:15",
+									"data-prohibitions": "[]",
+									value: "recebimentos",
+									className: "data-[state=active]:bg-white data-[state=active]:text-emerald-700 dark:data-[state=active]:bg-slate-900 dark:data-[state=active]:text-emerald-400 shadow-sm",
+									children: "Recebimentos"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TabsTrigger, {
+									"data-uid": "src/pages/UnitPage.tsx:145:15",
+									"data-prohibitions": "[]",
+									value: "despesas",
+									className: "data-[state=active]:bg-white data-[state=active]:text-rose-700 dark:data-[state=active]:bg-slate-900 dark:data-[state=active]:text-rose-400 shadow-sm",
+									children: "Despesas"
+								})]
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TabsContent, {
+							"data-uid": "src/pages/UnitPage.tsx:154:11",
+							"data-prohibitions": "[]",
+							value: "recebimentos",
+							className: "mt-0 outline-none",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TransactionTable, {
+								"data-uid": "src/pages/UnitPage.tsx:155:13",
+								"data-prohibitions": "[editContent]",
+								transactions: unitTransactions.filter((t) => t.type === "revenue"),
+								type: "revenue"
+							})
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TabsContent, {
+							"data-uid": "src/pages/UnitPage.tsx:160:11",
+							"data-prohibitions": "[]",
+							value: "despesas",
+							className: "mt-0 outline-none",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TransactionTable, {
+								"data-uid": "src/pages/UnitPage.tsx:161:13",
+								"data-prohibitions": "[editContent]",
+								transactions: unitTransactions.filter((t) => t.type === "expense"),
+								type: "expense"
+							})
+						})
+					]
+				})
 			})
 		]
 	});
@@ -57494,7 +57952,7 @@ var Separator = import_react.forwardRef(({ className, orientation = "horizontal"
 Separator.displayName = Root.displayName;
 //#endregion
 //#region src/components/ui/sheet.tsx
-var Sheet = Root$2;
+var Sheet = Root$3;
 var SheetPortal = Portal;
 var SheetOverlay = import_react.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Overlay, {
 	"data-uid": "src/components/ui/sheet.tsx:21:3",
@@ -57519,7 +57977,7 @@ var SheetContent = import_react.forwardRef(({ side = "right", className, childre
 	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SheetOverlay, {
 		"data-uid": "src/components/ui/sheet.tsx:61:5",
 		"data-prohibitions": "[editContent]"
-	}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Content, {
+	}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Content$1, {
 		"data-uid": "src/components/ui/sheet.tsx:62:5",
 		"data-prohibitions": "[editContent]",
 		ref,
@@ -57542,7 +58000,7 @@ var SheetContent = import_react.forwardRef(({ side = "right", className, childre
 		})]
 	})]
 }));
-SheetContent.displayName = Content.displayName;
+SheetContent.displayName = Content$1.displayName;
 var SheetHeader = ({ className, ...props }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 	"data-uid": "src/components/ui/sheet.tsx:74:3",
 	"data-prohibitions": "[editContent]",
@@ -58394,4 +58852,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowserRouter, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-DmbrUVLF.js.map
+//# sourceMappingURL=index-LrTUakdK.js.map

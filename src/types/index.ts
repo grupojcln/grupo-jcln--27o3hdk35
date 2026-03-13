@@ -7,6 +7,7 @@ export interface Transaction {
   amount: number
   date: string
   description: string
+  supplier?: string
   createdAt: string
 }
 

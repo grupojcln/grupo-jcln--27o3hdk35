@@ -14,13 +14,14 @@ import { Input } from '@/components/ui/input'
 import { useToast } from '@/hooks/use-toast'
 import useFinanceStore from '@/stores/useFinanceStore'
 
-const formSchema = z.object({
-  amount: z.coerce.number().min(0.01, 'Valor deve ser maior que zero'),
-  date: z.string().min(1, 'Data é obrigatória'),
-  description: z.string().min(3, 'Descrição muito curta'),
-})
-
-type FormValues = z.infer<typeof formSchema>
+const getFormSchema = (type: 'revenue' | 'expense') =>
+  z.object({
+    amount: z.coerce.number().min(0.01, 'Valor deve ser maior que zero'),
+    date: z.string().min(1, 'Data é obrigatória'),
+    description: z.string().min(3, 'Descrição muito curta'),
+    supplier:
+      type === 'expense' ? z.string().min(2, 'Fornecedor é obrigatório') : z.string().optional(),
+  })
 
 interface Props {
   unitId: string
@@ -32,12 +33,16 @@ export function AddTransactionForm({ unitId, type, onSuccess }: Props) {
   const { addTransaction } = useFinanceStore()
   const { toast } = useToast()
 
+  const formSchema = getFormSchema(type)
+  type FormValues = z.infer<typeof formSchema>
+
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       amount: 0,
       date: new Date().toISOString().split('T')[0],
       description: '',
+      supplier: '',
     },
   })
 
@@ -48,11 +53,12 @@ export function AddTransactionForm({ unitId, type, onSuccess }: Props) {
       amount: values.amount,
       date: values.date,
       description: values.description,
+      ...(type === 'expense' && values.supplier ? { supplier: values.supplier } : {}),
     })
 
     toast({
       title: 'Sucesso',
-      description: `${type === 'revenue' ? 'Entrada' : 'Saída'} registrada com sucesso!`,
+      description: `${type === 'revenue' ? 'Recebimento' : 'Despesa'} registrado(a) com sucesso!`,
       variant: 'default',
       className: type === 'revenue' ? 'border-emerald-500' : 'border-rose-500',
     })
@@ -63,13 +69,28 @@ export function AddTransactionForm({ unitId, type, onSuccess }: Props) {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4">
+        {type === 'expense' && (
+          <FormField
+            control={form.control}
+            name="supplier"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Fornecedor</FormLabel>
+                <FormControl>
+                  <Input placeholder="Ex: Mercado Atacadão" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        )}
         <FormField
           control={form.control}
           name="description"
           render={({ field }) => (
             <FormItem>
               <FormLabel>
-                {type === 'revenue' ? 'Cód. Máquina / Origem' : 'Descrição / Fornecedor'}
+                {type === 'revenue' ? 'Cód. Máquina PagBank / Origem' : 'Descrição do Pagamento'}
               </FormLabel>
               <FormControl>
                 <Input
