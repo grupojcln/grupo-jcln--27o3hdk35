@@ -19410,6 +19410,18 @@ var LoaderCircle = createLucideIcon("loader-circle", [["path", {
 	d: "M21 12a9 9 0 1 1-6.219-8.56",
 	key: "13zald"
 }]]);
+var Lock = createLucideIcon("lock", [["rect", {
+	width: "18",
+	height: "11",
+	x: "3",
+	y: "11",
+	rx: "2",
+	ry: "2",
+	key: "1w4ew1"
+}], ["path", {
+	d: "M7 11V7a5 5 0 0 1 10 0v4",
+	key: "fwvmzm"
+}]]);
 var LogOut = createLucideIcon("log-out", [
 	["path", {
 		d: "m16 17 5-5-5-5",
@@ -69678,6 +69690,14 @@ function TransactionTable({ transactions, type }) {
 	const { profile } = useAuth();
 	const { toast } = useToast();
 	const handleDelete = async (tx) => {
+		if (tx.parentId) {
+			toast({
+				title: "Ação bloqueada",
+				description: "Esta transação não pode ser deletada diretamente. Por favor, dirija-se até a transação raiz na unidade Escritório JCLN para poder editar ou excluir.",
+				variant: "destructive"
+			});
+			return;
+		}
 		if (!confirm("Deseja realmente excluir esta transação?")) return;
 		try {
 			await deleteTransaction(tx.id);
@@ -69700,101 +69720,133 @@ function TransactionTable({ transactions, type }) {
 		}
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		"data-uid": "src/components/unit/TransactionTable.tsx:56:5",
+		"data-uid": "src/components/unit/TransactionTable.tsx:67:5",
 		"data-prohibitions": "[editContent]",
 		className: "bg-white dark:bg-zinc-900 rounded-lg border border-slate-200 dark:border-zinc-800 shadow-sm overflow-hidden",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Table, {
-			"data-uid": "src/components/unit/TransactionTable.tsx:57:7",
+			"data-uid": "src/components/unit/TransactionTable.tsx:68:7",
 			"data-prohibitions": "[editContent]",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHeader, {
-				"data-uid": "src/components/unit/TransactionTable.tsx:58:9",
+				"data-uid": "src/components/unit/TransactionTable.tsx:69:9",
 				"data-prohibitions": "[]",
 				className: "bg-slate-50 dark:bg-zinc-950",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableRow, {
-					"data-uid": "src/components/unit/TransactionTable.tsx:59:11",
+					"data-uid": "src/components/unit/TransactionTable.tsx:70:11",
 					"data-prohibitions": "[]",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-							"data-uid": "src/components/unit/TransactionTable.tsx:60:13",
+							"data-uid": "src/components/unit/TransactionTable.tsx:71:13",
 							"data-prohibitions": "[]",
 							children: "Data"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-							"data-uid": "src/components/unit/TransactionTable.tsx:61:13",
+							"data-uid": "src/components/unit/TransactionTable.tsx:72:13",
 							"data-prohibitions": "[]",
 							children: "Descrição"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-							"data-uid": "src/components/unit/TransactionTable.tsx:62:13",
+							"data-uid": "src/components/unit/TransactionTable.tsx:73:13",
 							"data-prohibitions": "[]",
 							children: "Origem / Fornecedor"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-							"data-uid": "src/components/unit/TransactionTable.tsx:63:13",
+							"data-uid": "src/components/unit/TransactionTable.tsx:74:13",
 							"data-prohibitions": "[]",
 							className: "text-right",
 							children: "Valor"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-							"data-uid": "src/components/unit/TransactionTable.tsx:64:13",
+							"data-uid": "src/components/unit/TransactionTable.tsx:75:13",
 							"data-prohibitions": "[]",
 							className: "w-[80px]"
 						})
 					]
 				})
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableBody, {
-				"data-uid": "src/components/unit/TransactionTable.tsx:67:9",
+				"data-uid": "src/components/unit/TransactionTable.tsx:78:9",
 				"data-prohibitions": "[editContent]",
 				children: transactions.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableRow, {
-					"data-uid": "src/components/unit/TransactionTable.tsx:69:13",
+					"data-uid": "src/components/unit/TransactionTable.tsx:80:13",
 					"data-prohibitions": "[]",
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-						"data-uid": "src/components/unit/TransactionTable.tsx:70:15",
+						"data-uid": "src/components/unit/TransactionTable.tsx:81:15",
 						"data-prohibitions": "[]",
 						colSpan: 5,
 						className: "text-center py-6 text-slate-500",
 						children: "Nenhuma transação encontrada."
 					})
 				}) : transactions.map((tx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableRow, {
-					"data-uid": "src/components/unit/TransactionTable.tsx:76:15",
+					"data-uid": "src/components/unit/TransactionTable.tsx:87:15",
 					"data-prohibitions": "[editContent]",
 					className: "hover:bg-slate-50 dark:hover:bg-zinc-800/50",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-							"data-uid": "src/components/unit/TransactionTable.tsx:77:17",
+							"data-uid": "src/components/unit/TransactionTable.tsx:88:17",
 							"data-prohibitions": "[editContent]",
 							children: format(new Date(tx.date), "dd 'de' MMM", { locale: ptBR })
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-							"data-uid": "src/components/unit/TransactionTable.tsx:78:17",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableCell, {
+							"data-uid": "src/components/unit/TransactionTable.tsx:89:17",
 							"data-prohibitions": "[editContent]",
 							className: "font-medium",
-							children: tx.description
+							children: [tx.description, tx.parentId && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								"data-uid": "src/components/unit/TransactionTable.tsx:92:21",
+								"data-prohibitions": "[]",
+								className: "ml-2 inline-flex items-center rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-medium text-slate-500 dark:text-slate-400",
+								children: "Rateio"
+							})]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-							"data-uid": "src/components/unit/TransactionTable.tsx:79:17",
+							"data-uid": "src/components/unit/TransactionTable.tsx:97:17",
 							"data-prohibitions": "[editContent]",
 							className: "text-slate-600 dark:text-slate-400",
 							children: type === "revenue" ? tx.origin : tx.supplier || "-"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-							"data-uid": "src/components/unit/TransactionTable.tsx:82:17",
+							"data-uid": "src/components/unit/TransactionTable.tsx:100:17",
 							"data-prohibitions": "[editContent]",
 							className: `text-right font-bold ${type === "revenue" ? "text-emerald-600" : "text-rose-600"}`,
 							children: formatCurrency(tx.amount)
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-							"data-uid": "src/components/unit/TransactionTable.tsx:87:17",
-							"data-prohibitions": "[]",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
-								"data-uid": "src/components/unit/TransactionTable.tsx:88:19",
+							"data-uid": "src/components/unit/TransactionTable.tsx:105:17",
+							"data-prohibitions": "[editContent]",
+							children: tx.parentId ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Tooltip$1, {
+								"data-uid": "src/components/unit/TransactionTable.tsx:107:21",
+								"data-prohibitions": "[]",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TooltipTrigger, {
+									"data-uid": "src/components/unit/TransactionTable.tsx:108:23",
+									"data-prohibitions": "[]",
+									asChild: true,
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
+										"data-uid": "src/components/unit/TransactionTable.tsx:109:25",
+										"data-prohibitions": "[]",
+										variant: "ghost",
+										size: "icon",
+										className: "text-slate-300 dark:text-slate-600 hover:text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-not-allowed",
+										onClick: () => handleDelete(tx),
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, {
+											"data-uid": "src/components/unit/TransactionTable.tsx:115:27",
+											"data-prohibitions": "[editContent]",
+											className: "w-4 h-4"
+										})
+									})
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TooltipContent, {
+									"data-uid": "src/components/unit/TransactionTable.tsx:118:23",
+									"data-prohibitions": "[]",
+									side: "left",
+									className: "max-w-[250px] text-center",
+									children: "Esta transação não pode ser deletada diretamente. Por favor, dirija-se até a transação raiz na unidade Escritório JCLN para poder editar ou excluir."
+								})]
+							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
+								"data-uid": "src/components/unit/TransactionTable.tsx:124:21",
 								"data-prohibitions": "[]",
 								variant: "ghost",
 								size: "icon",
-								className: "text-slate-400 hover:text-rose-600 hover:bg-rose-50",
+								className: "text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30",
 								onClick: () => handleDelete(tx),
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, {
-									"data-uid": "src/components/unit/TransactionTable.tsx:94:21",
+									"data-uid": "src/components/unit/TransactionTable.tsx:130:23",
 									"data-prohibitions": "[editContent]",
 									className: "w-4 h-4"
 								})
@@ -79915,4 +79967,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowserRouter, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-CBYOXBGJ.js.map
+//# sourceMappingURL=index-BHGSicnL.js.map

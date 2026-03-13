@@ -1311,6 +1311,10 @@ section[aria-label='Notifications alt+T'] {
   max-width: 200px;
 }
 
+.max-w-\[250px\]{
+  max-width: 250px;
+}
+
 .max-w-lg{
   max-width: 32rem;
 }
@@ -1448,6 +1452,10 @@ section[aria-label='Notifications alt+T'] {
 
 .cursor-default{
   cursor: default;
+}
+
+.cursor-not-allowed{
+  cursor: not-allowed;
 }
 
 .cursor-pointer{
@@ -2944,6 +2952,11 @@ section[aria-label='Notifications alt+T'] {
   background-color: hsl(var(--sidebar-accent));
 }
 
+.hover\:bg-slate-100:hover{
+  --tw-bg-opacity: 1;
+  background-color: rgb(241 245 249 / var(--tw-bg-opacity, 1));
+}
+
 .hover\:bg-slate-200:hover{
   --tw-bg-opacity: 1;
   background-color: rgb(226 232 240 / var(--tw-bg-opacity, 1));
@@ -2993,6 +3006,11 @@ section[aria-label='Notifications alt+T'] {
 
 .hover\:text-sidebar-accent-foreground:hover{
   color: hsl(var(--sidebar-accent-foreground));
+}
+
+.hover\:text-slate-500:hover{
+  --tw-text-opacity: 1;
+  color: rgb(100 116 139 / var(--tw-text-opacity, 1));
 }
 
 .hover\:text-slate-900:hover{
@@ -4058,6 +4076,11 @@ section[aria-label='Notifications alt+T'] {
   color: rgb(248 250 252 / var(--tw-text-opacity, 1));
 }
 
+.dark\:text-slate-600:is(.dark *){
+  --tw-text-opacity: 1;
+  color: rgb(71 85 105 / var(--tw-text-opacity, 1));
+}
+
 .dark\:text-white:is(.dark *){
   --tw-text-opacity: 1;
   color: rgb(255 255 255 / var(--tw-text-opacity, 1));
@@ -4082,6 +4105,11 @@ section[aria-label='Notifications alt+T'] {
 
 .dark\:hover\:bg-rose-950\/30:hover:is(.dark *){
   background-color: rgb(76 5 25 / 0.3);
+}
+
+.dark\:hover\:bg-slate-800:hover:is(.dark *){
+  --tw-bg-opacity: 1;
+  background-color: rgb(30 41 59 / var(--tw-bg-opacity, 1));
 }
 
 .dark\:hover\:bg-slate-800\/50:hover:is(.dark *){
