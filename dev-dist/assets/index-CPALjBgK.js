@@ -69356,18 +69356,6 @@ var AuthProvider = ({ children }) => {
 	const refreshProfile = async () => {
 		if (user) await fetchProfile(user.id);
 	};
-	const signUp = async (email, password, name) => {
-		try {
-			const { error } = await supabase.auth.signUp({
-				email,
-				password,
-				options: { data: { name } }
-			});
-			return { error };
-		} catch (error) {
-			return { error };
-		}
-	};
 	const signIn = async (email, password) => {
 		try {
 			const { data, error } = await supabase.auth.signInWithPassword({
@@ -69396,13 +69384,12 @@ var AuthProvider = ({ children }) => {
 		}
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AuthContext.Provider, {
-		"data-uid": "src/hooks/use-auth.tsx:149:5",
+		"data-uid": "src/hooks/use-auth.tsx:133:5",
 		"data-prohibitions": "[editContent]",
 		value: {
 			user,
 			session,
 			profile,
-			signUp,
 			signIn,
 			signOut,
 			loading,
@@ -76395,7 +76382,7 @@ function UserEditDialog({ user, open, onOpenChange, onSuccess }) {
 									"data-uid": "src/components/settings/UserEditDialog.tsx:106:17",
 									"data-prohibitions": "[]",
 									value: "user",
-									children: "Padrão"
+									children: "Colaborador (Padrão)"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
 									"data-uid": "src/components/settings/UserEditDialog.tsx:107:17",
 									"data-prohibitions": "[]",
@@ -76557,7 +76544,7 @@ function UserAddDialog({ open, onOpenChange, onSuccess }) {
 								...formData,
 								name: e.target.value
 							}),
-							placeholder: "Ex: Gabriel",
+							placeholder: "Ex: Gabriel Silva",
 							required: true
 						})]
 					}),
@@ -77059,7 +77046,7 @@ function UsersTab() {
 							"data-uid": "src/components/settings/UsersTab.tsx:144:13",
 							"data-prohibitions": "[editContent]",
 							className: "w-4 h-4 text-amber-500"
-						}), "Edite, aprove e gerencie o acesso de todos os colaboradores."]
+						}), "Adicione novos colaboradores e gerencie o acesso do sistema."]
 					})]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
 					"data-uid": "src/components/settings/UsersTab.tsx:148:9",
@@ -77213,7 +77200,7 @@ function UsersTab() {
 											"data-uid": "src/components/settings/UsersTab.tsx:214:23",
 											"data-prohibitions": "[editContent]",
 											className: `text-sm font-semibold ${user.is_active ? "text-emerald-600 dark:text-emerald-400" : "text-slate-500"}`,
-											children: user.is_active ? "Ativo" : "Pendente"
+											children: user.is_active ? "Ativo" : "Inativo"
 										})]
 									})
 								}),
@@ -79893,4 +79880,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowserRouter, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-DzztdKX-.js.map
+//# sourceMappingURL=index-CPALjBgK.js.map

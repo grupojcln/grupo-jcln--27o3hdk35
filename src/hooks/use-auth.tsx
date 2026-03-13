@@ -15,7 +15,6 @@ interface AuthContextType {
   user: User | null
   session: Session | null
   profile: Profile | null
-  signUp: (email: string, password: string, name: string) => Promise<{ error: any }>
   signIn: (email: string, password: string) => Promise<{ error: any }>
   signOut: () => Promise<{ error: any }>
   loading: boolean
@@ -90,21 +89,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     if (user) await fetchProfile(user.id)
   }
 
-  const signUp = async (email: string, password: string, name: string) => {
-    try {
-      const { error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          data: { name },
-        },
-      })
-      return { error }
-    } catch (error: any) {
-      return { error }
-    }
-  }
-
   const signIn = async (email: string, password: string) => {
     try {
       const { data, error } = await supabase.auth.signInWithPassword({ email, password })
@@ -147,7 +131,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   return (
     <AuthContext.Provider
-      value={{ user, session, profile, signUp, signIn, signOut, loading, refreshProfile }}
+      value={{ user, session, profile, signIn, signOut, loading, refreshProfile }}
     >
       {children}
     </AuthContext.Provider>

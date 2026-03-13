@@ -103,7 +103,7 @@ export function UserEditDialog({ user, open, onOpenChange, onSuccess }: UserEdit
                 <SelectValue placeholder="Selecione o perfil" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="user">Padrão</SelectItem>
+                <SelectItem value="user">Colaborador (Padrão)</SelectItem>
                 <SelectItem value="admin">Administrador</SelectItem>
               </SelectContent>
             </Select>

@@ -99,7 +99,7 @@ export function UserAddDialog({ open, onOpenChange, onSuccess }: UserAddDialogPr
               id="add-name"
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              placeholder="Ex: Gabriel"
+              placeholder="Ex: Gabriel Silva"
               required
             />
           </div>

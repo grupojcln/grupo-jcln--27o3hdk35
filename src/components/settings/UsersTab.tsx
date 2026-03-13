@@ -142,7 +142,7 @@ export function UsersTab() {
           </h3>
           <p className="text-sm text-muted-foreground flex items-center gap-1.5 mt-1">
             <ShieldAlert className="w-4 h-4 text-amber-500" />
-            Edite, aprove e gerencie o acesso de todos os colaboradores.
+            Adicione novos colaboradores e gerencie o acesso do sistema.
           </p>
         </div>
         <Button
@@ -214,7 +214,7 @@ export function UsersTab() {
                       <span
                         className={`text-sm font-semibold ${user.is_active ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500'}`}
                       >
-                        {user.is_active ? 'Ativo' : 'Pendente'}
+                        {user.is_active ? 'Ativo' : 'Inativo'}
                       </span>
                     </div>
                   </TableCell>
