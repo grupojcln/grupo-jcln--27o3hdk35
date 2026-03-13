@@ -50,7 +50,9 @@ export function UnitGrid() {
                     className="w-full h-full object-contain"
                   />
                 </div>
-                <span className="truncate">{unit.name}</span>
+                <span className="truncate" translate="no">
+                  {unit.name}
+                </span>
               </CardTitle>
             </CardHeader>
             <CardContent className="pb-2">

@@ -56,7 +56,10 @@ export default function UnitPage() {
     <div className="space-y-6 animate-fade-in">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-3">
+          <h2
+            className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-3"
+            translate="no"
+          >
             <div className="w-8 h-8 rounded-md bg-white border border-slate-200 dark:border-zinc-700 dark:bg-zinc-900 shadow-sm flex items-center justify-center p-0.5 overflow-hidden shrink-0">
               {unit.logo_url ? (
                 <CloudImage
@@ -66,7 +69,9 @@ export default function UnitPage() {
                   className="w-full h-full object-contain"
                 />
               ) : (
-                <span className="font-bold text-slate-500 text-sm">{unit.shortName.charAt(0)}</span>
+                <span className="font-bold text-slate-500 text-sm" translate="no">
+                  {unit.shortName.charAt(0)}
+                </span>
               )}
             </div>
             {unit.name}
@@ -98,7 +103,7 @@ export default function UnitPage() {
               </DialogTrigger>
               <DialogContent className="sm:max-w-[425px]">
                 <DialogHeader>
-                  <DialogTitle className="text-emerald-700">
+                  <DialogTitle className="text-emerald-700" translate="no">
                     Registrar Recebimento - {unit.shortName}
                   </DialogTitle>
                 </DialogHeader>
@@ -122,7 +127,7 @@ export default function UnitPage() {
               </DialogTrigger>
               <DialogContent className="sm:max-w-[425px]">
                 <DialogHeader>
-                  <DialogTitle className="text-rose-700">
+                  <DialogTitle className="text-rose-700" translate="no">
                     Registrar Despesa - {unit.shortName}
                   </DialogTitle>
                 </DialogHeader>

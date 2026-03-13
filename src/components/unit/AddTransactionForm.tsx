@@ -373,7 +373,7 @@ export function AddTransactionForm({
                       .filter((u) => u.id !== unitId)
                       .map((u) => (
                         <SelectItem key={u.id} value={u.id}>
-                          {u.name}
+                          <span translate="no">{u.name}</span>
                         </SelectItem>
                       ))}
                   </SelectContent>
@@ -427,7 +427,7 @@ export function AddTransactionForm({
                       .filter((u) => u.id !== unitId)
                       .map((u) => (
                         <SelectItem key={u.id} value={u.id}>
-                          {u.name}
+                          <span translate="no">{u.name}</span>
                         </SelectItem>
                       ))}
                   </SelectContent>

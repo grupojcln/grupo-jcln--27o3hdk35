@@ -160,10 +160,10 @@ export function CompaniesTab() {
                     </div>
                   </TableCell>
                   <TableCell className="font-medium text-slate-900 dark:text-slate-100">
-                    {unit.name}
+                    <span translate="no">{unit.name}</span>
                   </TableCell>
                   <TableCell className="text-slate-600 dark:text-slate-400">
-                    {unit.shortName}
+                    <span translate="no">{unit.shortName}</span>
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex justify-end items-center gap-1">
