@@ -24,7 +24,8 @@ const ProtectedRoutes = () => {
   const { isLoading: settingsLoading } = useSettingsStore()
   const { isLoading: financeLoading } = useFinanceStore()
 
-  if (authLoading || settingsLoading || financeLoading) {
+  // Prevent UI rendering until we have the profile to correctly block inactive users
+  if (authLoading || settingsLoading || financeLoading || (user && !profile)) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950">
         <div className="flex flex-col items-center gap-4 animate-fade-in">
@@ -46,8 +47,7 @@ const ProtectedRoutes = () => {
           </div>
           <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Acesso Pendente</h2>
           <p className="text-slate-600 dark:text-slate-400">
-            Sua conta foi criada com sucesso, mas está aguardando a aprovação de um administrador
-            para acessar o sistema.
+            Sua conta está aguardando a aprovação de um administrador para acessar o sistema.
           </p>
           <div className="flex flex-col gap-3 pt-4">
             <Button onClick={refreshProfile} variant="outline" className="w-full font-semibold">

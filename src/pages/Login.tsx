@@ -28,11 +28,17 @@ export default function Login() {
     setIsSubmitting(false)
 
     if (error) {
+      const isInactiveError =
+        error.message === 'Sua conta ainda não foi ativada. Entre em contato com o administrador.'
+
       toast({
         title: 'Acesso Negado',
-        description: error.message.includes('Invalid login')
-          ? 'E-mail ou senha incorretos.'
-          : error.message,
+        description: isInactiveError
+          ? error.message
+          : error.message?.toLowerCase().includes('invalid login') ||
+              error.message?.toLowerCase().includes('invalid credentials')
+            ? 'E-mail ou senha incorretos.'
+            : 'Ocorreu um erro ao tentar entrar. Tente novamente.',
         variant: 'destructive',
       })
       return
@@ -72,6 +78,7 @@ export default function Login() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
+                disabled={isSubmitting}
               />
             </div>
             <div className="space-y-2 text-left">
@@ -82,6 +89,7 @@ export default function Login() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
+                disabled={isSubmitting}
               />
             </div>
             <Button

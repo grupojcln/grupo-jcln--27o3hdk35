@@ -97,7 +97,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         password,
         options: {
           data: { name },
-          emailRedirectTo: `${window.location.origin}/`,
         },
       })
       return { error }
@@ -108,8 +107,29 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const signIn = async (email: string, password: string) => {
     try {
-      const { error } = await supabase.auth.signInWithPassword({ email, password })
-      return { error }
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password })
+
+      if (error) return { error }
+
+      // Post-login check for account activation status
+      if (data?.user) {
+        const { data: userProfile } = await supabase
+          .from('profiles')
+          .select('is_active')
+          .eq('id', data.user.id)
+          .single()
+
+        if (userProfile && !userProfile.is_active) {
+          await supabase.auth.signOut()
+          return {
+            error: {
+              message: 'Sua conta ainda não foi ativada. Entre em contato com o administrador.',
+            },
+          }
+        }
+      }
+
+      return { error: null }
     } catch (error: any) {
       return { error }
     }

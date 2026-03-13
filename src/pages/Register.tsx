@@ -17,7 +17,7 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form'
-import { Loader2, CheckCircle } from 'lucide-react'
+import { Loader2, CheckCircle, Clock } from 'lucide-react'
 
 const registerSchema = z.object({
   name: z.string().min(3, 'O nome deve ter pelo menos 3 caracteres'),
@@ -57,8 +57,6 @@ export default function Register() {
     setIsSubmitting(true)
 
     try {
-      // Passing data.name to signUp to correctly populate the metadata
-      // which handles the insertion into the public.profiles table
       const { error } = await signUp(data.email, data.password, data.name)
 
       if (!isMounted.current) return
@@ -71,12 +69,10 @@ export default function Register() {
           lowerCaseError.includes('rate limit') ||
           lowerCaseError.includes('too many requests') ||
           error.status === 429 ||
-          error.code === 'too_many_requests' ||
-          error.code === 'email_rate_limit_exceeded' ||
-          error.code === 'over_email_send_rate_limit'
+          error.code === 'too_many_requests'
         ) {
           errorMessage =
-            'Limite de tentativas excedido. Por favor, aguarde alguns minutos antes de tentar novamente ou verifique se já recebeu o e-mail de confirmação.'
+            'Limite de tentativas excedido. Por favor, aguarde alguns minutos antes de tentar novamente.'
         } else if (
           lowerCaseError.includes('already registered') ||
           lowerCaseError.includes('user already exists') ||
@@ -94,10 +90,6 @@ export default function Register() {
       }
 
       setIsSuccess(true)
-      toast({
-        title: 'Cadastro Realizado',
-        description: 'Sua conta foi criada com sucesso.',
-      })
     } catch (err: any) {
       if (!isMounted.current) return
       toast({
@@ -115,19 +107,19 @@ export default function Register() {
   if (isSuccess) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-black p-4 animate-fade-in-up">
-        <Card className="w-full max-w-md shadow-lg border-t-4 border-t-primary dark:bg-zinc-950 text-center">
+        <Card className="w-full max-w-md shadow-lg border-t-4 border-t-amber-500 dark:bg-zinc-950 text-center">
           <CardHeader>
-            <div className="w-16 h-16 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-500 rounded-full flex items-center justify-center mx-auto mb-4">
-              <CheckCircle className="w-8 h-8" />
+            <div className="w-16 h-16 bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-500 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Clock className="w-8 h-8" />
             </div>
-            <CardTitle className="text-2xl font-bold">Cadastro Realizado</CardTitle>
-            <CardDescription className="text-base mt-2">
-              Sua conta foi criada com sucesso! Verifique seu e-mail para confirmar o cadastro e
-              aguarde a aprovação de acesso pelo administrador.
+            <CardTitle className="text-2xl font-bold">Aprovação Pendente</CardTitle>
+            <CardDescription className="text-base mt-2 text-slate-600 dark:text-slate-400">
+              Cadastro realizado com sucesso! Sua conta está aguardando aprovação de um
+              administrador para liberar seu acesso.
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Button asChild className="w-full font-semibold">
+            <Button asChild className="w-full font-semibold" variant="outline">
               <Link to="/login">Voltar para o Login</Link>
             </Button>
           </CardContent>
@@ -150,7 +142,7 @@ export default function Register() {
             </div>
           )}
           <CardTitle className="text-2xl font-bold">Registro de Colaborador</CardTitle>
-          <CardDescription>Crie uma conta para acessar o sistema.</CardDescription>
+          <CardDescription>Crie uma conta para solicitar acesso ao sistema.</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -210,7 +202,7 @@ export default function Register() {
                     Processando...
                   </>
                 ) : (
-                  'Criar Solicitação de Acesso'
+                  'Registrar'
                 )}
               </Button>
               <div className="text-center text-sm text-slate-500 pt-4">
