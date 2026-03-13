@@ -13,16 +13,14 @@ import {
 } from '@/components/ui/sidebar'
 import { LayoutDashboard, FileText, LogOut, Settings } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import useAuthStore from '@/stores/useAuthStore'
+import { useAuth } from '@/hooks/use-auth'
 import useSettingsStore from '@/stores/useSettingsStore'
 import { CloudImage } from '@/components/ui/cloud-image'
 
 export function AppSidebar() {
   const location = useLocation()
-  const { logout, user } = useAuthStore()
-  const { units, appLogo, users } = useSettingsStore()
-
-  const pendingUsersCount = users.filter((u) => u.status === 'pending').length
+  const { signOut, profile } = useAuth()
+  const { units, appLogo } = useSettingsStore()
 
   return (
     <Sidebar
@@ -128,11 +126,6 @@ export function AppSidebar() {
                   <Link to="/configuracoes" className="flex w-full items-center">
                     <Settings className="w-4 h-4 mr-2" />
                     <span className="flex-1">Configurações</span>
-                    {pendingUsersCount > 0 && (
-                      <span className="ml-auto bg-rose-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[20px] text-center shrink-0">
-                        {pendingUsersCount}
-                      </span>
-                    )}
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -145,15 +138,15 @@ export function AppSidebar() {
           <SidebarGroupContent>
             <SidebarMenu>
               <SidebarMenuItem>
-                <div className="px-2 py-1.5 text-xs text-slate-500 truncate">{user?.name}</div>
+                <div className="px-2 py-1.5 text-xs text-slate-500 truncate">{profile?.name}</div>
               </SidebarMenuItem>
               <SidebarMenuItem>
                 <SidebarMenuButton
-                  onClick={logout}
-                  className="text-rose-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30"
+                  onClick={signOut}
+                  className="text-rose-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 cursor-pointer"
                 >
                   <LogOut className="w-4 h-4" />
-                  <span>Sair</span>
+                  <span>Sair do Sistema</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { useAuth } from '@/hooks/use-auth'
 import useSettingsStore from '@/stores/useSettingsStore'
 import { useToast } from '@/hooks/use-toast'
 import { Button } from '@/components/ui/button'
@@ -11,32 +12,31 @@ export default function Register() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const { addUser, users, appLogo, isLoading } = useSettingsStore()
+  const { signUp } = useAuth()
+  const { appLogo } = useSettingsStore()
   const { toast } = useToast()
   const navigate = useNavigate()
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (isLoading) return
+    if (isSubmitting) return
+    setIsSubmitting(true)
 
-    if (users.some((u) => u.email.toLowerCase() === email.toLowerCase())) {
+    const { error } = await signUp(email, password, name)
+    setIsSubmitting(false)
+
+    if (error) {
       toast({
         title: 'Erro de Cadastro',
-        description: 'Este e-mail já está em uso em nosso sistema.',
+        description: error.message.includes('already registered')
+          ? 'Este e-mail já está em uso em nosso sistema.'
+          : error.message,
         variant: 'destructive',
       })
       return
     }
-
-    await addUser({
-      name,
-      email,
-      password,
-      role: 'Administrador',
-      status: 'pending',
-      createdAt: new Date().toISOString(),
-    })
 
     toast({
       title: 'Cadastro Realizado',
@@ -103,10 +103,10 @@ export default function Register() {
             </div>
             <Button
               type="submit"
-              disabled={isLoading}
+              disabled={isSubmitting}
               className="w-full font-semibold mt-4 text-white"
             >
-              {isLoading ? 'Conectando à Nuvem...' : 'Criar Solicitação de Acesso'}
+              {isSubmitting ? 'Conectando...' : 'Criar Solicitação de Acesso'}
             </Button>
             <div className="text-center text-sm text-slate-500 pt-4">
               Já possui conta?{' '}

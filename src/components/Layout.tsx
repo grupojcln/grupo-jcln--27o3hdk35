@@ -1,37 +1,15 @@
 import { Outlet } from 'react-router-dom'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { SidebarProvider } from '@/components/ui/sidebar'
 import { AppSidebar } from './layout/AppSidebar'
 import { AppHeader } from './layout/AppHeader'
 import { useToast } from '@/hooks/use-toast'
-import useSettingsStore from '@/stores/useSettingsStore'
 import { WifiOff, Cloud } from 'lucide-react'
 
 export default function Layout() {
-  const { users } = useSettingsStore()
   const { toast } = useToast()
   const [isOnline, setIsOnline] = useState(navigator.onLine)
   const [isSyncing, setIsSyncing] = useState(false)
-
-  const prevUsersRef = useRef(users)
-
-  useEffect(() => {
-    if (prevUsersRef.current.length > 0 && users.length > prevUsersRef.current.length) {
-      const newPendingUsers = users.filter(
-        (u) => u.status === 'pending' && !prevUsersRef.current.find((pu) => pu.id === u.id),
-      )
-
-      if (newPendingUsers.length > 0) {
-        newPendingUsers.forEach((u) => {
-          toast({
-            title: 'Novo registro de acesso',
-            description: `${u.name} (${u.email}) solicitou acesso e está aguardando aprovação.`,
-          })
-        })
-      }
-    }
-    prevUsersRef.current = users
-  }, [users, toast])
 
   useEffect(() => {
     const handleOnline = () => {

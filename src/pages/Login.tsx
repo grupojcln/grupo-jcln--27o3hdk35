@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import useAuthStore from '@/stores/useAuthStore'
+import { useAuth } from '@/hooks/use-auth'
 import useSettingsStore from '@/stores/useSettingsStore'
 import { useToast } from '@/hooks/use-toast'
 import { Button } from '@/components/ui/button'
@@ -12,50 +12,32 @@ import { CloudImage } from '@/components/ui/cloud-image'
 export default function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const { login } = useAuthStore()
-  const { users, appLogo, isLoading } = useSettingsStore()
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const { signIn } = useAuth()
+  const { appLogo } = useSettingsStore()
   const { toast } = useToast()
   const navigate = useNavigate()
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (isLoading) return
+    if (isSubmitting) return
+    setIsSubmitting(true)
 
-    const foundUser = users.find((u) => u.email.toLowerCase() === email.toLowerCase())
+    const { error } = await signIn(email, password)
+    setIsSubmitting(false)
 
-    if (!foundUser) {
+    if (error) {
       toast({
         title: 'Acesso Negado',
-        description: 'E-mail não encontrado.',
+        description: error.message.includes('Invalid login')
+          ? 'E-mail ou senha incorretos.'
+          : error.message,
         variant: 'destructive',
       })
       return
     }
 
-    if (foundUser.password && foundUser.password !== password) {
-      toast({ title: 'Acesso Negado', description: 'Senha incorreta.', variant: 'destructive' })
-      return
-    }
-
-    if (foundUser.status === 'pending') {
-      toast({
-        title: 'Acesso Negado',
-        description: 'Sua conta está aguardando aprovação.',
-        variant: 'destructive',
-      })
-      return
-    }
-
-    if (foundUser.status === 'rejected') {
-      toast({
-        title: 'Acesso Negado',
-        description: 'Sua solicitação foi recusada.',
-        variant: 'destructive',
-      })
-      return
-    }
-
-    login({ id: foundUser.id, name: foundUser.name, email: foundUser.email })
     navigate('/')
   }
 
@@ -104,10 +86,10 @@ export default function Login() {
             </div>
             <Button
               type="submit"
-              disabled={isLoading}
+              disabled={isSubmitting}
               className="w-full font-semibold mt-4 text-white"
             >
-              {isLoading ? 'Conectando à Nuvem...' : 'Entrar'}
+              {isSubmitting ? 'Autenticando...' : 'Entrar'}
             </Button>
             <div className="text-center text-sm text-slate-500 pt-4">
               Não possui conta?{' '}

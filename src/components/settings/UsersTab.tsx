@@ -1,5 +1,4 @@
-import { useState } from 'react'
-import { Button } from '@/components/ui/button'
+import { useEffect, useState } from 'react'
 import {
   Table,
   TableBody,
@@ -8,23 +7,55 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { Edit2, Trash2, Plus, UserCircle, Check, X, ShieldAlert } from 'lucide-react'
-import useSettingsStore from '@/stores/useSettingsStore'
-import { UserDialog } from './UserDialog'
-import { AppUser } from '@/types'
-import { cn } from '@/lib/utils'
+import { UserCircle, ShieldAlert } from 'lucide-react'
+import { Switch } from '@/components/ui/switch'
+import { supabase } from '@/lib/supabase/client'
+import { Profile } from '@/hooks/use-auth'
+import { format } from 'date-fns'
+import { ptBR } from 'date-fns/locale'
+import { useToast } from '@/hooks/use-toast'
 
 export function UsersTab() {
-  const { users, deleteUser, updateUser } = useSettingsStore()
-  const [dialogOpen, setDialogOpen] = useState(false)
-  const [editingUser, setEditingUser] = useState<AppUser | null>(null)
+  const [users, setUsers] = useState<Profile[]>([])
+  const [loading, setLoading] = useState(true)
+  const { toast } = useToast()
 
-  const pendingUsers = users.filter((u) => u.status === 'pending')
-  const activeUsers = users.filter((u) => u.status !== 'pending')
+  useEffect(() => {
+    fetchUsers()
+  }, [])
 
-  const handleEdit = (user: AppUser) => {
-    setEditingUser(user)
-    setDialogOpen(true)
+  const fetchUsers = async () => {
+    setLoading(true)
+    const { data } = await supabase
+      .from('profiles')
+      .select('*')
+      .order('created_at', { ascending: false })
+    if (data) setUsers(data as Profile[])
+    setLoading(false)
+  }
+
+  const toggleStatus = async (userId: string, currentStatus: boolean) => {
+    const newStatus = !currentStatus
+    setUsers(users.map((u) => (u.id === userId ? { ...u, is_active: newStatus } : u)))
+
+    const { error } = await supabase
+      .from('profiles')
+      .update({ is_active: newStatus })
+      .eq('id', userId)
+
+    if (error) {
+      setUsers(users.map((u) => (u.id === userId ? { ...u, is_active: currentStatus } : u)))
+      toast({
+        title: 'Erro de Atualização',
+        description: 'Não foi possível alterar o status do usuário.',
+        variant: 'destructive',
+      })
+    } else {
+      toast({
+        title: 'Status Atualizado',
+        description: `O usuário foi ${newStatus ? 'ativado' : 'inativado'} com sucesso.`,
+      })
+    }
   }
 
   return (
@@ -37,137 +68,65 @@ export function UsersTab() {
           </h3>
           <p className="text-sm text-muted-foreground flex items-center gap-1.5 mt-1">
             <ShieldAlert className="w-4 h-4 text-emerald-500" />
-            Todos os usuários aprovados recebem acesso administrativo total automaticamente
+            Controle de acesso e aprovação de colaboradores (Administradores)
           </p>
         </div>
-        <Button
-          onClick={() => {
-            setEditingUser(null)
-            setDialogOpen(true)
-          }}
-          className="bg-orange-500 hover:bg-orange-600 text-white"
-        >
-          <Plus className="w-4 h-4 mr-2" /> Novo Usuário
-        </Button>
       </div>
-
-      {pendingUsers.length > 0 && (
-        <div className="bg-white dark:bg-zinc-900 rounded-lg border border-orange-200 dark:border-orange-900/50 shadow-sm overflow-hidden">
-          <div className="bg-orange-50 dark:bg-orange-950/20 px-4 py-3 border-b border-orange-200 dark:border-orange-900/50 flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-orange-500 animate-pulse" />
-            <h4 className="font-semibold text-orange-800 dark:text-orange-400">
-              Aprovações Pendentes
-            </h4>
-          </div>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Nome</TableHead>
-                <TableHead>E-mail</TableHead>
-                <TableHead>Data de Registro</TableHead>
-                <TableHead className="text-right">Ações</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {pendingUsers.map((user) => (
-                <TableRow key={user.id}>
-                  <TableCell className="font-medium">{user.name}</TableCell>
-                  <TableCell>{user.email}</TableCell>
-                  <TableCell>
-                    {new Date(user.createdAt || new Date()).toLocaleDateString('pt-BR')}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex justify-end gap-2">
-                      <Button
-                        size="sm"
-                        className="bg-emerald-500 hover:bg-emerald-600 text-white h-8"
-                        onClick={() =>
-                          updateUser(user.id, { status: 'active', role: 'Administrador' })
-                        }
-                      >
-                        <Check className="w-4 h-4 mr-1" /> Aprovar
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="text-rose-600 border-rose-200 hover:bg-rose-50 h-8"
-                        onClick={() => updateUser(user.id, { status: 'rejected' })}
-                      >
-                        <X className="w-4 h-4 mr-1" /> Recusar
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      )}
 
       <div className="bg-white dark:bg-zinc-900 rounded-lg border border-slate-200 dark:border-zinc-800 shadow-sm overflow-hidden">
         <Table>
           <TableHeader className="bg-slate-50 dark:bg-zinc-950">
             <TableRow>
               <TableHead>Nome</TableHead>
-              <TableHead>E-mail</TableHead>
-              <TableHead>Perfil</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="text-right">Ações</TableHead>
+              <TableHead>Login/Email</TableHead>
+              <TableHead>Data de Cadastro</TableHead>
+              <TableHead>Status de Acesso</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {activeUsers.map((user) => (
-              <TableRow key={user.id}>
-                <TableCell className="font-medium">{user.name}</TableCell>
-                <TableCell className="text-slate-600 dark:text-slate-400">{user.email}</TableCell>
-                <TableCell>
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 border border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-400 dark:border-emerald-800">
-                    Administrador
-                  </span>
-                </TableCell>
-                <TableCell>
-                  <span
-                    className={cn(
-                      'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border',
-                      user.status === 'rejected'
-                        ? 'bg-rose-100 text-rose-800 border-rose-200'
-                        : 'bg-emerald-100 text-emerald-800 border-emerald-200',
-                    )}
-                  >
-                    {user.status === 'rejected' ? 'Recusado' : 'Ativo'}
-                  </span>
-                </TableCell>
-                <TableCell className="text-right">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => handleEdit(user)}
-                    className="hover:text-orange-500"
-                  >
-                    <Edit2 className="w-4 h-4" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => confirm('Excluir usuário?') && deleteUser(user.id)}
-                    className="hover:text-rose-500"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </Button>
-                </TableCell>
-              </TableRow>
-            ))}
-            {activeUsers.length === 0 && (
+            {loading ? (
               <TableRow>
-                <TableCell colSpan={5} className="text-center py-6 text-slate-500">
-                  Nenhum usuário cadastrado.
+                <TableCell colSpan={4} className="text-center py-6 text-slate-500">
+                  <div className="flex justify-center items-center gap-2">
+                    <div className="w-4 h-4 border-2 border-orange-500 border-t-transparent rounded-full animate-spin"></div>
+                    Carregando usuários...
+                  </div>
                 </TableCell>
               </TableRow>
+            ) : users.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={4} className="text-center py-6 text-slate-500">
+                  Nenhum usuário encontrado na base de dados.
+                </TableCell>
+              </TableRow>
+            ) : (
+              users.map((user) => (
+                <TableRow key={user.id} className="hover:bg-slate-50 dark:hover:bg-zinc-800/50">
+                  <TableCell className="font-medium">{user.name || 'Sem nome'}</TableCell>
+                  <TableCell className="text-slate-600 dark:text-slate-400">{user.email}</TableCell>
+                  <TableCell>
+                    {format(new Date(user.created_at), "dd 'de' MMM 'de' yyyy", { locale: ptBR })}
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-3">
+                      <Switch
+                        checked={user.is_active}
+                        onCheckedChange={() => toggleStatus(user.id, user.is_active)}
+                        className="data-[state=checked]:bg-emerald-500"
+                      />
+                      <span
+                        className={`text-sm font-semibold ${user.is_active ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500'}`}
+                      >
+                        {user.is_active ? 'Ativo' : 'Inativo'}
+                      </span>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))
             )}
           </TableBody>
         </Table>
       </div>
-      <UserDialog open={dialogOpen} onOpenChange={setDialogOpen} userToEdit={editingUser} />
     </div>
   )
 }

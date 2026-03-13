@@ -11,28 +11,52 @@ import Login from './pages/Login'
 import Register from './pages/Register'
 import Layout from './components/Layout'
 import { FinanceProvider } from './stores/useFinanceStore'
-import { AuthProvider } from './stores/useAuthStore'
+import { AuthProvider, useAuth } from './hooks/use-auth'
 import { SettingsProvider } from './stores/useSettingsStore'
 import { LogProvider } from './stores/useLogStore'
-import useAuthStore from './stores/useAuthStore'
 import useSettingsStore from './stores/useSettingsStore'
 import useFinanceStore from './stores/useFinanceStore'
+import { ShieldAlert } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 
 const ProtectedRoutes = () => {
-  const { user } = useAuthStore()
+  const { user, profile, loading: authLoading, signOut, refreshProfile } = useAuth()
   const { isLoading: settingsLoading } = useSettingsStore()
   const { isLoading: financeLoading } = useFinanceStore()
 
-  if (!user) return <Navigate to="/login" replace />
-
-  if (settingsLoading || financeLoading) {
+  if (authLoading || settingsLoading || financeLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950">
         <div className="flex flex-col items-center gap-4 animate-fade-in">
           <div className="w-8 h-8 border-4 border-orange-500 border-t-transparent rounded-full animate-spin"></div>
-          <p className="text-slate-500 dark:text-slate-400 font-medium">
-            Sincronizando com a nuvem...
+          <p className="text-slate-500 dark:text-slate-400 font-medium">Carregando sistema...</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (!user) return <Navigate to="/login" replace />
+
+  if (profile && !profile.is_active) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-950 p-4">
+        <div className="max-w-md w-full bg-white dark:bg-zinc-900 p-8 rounded-xl shadow-lg border border-slate-200 dark:border-zinc-800 text-center space-y-6">
+          <div className="w-16 h-16 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-4">
+            <ShieldAlert className="w-8 h-8" />
+          </div>
+          <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Acesso Pendente</h2>
+          <p className="text-slate-600 dark:text-slate-400">
+            Sua conta foi criada com sucesso, mas está aguardando a aprovação de um administrador
+            para acessar o sistema.
           </p>
+          <div className="flex flex-col gap-3 pt-4">
+            <Button onClick={refreshProfile} variant="outline" className="w-full font-semibold">
+              Verificar Status Novamente
+            </Button>
+            <Button onClick={signOut} variant="ghost" className="w-full text-slate-500">
+              Sair da Conta
+            </Button>
+          </div>
         </div>
       </div>
     )
