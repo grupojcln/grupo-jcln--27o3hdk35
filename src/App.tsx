@@ -13,6 +13,7 @@ import Layout from './components/Layout'
 import { FinanceProvider } from './stores/useFinanceStore'
 import { AuthProvider } from './stores/useAuthStore'
 import { SettingsProvider } from './stores/useSettingsStore'
+import { LogProvider } from './stores/useLogStore'
 import useAuthStore from './stores/useAuthStore'
 
 const ProtectedRoutes = () => {
@@ -26,22 +27,24 @@ const App = () => (
     <AuthProvider>
       <SettingsProvider>
         <FinanceProvider>
-          <TooltipProvider>
-            <Toaster />
-            <Sonner />
-            <Routes>
-              <Route path="/login" element={<Login />} />
-              <Route path="/register" element={<Register />} />
-              <Route element={<ProtectedRoutes />}>
-                <Route path="/" element={<Index />} />
-                <Route path="/unidade/:id" element={<UnitPage />} />
-                <Route path="/relatorios" element={<ReportsPage />} />
-                <Route path="/configuracoes" element={<SettingsPage />} />
-                <Route path="/dashboard" element={<Navigate to="/" replace />} />
-              </Route>
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </TooltipProvider>
+          <LogProvider>
+            <TooltipProvider>
+              <Toaster />
+              <Sonner />
+              <Routes>
+                <Route path="/login" element={<Login />} />
+                <Route path="/register" element={<Register />} />
+                <Route element={<ProtectedRoutes />}>
+                  <Route path="/" element={<Index />} />
+                  <Route path="/unidade/:id" element={<UnitPage />} />
+                  <Route path="/relatorios" element={<ReportsPage />} />
+                  <Route path="/configuracoes" element={<SettingsPage />} />
+                  <Route path="/dashboard" element={<Navigate to="/" replace />} />
+                </Route>
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </TooltipProvider>
+          </LogProvider>
         </FinanceProvider>
       </SettingsProvider>
     </AuthProvider>

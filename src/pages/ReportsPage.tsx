@@ -12,6 +12,7 @@ import useFinanceStore from '@/stores/useFinanceStore'
 import useSettingsStore from '@/stores/useSettingsStore'
 import { formatCurrency, cnStatus } from '@/lib/format'
 import { HistoryView } from '@/components/reports/HistoryView'
+import { SystemLogsView } from '@/components/reports/SystemLogsView'
 
 export default function ReportsPage() {
   const { getUnitStats, groupStats } = useFinanceStore()
@@ -30,15 +31,21 @@ export default function ReportsPage() {
         <TabsList className="mb-4 bg-slate-100 dark:bg-slate-800">
           <TabsTrigger
             value="balanco"
-            className="data-[state=active]:bg-white data-[state=active]:text-primary shadow-sm"
+            className="data-[state=active]:bg-white data-[state=active]:text-orange-600 shadow-sm transition-colors"
           >
             Balanço Geral
           </TabsTrigger>
           <TabsTrigger
             value="historico"
-            className="data-[state=active]:bg-white data-[state=active]:text-primary shadow-sm"
+            className="data-[state=active]:bg-white data-[state=active]:text-orange-600 shadow-sm transition-colors"
           >
             Histórico
+          </TabsTrigger>
+          <TabsTrigger
+            value="logs"
+            className="data-[state=active]:bg-white data-[state=active]:text-orange-600 shadow-sm transition-colors"
+          >
+            Atividades
           </TabsTrigger>
         </TabsList>
 
@@ -131,6 +138,10 @@ export default function ReportsPage() {
 
         <TabsContent value="historico" className="mt-0 outline-none">
           <HistoryView />
+        </TabsContent>
+
+        <TabsContent value="logs" className="mt-0 outline-none">
+          <SystemLogsView />
         </TabsContent>
       </Tabs>
     </div>

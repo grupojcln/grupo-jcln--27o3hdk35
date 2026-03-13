@@ -39,3 +39,14 @@ export interface AppUser {
   email: string
   role: string
 }
+
+export type LogAction = 'create' | 'update' | 'delete'
+
+export interface SystemLog {
+  id: string
+  userId: string
+  userName: string
+  action: LogAction
+  description: string
+  createdAt: string
+}

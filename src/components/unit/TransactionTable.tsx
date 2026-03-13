@@ -12,6 +12,8 @@ import {
 import { Button } from '@/components/ui/button'
 import { Trash2, ArrowUpRight, ArrowDownRight } from 'lucide-react'
 import useFinanceStore from '@/stores/useFinanceStore'
+import useLogStore from '@/stores/useLogStore'
+import useAuthStore from '@/stores/useAuthStore'
 import { useToast } from '@/hooks/use-toast'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
@@ -35,6 +37,8 @@ interface Props {
 
 export function TransactionTable({ transactions, type }: Props) {
   const { deleteTransaction, deleteTransactions } = useFinanceStore()
+  const { addLog } = useLogStore()
+  const { user } = useAuthStore()
   const { toast } = useToast()
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
@@ -47,8 +51,17 @@ export function TransactionTable({ transactions, type }: Props) {
   )
 
   const handleDelete = (id: string) => {
+    const tx = transactions.find((t) => t.id === id)
     if (confirm('Tem certeza que deseja excluir este registro?')) {
       deleteTransaction(id)
+      if (user && tx) {
+        addLog({
+          userId: user.id,
+          userName: user.name,
+          action: 'delete',
+          description: `Transação Deletada: ${tx.description} no valor de ${formatCurrency(tx.amount)}`,
+        })
+      }
       setSelectedIds((prev) => {
         const next = new Set(prev)
         next.delete(id)
@@ -60,6 +73,14 @@ export function TransactionTable({ transactions, type }: Props) {
 
   const handleBulkDelete = () => {
     deleteTransactions(Array.from(selectedIds))
+    if (user) {
+      addLog({
+        userId: user.id,
+        userName: user.name,
+        action: 'delete',
+        description: `Exclusão em Lote: ${selectedIds.size} transações removidas, totalizando ${formatCurrency(selectedSum)}`,
+      })
+    }
     setSelectedIds(new Set())
     toast({ title: 'Excluídos', description: 'Registros selecionados removidos com sucesso.' })
   }

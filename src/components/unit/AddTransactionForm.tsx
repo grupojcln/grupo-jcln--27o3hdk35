@@ -13,6 +13,9 @@ import {
 import { Input } from '@/components/ui/input'
 import { useToast } from '@/hooks/use-toast'
 import useFinanceStore from '@/stores/useFinanceStore'
+import useLogStore from '@/stores/useLogStore'
+import useAuthStore from '@/stores/useAuthStore'
+import { formatCurrency } from '@/lib/format'
 
 const getFormSchema = (type: 'revenue' | 'expense') =>
   z.object({
@@ -31,6 +34,8 @@ interface Props {
 
 export function AddTransactionForm({ unitId, type, onSuccess }: Props) {
   const { addTransaction } = useFinanceStore()
+  const { addLog } = useLogStore()
+  const { user } = useAuthStore()
   const { toast } = useToast()
 
   const formSchema = getFormSchema(type)
@@ -55,6 +60,15 @@ export function AddTransactionForm({ unitId, type, onSuccess }: Props) {
       description: values.description,
       ...(type === 'expense' && values.supplier ? { supplier: values.supplier } : {}),
     })
+
+    if (user) {
+      addLog({
+        userId: user.id,
+        userName: user.name,
+        action: 'create',
+        description: `Transação Criada: ${values.description} no valor de ${formatCurrency(values.amount)}`,
+      })
+    }
 
     toast({
       title: 'Sucesso',
