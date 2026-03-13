@@ -19333,6 +19333,44 @@ var FileText = createLucideIcon("file-text", [
 		key: "z1uh3a"
 	}]
 ]);
+var GripVertical = createLucideIcon("grip-vertical", [
+	["circle", {
+		cx: "9",
+		cy: "12",
+		r: "1",
+		key: "1vctgf"
+	}],
+	["circle", {
+		cx: "9",
+		cy: "5",
+		r: "1",
+		key: "hp0tcf"
+	}],
+	["circle", {
+		cx: "9",
+		cy: "19",
+		r: "1",
+		key: "fkjjf6"
+	}],
+	["circle", {
+		cx: "15",
+		cy: "12",
+		r: "1",
+		key: "1tmaij"
+	}],
+	["circle", {
+		cx: "15",
+		cy: "5",
+		r: "1",
+		key: "19l28e"
+	}],
+	["circle", {
+		cx: "15",
+		cy: "19",
+		r: "1",
+		key: "f4zoj3"
+	}]
+]);
 var Image$1 = createLucideIcon("image", [
 	["rect", {
 		width: "18",
@@ -24992,6 +25030,13 @@ var SettingsProvider = ({ children }) => {
 		const nextUnits = units.filter((u) => u.id !== id);
 		safeSetLocalStorage("jcln_units", nextUnits, () => setUnits(nextUnits));
 	};
+	const reorderUnits = (startIndex, endIndex) => {
+		if (startIndex === endIndex) return;
+		const nextUnits = Array.from(units);
+		const [removed] = nextUnits.splice(startIndex, 1);
+		nextUnits.splice(endIndex, 0, removed);
+		safeSetLocalStorage("jcln_units", nextUnits, () => setUnits(nextUnits));
+	};
 	const addUser = (user) => {
 		const nextUsers = [...users, {
 			...user,
@@ -25038,6 +25083,7 @@ var SettingsProvider = ({ children }) => {
 		addUnit,
 		updateUnit,
 		deleteUnit,
+		reorderUnits,
 		addUser,
 		updateUser,
 		deleteUser,
@@ -25055,49 +25101,52 @@ function useSettingsStore() {
 //#region src/components/dashboard/UnitGrid.tsx
 function UnitGrid() {
 	const { getUnitStats } = useFinanceStore();
-	const { units } = useSettingsStore();
+	const { units, reorderUnits } = useSettingsStore();
+	const [draggedIdx, setDraggedIdx] = (0, import_react.useState)(null);
+	const [dragOverIdx, setDragOverIdx] = (0, import_react.useState)(null);
+	const [draggableIdx, setDraggableIdx] = (0, import_react.useState)(null);
 	if (units.length === 0) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Card, {
-		"data-uid": "src/components/dashboard/UnitGrid.tsx:15:7",
+		"data-uid": "src/components/dashboard/UnitGrid.tsx:21:7",
 		"data-prohibitions": "[]",
 		className: "mb-8 border-dashed border-2 bg-slate-50/50 dark:bg-slate-900/20 shadow-sm",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardContent, {
-			"data-uid": "src/components/dashboard/UnitGrid.tsx:16:9",
+			"data-uid": "src/components/dashboard/UnitGrid.tsx:22:9",
 			"data-prohibitions": "[]",
 			className: "flex flex-col items-center justify-center py-12 text-center",
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					"data-uid": "src/components/dashboard/UnitGrid.tsx:17:11",
+					"data-uid": "src/components/dashboard/UnitGrid.tsx:23:11",
 					"data-prohibitions": "[]",
 					className: "w-16 h-16 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center mb-4",
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Building2, {
-						"data-uid": "src/components/dashboard/UnitGrid.tsx:18:13",
+						"data-uid": "src/components/dashboard/UnitGrid.tsx:24:13",
 						"data-prohibitions": "[editContent]",
 						className: "w-8 h-8 text-orange-500"
 					})
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-					"data-uid": "src/components/dashboard/UnitGrid.tsx:20:11",
+					"data-uid": "src/components/dashboard/UnitGrid.tsx:26:11",
 					"data-prohibitions": "[]",
 					className: "text-xl font-bold text-slate-900 dark:text-white mb-2",
 					children: "Bem-vindo ao Sistema"
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					"data-uid": "src/components/dashboard/UnitGrid.tsx:23:11",
+					"data-uid": "src/components/dashboard/UnitGrid.tsx:29:11",
 					"data-prohibitions": "[]",
 					className: "text-slate-500 max-w-md mb-6",
 					children: "O ambiente está pronto para uso. Comece adicionando sua primeira empresa para gerenciar as finanças e visualizar o dashboard."
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
-					"data-uid": "src/components/dashboard/UnitGrid.tsx:27:11",
+					"data-uid": "src/components/dashboard/UnitGrid.tsx:33:11",
 					"data-prohibitions": "[]",
 					asChild: true,
 					className: "bg-orange-500 hover:bg-orange-600 text-white font-medium shadow-sm",
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Link, {
-						"data-uid": "src/components/dashboard/UnitGrid.tsx:31:13",
+						"data-uid": "src/components/dashboard/UnitGrid.tsx:37:13",
 						"data-prohibitions": "[]",
 						to: "/configuracoes",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, {
-							"data-uid": "src/components/dashboard/UnitGrid.tsx:32:15",
+							"data-uid": "src/components/dashboard/UnitGrid.tsx:38:15",
 							"data-prohibitions": "[editContent]",
 							className: "w-5 h-5 mr-2"
 						}), "Configurar Primeira Empresa"]
@@ -25106,96 +25155,160 @@ function UnitGrid() {
 			]
 		})
 	});
+	const handleDragStart = (e, index) => {
+		setDraggedIdx(index);
+		e.dataTransfer.effectAllowed = "move";
+	};
+	const handleDragOver = (e, index) => {
+		e.preventDefault();
+		if (draggedIdx !== null && dragOverIdx !== index) setDragOverIdx(index);
+	};
+	const handleDrop = (e, index) => {
+		e.preventDefault();
+		if (draggedIdx !== null && draggedIdx !== index) reorderUnits(draggedIdx, index);
+		setDraggedIdx(null);
+		setDragOverIdx(null);
+		setDraggableIdx(null);
+	};
+	const handleTouchMove = (e) => {
+		if (draggedIdx === null) return;
+		const touch = e.touches[0];
+		const targetIdx = document.elementFromPoint(touch.clientX, touch.clientY)?.closest("[data-index]")?.getAttribute("data-index");
+		if (targetIdx !== null && targetIdx !== void 0) {
+			const idx = Number(targetIdx);
+			if (dragOverIdx !== idx) setDragOverIdx(idx);
+		}
+	};
+	const handleTouchEnd = () => {
+		if (draggedIdx !== null && dragOverIdx !== null && draggedIdx !== dragOverIdx) reorderUnits(draggedIdx, dragOverIdx);
+		setDraggedIdx(null);
+		setDragOverIdx(null);
+		setDraggableIdx(null);
+	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		"data-uid": "src/components/dashboard/UnitGrid.tsx:42:5",
+		"data-uid": "src/components/dashboard/UnitGrid.tsx:92:5",
 		"data-prohibitions": "[editContent]",
-		className: "grid gap-4 md:grid-cols-2 lg:grid-cols-3 mb-8",
-		children: units.map((unit) => {
+		className: "grid gap-4 md:grid-cols-2 lg:grid-cols-3 mb-8 relative",
+		children: units.map((unit, index) => {
 			const stats = getUnitStats(unit.id);
+			const isDragging = draggedIdx === index;
+			const isDragOver = dragOverIdx === index && draggedIdx !== index;
 			return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Card, {
-				"data-uid": "src/components/dashboard/UnitGrid.tsx:47:11",
+				"data-uid": "src/components/dashboard/UnitGrid.tsx:99:11",
 				"data-prohibitions": "[editContent]",
-				className: "hover:shadow-md transition-shadow group",
+				"data-index": index,
+				draggable: draggableIdx === index,
+				onDragStart: (e) => handleDragStart(e, index),
+				onDragOver: (e) => handleDragOver(e, index),
+				onDrop: (e) => handleDrop(e, index),
+				onDragEnd: () => {
+					setDraggedIdx(null);
+					setDragOverIdx(null);
+					setDraggableIdx(null);
+				},
+				className: cn$1("transition-all duration-200 group relative bg-card", isDragging && "opacity-40 scale-95 z-10 shadow-lg", isDragOver && "border-primary border-dashed border-2 scale-105 z-0", !isDragging && !isDragOver && "hover:shadow-md"),
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardHeader, {
-						"data-uid": "src/components/dashboard/UnitGrid.tsx:48:13",
+						"data-uid": "src/components/dashboard/UnitGrid.tsx:118:13",
 						"data-prohibitions": "[editContent]",
 						className: "flex flex-row items-center justify-between space-y-0 pb-2",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardTitle, {
-							"data-uid": "src/components/dashboard/UnitGrid.tsx:49:15",
+							"data-uid": "src/components/dashboard/UnitGrid.tsx:119:15",
 							"data-prohibitions": "[editContent]",
 							className: "text-base font-bold flex items-center gap-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-								"data-uid": "src/components/dashboard/UnitGrid.tsx:50:17",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								"data-uid": "src/components/dashboard/UnitGrid.tsx:120:17",
+								"data-prohibitions": "[]",
+								className: "cursor-grab active:cursor-grabbing p-1.5 -ml-1.5 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 touch-none flex items-center gap-1.5 transition-colors",
+								onMouseEnter: () => setDraggableIdx(index),
+								onMouseLeave: () => setDraggableIdx(null),
+								onTouchStart: () => {
+									setDraggedIdx(index);
+									setDraggableIdx(index);
+								},
+								onTouchMove: handleTouchMove,
+								onTouchEnd: handleTouchEnd,
+								title: "Arraste para reordenar",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(GripVertical, {
+									"data-uid": "src/components/dashboard/UnitGrid.tsx:132:19",
+									"data-prohibitions": "[editContent]",
+									className: "w-4 h-4 text-slate-400 group-hover:text-slate-600"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+									"data-uid": "src/components/dashboard/UnitGrid.tsx:133:19",
+									"data-prohibitions": "[editContent]",
+									src: unit.logo,
+									alt: unit.name,
+									className: "w-6 h-6 object-contain pointer-events-none"
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								"data-uid": "src/components/dashboard/UnitGrid.tsx:139:17",
 								"data-prohibitions": "[editContent]",
-								src: unit.logo,
-								alt: unit.name,
-								className: "w-5 h-5 object-contain"
-							}), unit.name]
+								children: unit.name
+							})]
 						})
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardContent, {
-						"data-uid": "src/components/dashboard/UnitGrid.tsx:54:13",
+						"data-uid": "src/components/dashboard/UnitGrid.tsx:142:13",
 						"data-prohibitions": "[editContent]",
 						className: "pb-2",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/components/dashboard/UnitGrid.tsx:55:15",
+							"data-uid": "src/components/dashboard/UnitGrid.tsx:143:15",
 							"data-prohibitions": "[editContent]",
 							className: "mt-2 space-y-2",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									"data-uid": "src/components/dashboard/UnitGrid.tsx:56:17",
+									"data-uid": "src/components/dashboard/UnitGrid.tsx:144:17",
 									"data-prohibitions": "[editContent]",
 									className: "flex justify-between items-center text-sm",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										"data-uid": "src/components/dashboard/UnitGrid.tsx:57:19",
+										"data-uid": "src/components/dashboard/UnitGrid.tsx:145:19",
 										"data-prohibitions": "[]",
 										className: "text-slate-500",
 										children: "Hoje (Entradas)"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										"data-uid": "src/components/dashboard/UnitGrid.tsx:58:19",
+										"data-uid": "src/components/dashboard/UnitGrid.tsx:146:19",
 										"data-prohibitions": "[editContent]",
 										className: "font-medium text-emerald-600 flex items-center gap-1",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TrendingUp, {
-											"data-uid": "src/components/dashboard/UnitGrid.tsx:59:21",
+											"data-uid": "src/components/dashboard/UnitGrid.tsx:147:21",
 											"data-prohibitions": "[editContent]",
 											className: "w-3 h-3"
 										}), formatCurrency(stats.revenueToday)]
 									})]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									"data-uid": "src/components/dashboard/UnitGrid.tsx:63:17",
+									"data-uid": "src/components/dashboard/UnitGrid.tsx:151:17",
 									"data-prohibitions": "[editContent]",
 									className: "flex justify-between items-center text-sm",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										"data-uid": "src/components/dashboard/UnitGrid.tsx:64:19",
+										"data-uid": "src/components/dashboard/UnitGrid.tsx:152:19",
 										"data-prohibitions": "[]",
 										className: "text-slate-500",
 										children: "Hoje (Saídas)"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										"data-uid": "src/components/dashboard/UnitGrid.tsx:65:19",
+										"data-uid": "src/components/dashboard/UnitGrid.tsx:153:19",
 										"data-prohibitions": "[editContent]",
 										className: "font-medium text-rose-600 flex items-center gap-1",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TrendingDown, {
-											"data-uid": "src/components/dashboard/UnitGrid.tsx:66:21",
+											"data-uid": "src/components/dashboard/UnitGrid.tsx:154:21",
 											"data-prohibitions": "[editContent]",
 											className: "w-3 h-3"
 										}), formatCurrency(stats.expensesToday)]
 									})]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									"data-uid": "src/components/dashboard/UnitGrid.tsx:70:17",
+									"data-uid": "src/components/dashboard/UnitGrid.tsx:158:17",
 									"data-prohibitions": "[editContent]",
 									className: "pt-3 border-t mt-3 flex justify-between items-center",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										"data-uid": "src/components/dashboard/UnitGrid.tsx:71:19",
+										"data-uid": "src/components/dashboard/UnitGrid.tsx:159:19",
 										"data-prohibitions": "[]",
 										className: "font-medium text-sm",
 										children: "Saldo da Unidade"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										"data-uid": "src/components/dashboard/UnitGrid.tsx:72:19",
+										"data-uid": "src/components/dashboard/UnitGrid.tsx:160:19",
 										"data-prohibitions": "[editContent]",
-										className: `font-bold text-lg ${cnStatus(stats.balance, "balance")}`,
+										className: cn$1("font-bold text-lg", cnStatus(stats.balance, "balance")),
 										children: formatCurrency(stats.balance)
 									})]
 								})
@@ -25203,21 +25316,21 @@ function UnitGrid() {
 						})
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardFooter, {
-						"data-uid": "src/components/dashboard/UnitGrid.tsx:78:13",
+						"data-uid": "src/components/dashboard/UnitGrid.tsx:166:13",
 						"data-prohibitions": "[]",
 						className: "pt-2",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
-							"data-uid": "src/components/dashboard/UnitGrid.tsx:79:15",
+							"data-uid": "src/components/dashboard/UnitGrid.tsx:167:15",
 							"data-prohibitions": "[]",
 							variant: "ghost",
 							className: "w-full text-xs text-slate-500 hover:text-slate-900 group-hover:bg-slate-100 dark:hover:text-white dark:group-hover:bg-slate-800",
 							asChild: true,
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Link, {
-								"data-uid": "src/components/dashboard/UnitGrid.tsx:84:17",
+								"data-uid": "src/components/dashboard/UnitGrid.tsx:172:17",
 								"data-prohibitions": "[]",
 								to: `/unidade/${unit.id}`,
 								children: ["Ver Detalhes ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, {
-									"data-uid": "src/components/dashboard/UnitGrid.tsx:85:32",
+									"data-uid": "src/components/dashboard/UnitGrid.tsx:173:32",
 									"data-prohibitions": "[editContent]",
 									className: "w-3 h-3 ml-2"
 								})]
@@ -72344,4 +72457,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowserRouter, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-C72iKRvz.js.map
+//# sourceMappingURL=index-Dgo5oLX9.js.map

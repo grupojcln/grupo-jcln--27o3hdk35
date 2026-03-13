@@ -22,6 +22,7 @@ interface SettingsStore {
   addUnit: (unit: Omit<Unit, 'id'>) => void
   updateUnit: (id: string, unit: Partial<Unit>) => void
   deleteUnit: (id: string) => void
+  reorderUnits: (startIndex: number, endIndex: number) => void
   addUser: (user: Omit<AppUser, 'id'>) => void
   updateUser: (id: string, user: Partial<AppUser>) => void
   deleteUser: (id: string) => void
@@ -104,6 +105,14 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
     safeSetLocalStorage('jcln_units', nextUnits, () => setUnits(nextUnits))
   }
 
+  const reorderUnits = (startIndex: number, endIndex: number) => {
+    if (startIndex === endIndex) return
+    const nextUnits = Array.from(units)
+    const [removed] = nextUnits.splice(startIndex, 1)
+    nextUnits.splice(endIndex, 0, removed)
+    safeSetLocalStorage('jcln_units', nextUnits, () => setUnits(nextUnits))
+  }
+
   const addUser = (user: Omit<AppUser, 'id'>) => {
     const nextUsers = [
       ...users,
@@ -149,6 +158,7 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
         addUnit,
         updateUnit,
         deleteUnit,
+        reorderUnits,
         addUser,
         updateUser,
         deleteUser,
