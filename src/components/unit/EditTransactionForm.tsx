@@ -26,6 +26,7 @@ import useSettingsStore from '@/stores/useSettingsStore'
 import { Transaction } from '@/types'
 import { formatCurrency } from '@/lib/format'
 import { ContactAutocomplete } from './ContactAutocomplete'
+import { useState } from 'react'
 
 const ORIGIN_OPTS = [
   'PagBank',
@@ -62,6 +63,7 @@ export function EditTransactionForm({
   const { user } = useAuthStore()
   const { addContact, contacts } = useSettingsStore()
   const { toast } = useToast()
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const isRevenue = transaction.type === 'revenue'
 
@@ -76,37 +78,41 @@ export function EditTransactionForm({
     },
   })
 
-  function onSubmit(v: z.infer<typeof formSchema>) {
-    if (!isRevenue && v.supplier) {
-      if (!contacts.some((c) => c.name.toLowerCase() === v.supplier!.toLowerCase())) {
-        addContact({ name: v.supplier })
+  async function onSubmit(v: z.infer<typeof formSchema>) {
+    setIsSubmitting(true)
+    try {
+      if (
+        !isRevenue &&
+        v.supplier &&
+        !contacts.some((c) => c.name.toLowerCase() === v.supplier!.toLowerCase())
+      ) {
+        await addContact({ name: v.supplier })
       }
-    }
 
-    updateTransaction(transaction.id, {
-      amount: v.amount,
-      date: v.date,
-      description: v.description,
-      supplier: v.supplier,
-      origin: v.origin,
-    })
-
-    if (user) {
-      addLog({
-        userId: user.id,
-        userName: user.name,
-        action: 'update',
-        description: `Editou: ${v.description} no valor de ${formatCurrency(v.amount)}`,
+      await updateTransaction(transaction.id, {
+        amount: v.amount,
+        date: v.date,
+        description: v.description,
+        supplier: v.supplier,
+        origin: v.origin,
       })
+      if (user)
+        await addLog({
+          userId: user.id,
+          userName: user.name,
+          action: 'update',
+          description: `Editou: ${v.description} no valor de ${formatCurrency(v.amount)}`,
+        })
+
+      toast({
+        title: 'Sucesso',
+        description: 'Registro atualizado na nuvem!',
+        className: isRevenue ? 'border-emerald-500' : 'border-rose-500',
+      })
+      onSuccess()
+    } finally {
+      setIsSubmitting(false)
     }
-
-    toast({
-      title: 'Sucesso',
-      description: 'Registro atualizado com sucesso!',
-      className: isRevenue ? 'border-emerald-500' : 'border-rose-500',
-    })
-
-    onSuccess()
   }
 
   return (
@@ -136,7 +142,6 @@ export function EditTransactionForm({
             </FormItem>
           )}
         />
-
         {!isRevenue && (
           <FormField
             control={form.control}
@@ -148,7 +153,7 @@ export function EditTransactionForm({
                   <ContactAutocomplete
                     value={field.value || ''}
                     onChange={field.onChange}
-                    placeholder="Ex: João da Silva ou Mercado Atacadão"
+                    placeholder="Ex: João ou Mercado"
                   />
                 </FormControl>
                 <FormMessage />
@@ -156,7 +161,6 @@ export function EditTransactionForm({
             )}
           />
         )}
-
         <FormField
           control={form.control}
           name="description"
@@ -170,7 +174,6 @@ export function EditTransactionForm({
             </FormItem>
           )}
         />
-
         <div className="grid grid-cols-2 gap-4">
           <FormField
             control={form.control}
@@ -199,17 +202,17 @@ export function EditTransactionForm({
             )}
           />
         </div>
-
         <div className="pt-4 flex justify-end">
           <Button
             type="submit"
+            disabled={isSubmitting}
             className={
               isRevenue
                 ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
                 : 'bg-rose-600 hover:bg-rose-700 text-white'
             }
           >
-            Salvar Alterações
+            {isSubmitting ? 'Salvando...' : 'Salvar Alterações'}
           </Button>
         </div>
       </form>

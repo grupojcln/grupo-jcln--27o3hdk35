@@ -21,6 +21,7 @@ export function CompanyDialog({
   const [shortName, setShortName] = useState('')
   const [logo, setLogo] = useState('')
   const [color, setColor] = useState('bg-orange-500')
+  const [isSaving, setIsSaving] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -37,13 +38,18 @@ export function CompanyDialog({
     }
   }, [unitToEdit, open])
 
-  const handleSave = () => {
-    if (unitToEdit) {
-      updateUnit(unitToEdit.id, { name, shortName, logo, color })
-    } else {
-      addUnit({ name, shortName, logo, color })
+  const handleSave = async () => {
+    setIsSaving(true)
+    try {
+      if (unitToEdit) {
+        await updateUnit(unitToEdit.id, { name, shortName, logo, color })
+      } else {
+        await addUnit({ name, shortName, logo, color })
+      }
+      onOpenChange(false)
+    } finally {
+      setIsSaving(false)
     }
-    onOpenChange(false)
   }
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -153,18 +159,17 @@ export function CompanyDialog({
                   className="cursor-pointer file:cursor-pointer file:bg-orange-50 file:text-orange-600 file:border-0 file:rounded-md file:px-3 file:py-1 file:mr-3 file:font-medium hover:file:bg-orange-100 dark:file:bg-orange-950/30 dark:file:text-orange-400 dark:hover:file:bg-orange-900/50"
                 />
                 <p className="text-xs text-muted-foreground mt-1.5">
-                  Formatos aceitos: PNG, JPG, WEBP. Tamanho máx: 5MB. Imagem otimizada
-                  automaticamente.
+                  Formatos: PNG, JPG, WEBP. Tamanho máx: 5MB. Sincronizado na nuvem.
                 </p>
               </div>
             </div>
           </div>
           <Button
             onClick={handleSave}
-            disabled={!name || !shortName}
+            disabled={!name || !shortName || isSaving}
             className="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold mt-4 disabled:bg-orange-300 dark:disabled:bg-orange-800"
           >
-            Salvar Unidade
+            {isSaving ? 'Sincronizando...' : 'Salvar Unidade'}
           </Button>
         </div>
       </DialogContent>

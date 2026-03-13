@@ -1,58 +1,65 @@
-import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react'
+import React, {
+  createContext,
+  useContext,
+  useState,
+  ReactNode,
+  useEffect,
+  useCallback,
+} from 'react'
 import { SystemLog } from '@/types'
+import { mockCloud } from '@/lib/mockCloud'
 
 interface LogStore {
   logs: SystemLog[]
-  addLog: (log: Omit<SystemLog, 'id' | 'createdAt'>) => void
+  isLoading: boolean
+  fetchData: () => Promise<void>
+  addLog: (log: Omit<SystemLog, 'id' | 'createdAt'>) => Promise<void>
 }
 
 const LogContext = createContext<LogStore | undefined>(undefined)
 
 export const LogProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [logs, setLogs] = useState<SystemLog[]>(() => {
-    const saved = localStorage.getItem('jcln_logs')
-    if (saved) {
-      try {
-        return JSON.parse(saved)
-      } catch (e) {
-        return []
-      }
-    }
-    return []
-  })
+  const [logs, setLogs] = useState<SystemLog[]>([])
+  const [isLoading, setIsLoading] = useState(true)
 
-  useEffect(() => {
-    localStorage.setItem('jcln_logs', JSON.stringify(logs))
-  }, [logs])
-
-  useEffect(() => {
-    const handleStorage = (e: StorageEvent) => {
-      if (e.key === 'jcln_logs' && e.newValue) {
-        try {
-          setLogs(JSON.parse(e.newValue))
-        } catch (err) {
-          // Silent catch
-        }
-      }
-    }
-    window.addEventListener('storage', handleStorage)
-    return () => window.removeEventListener('storage', handleStorage)
+  const fetchData = useCallback(async () => {
+    setIsLoading(true)
+    const data = await mockCloud.getLogs()
+    setLogs(data)
+    setIsLoading(false)
   }, [])
 
-  const addLog = (log: Omit<SystemLog, 'id' | 'createdAt'>) => {
+  useEffect(() => {
+    fetchData()
+  }, [fetchData])
+
+  useEffect(() => {
+    const unsub = mockCloud.subscribe((key) => {
+      if (key === 'logs') mockCloud.getLogs().then(setLogs)
+    })
+    return unsub
+  }, [])
+
+  const addLog = async (log: Omit<SystemLog, 'id' | 'createdAt'>) => {
     const newLog: SystemLog = {
       ...log,
       id: Math.random().toString(36).substr(2, 9),
       createdAt: new Date().toISOString(),
     }
-    setLogs((prev) => [newLog, ...prev])
+    const next = [newLog, ...logs]
+    setLogs(next)
+    await mockCloud.setLogs(next)
   }
 
-  return React.createElement(LogContext.Provider, { value: { logs, addLog } }, children)
+  return React.createElement(
+    LogContext.Provider,
+    { value: { logs, isLoading, fetchData, addLog } },
+    children,
+  )
 }
 
 export default function useLogStore() {
   const context = useContext(LogContext)
-  if (!context) throw new Error('useLogStore must be used within a LogProvider')
+  if (!context) throw new Error('useLogStore must be used within LogProvider')
   return context
 }

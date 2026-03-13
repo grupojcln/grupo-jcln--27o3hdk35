@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Upload, Trash2, Image as ImageIcon } from 'lucide-react'
 import useSettingsStore from '@/stores/useSettingsStore'
@@ -44,17 +44,27 @@ const resizeImage = (file: File, maxWidth: number, maxHeight: number): Promise<s
 export function VisualIdentityTab() {
   const { appLogo, setAppLogo } = useSettingsStore()
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const [isUploading, setIsUploading] = useState(false)
 
   const handleAppLogoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (file) {
       try {
+        setIsUploading(true)
         const resized = await resizeImage(file, 512, 512)
-        setAppLogo(resized)
+        await setAppLogo(resized)
       } catch (error) {
         console.error('Error resizing image', error)
+      } finally {
+        setIsUploading(false)
       }
     }
+  }
+
+  const handleRemove = async () => {
+    setIsUploading(true)
+    await setAppLogo(null)
+    setIsUploading(false)
   }
 
   return (
@@ -62,15 +72,15 @@ export function VisualIdentityTab() {
       <div className="bg-white dark:bg-zinc-900 p-6 rounded-lg border border-slate-200 dark:border-zinc-800 shadow-sm">
         <h3 className="text-lg font-bold text-black dark:text-white flex items-center gap-2 mb-4">
           <ImageIcon className="w-5 h-5 text-orange-500" />
-          Identidade Visual
+          Identidade Visual Centralizada
         </h3>
 
         <div className="space-y-6">
           <div className="flex flex-col gap-3">
-            <Label>Logo do Sistema</Label>
+            <Label>Logo do Sistema na Nuvem</Label>
             <p className="text-sm text-muted-foreground">
-              Faça o upload da logomarca que será exibida no menu lateral e login. Recomendamos
-              imagens quadradas no formato PNG, JPG ou WEBP.
+              Faça o upload da logomarca que será exibida para todos os usuários em todos os
+              dispositivos.
             </p>
 
             <div className="flex items-center gap-6 mt-2">
@@ -86,6 +96,11 @@ export function VisualIdentityTab() {
                     J
                   </div>
                 )}
+                {isUploading && (
+                  <div className="absolute inset-0 bg-white/70 dark:bg-black/70 flex items-center justify-center">
+                    <div className="w-6 h-6 border-2 border-orange-500 border-t-transparent rounded-full animate-spin"></div>
+                  </div>
+                )}
               </div>
 
               <div className="flex flex-col gap-2">
@@ -99,16 +114,18 @@ export function VisualIdentityTab() {
                 <Button
                   onClick={() => fileInputRef.current?.click()}
                   variant="outline"
+                  disabled={isUploading}
                   className="bg-white dark:bg-zinc-900"
                 >
                   <Upload className="w-4 h-4 mr-2" />
-                  Carregar Nova Logo
+                  {isUploading ? 'Sincronizando...' : 'Carregar Nova Logo'}
                 </Button>
 
                 {appLogo && (
                   <Button
-                    onClick={() => setAppLogo(null)}
+                    onClick={handleRemove}
                     variant="ghost"
+                    disabled={isUploading}
                     className="text-rose-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30"
                   >
                     <Trash2 className="w-4 h-4 mr-2" />

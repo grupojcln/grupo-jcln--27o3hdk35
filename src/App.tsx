@@ -15,10 +15,29 @@ import { AuthProvider } from './stores/useAuthStore'
 import { SettingsProvider } from './stores/useSettingsStore'
 import { LogProvider } from './stores/useLogStore'
 import useAuthStore from './stores/useAuthStore'
+import useSettingsStore from './stores/useSettingsStore'
+import useFinanceStore from './stores/useFinanceStore'
 
 const ProtectedRoutes = () => {
   const { user } = useAuthStore()
+  const { isLoading: settingsLoading } = useSettingsStore()
+  const { isLoading: financeLoading } = useFinanceStore()
+
   if (!user) return <Navigate to="/login" replace />
+
+  if (settingsLoading || financeLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950">
+        <div className="flex flex-col items-center gap-4 animate-fade-in">
+          <div className="w-8 h-8 border-4 border-orange-500 border-t-transparent rounded-full animate-spin"></div>
+          <p className="text-slate-500 dark:text-slate-400 font-medium">
+            Sincronizando com a nuvem...
+          </p>
+        </div>
+      </div>
+    )
+  }
+
   return <Layout />
 }
 

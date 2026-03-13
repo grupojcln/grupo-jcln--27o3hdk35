@@ -1,16 +1,26 @@
-import React, { createContext, useContext, useState, useMemo, ReactNode, useEffect } from 'react'
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useMemo,
+  ReactNode,
+  useEffect,
+  useCallback,
+} from 'react'
 import { Transaction, UnitStats, GroupStats } from '@/types'
-import { initialTransactions } from '@/lib/mockData'
+import { mockCloud } from '@/lib/mockCloud'
 
 interface FinanceStore {
   transactions: Transaction[]
-  addTransaction: (tx: Omit<Transaction, 'id' | 'createdAt'>) => string
+  isLoading: boolean
+  fetchData: () => Promise<void>
+  addTransaction: (tx: Omit<Transaction, 'id' | 'createdAt'>) => Promise<string>
   updateTransaction: (
     id: string,
     data: Partial<Omit<Transaction, 'id' | 'createdAt' | 'unitId' | 'type'>>,
-  ) => void
-  deleteTransaction: (id: string) => void
-  deleteTransactions: (ids: string[]) => void
+  ) => Promise<void>
+  deleteTransaction: (id: string) => Promise<void>
+  deleteTransactions: (ids: string[]) => Promise<void>
   getUnitStats: (unitId: string, monthYear?: string) => UnitStats
   groupStats: GroupStats
 }
@@ -18,110 +28,108 @@ interface FinanceStore {
 const FinanceContext = createContext<FinanceStore | undefined>(undefined)
 
 export const FinanceProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [transactions, setTransactions] = useState<Transaction[]>(() => {
-    const saved = localStorage.getItem('jcln_transactions')
-    if (saved) {
-      try {
-        return JSON.parse(saved)
-      } catch (e) {
-        return initialTransactions
-      }
-    }
-    return initialTransactions
-  })
+  const [transactions, setTransactions] = useState<Transaction[]>([])
+  const [isLoading, setIsLoading] = useState(true)
 
-  useEffect(() => {
-    localStorage.setItem('jcln_transactions', JSON.stringify(transactions))
-  }, [transactions])
-
-  useEffect(() => {
-    const handleStorage = (e: StorageEvent) => {
-      if (e.key === 'jcln_transactions' && e.newValue) {
-        try {
-          setTransactions(JSON.parse(e.newValue))
-        } catch (err) {
-          // Silent catch
-        }
-      }
-    }
-    window.addEventListener('storage', handleStorage)
-    return () => window.removeEventListener('storage', handleStorage)
+  const fetchData = useCallback(async () => {
+    setIsLoading(true)
+    const data = await mockCloud.getTransactions()
+    setTransactions(data)
+    setIsLoading(false)
   }, [])
 
-  const addTransaction = (tx: Omit<Transaction, 'id' | 'createdAt'>): string => {
+  useEffect(() => {
+    fetchData()
+  }, [fetchData])
+
+  useEffect(() => {
+    const unsub = mockCloud.subscribe((key) => {
+      if (key === 'transactions') mockCloud.getTransactions().then(setTransactions)
+    })
+    return unsub
+  }, [])
+
+  const addTransaction = async (tx: Omit<Transaction, 'id' | 'createdAt'>): Promise<string> => {
     const id = Math.random().toString(36).substr(2, 9)
     const newTx: Transaction = {
       ...tx,
       id,
       createdAt: new Date().toISOString(),
     }
-    setTransactions((prev) => [newTx, ...prev])
+    const next = [newTx, ...transactions]
+    setTransactions(next)
+    await mockCloud.setTransactions(next)
     return id
   }
 
-  const updateTransaction = (
+  const updateTransaction = async (
     id: string,
     data: Partial<Omit<Transaction, 'id' | 'createdAt' | 'unitId' | 'type'>>,
   ) => {
-    setTransactions((prev) => {
-      const mainTx = prev.find((t) => t.id === id)
-      if (!mainTx) return prev
-
-      return prev.map((t) => {
-        if (t.id === id) {
-          return { ...t, ...data }
+    const next = transactions.map((t) => {
+      if (t.id === id) {
+        return { ...t, ...data }
+      }
+      if (t.parentId === id) {
+        const childData = { ...data }
+        const mainTx = transactions.find((mt) => mt.id === id)
+        if (data.amount !== undefined && mainTx && mainTx.amount > 0) {
+          const ratio = t.amount / mainTx.amount
+          childData.amount = data.amount * ratio
         }
-        if (t.parentId === id) {
-          const childData = { ...data }
-          if (data.amount !== undefined && mainTx.amount > 0) {
-            const ratio = t.amount / mainTx.amount
-            childData.amount = data.amount * ratio
-          }
-          return { ...t, ...childData }
-        }
-        return t
-      })
+        return { ...t, ...childData }
+      }
+      return t
     })
+    setTransactions(next)
+    await mockCloud.setTransactions(next)
   }
 
-  const deleteTransaction = (id: string) => {
-    setTransactions((prev) => prev.filter((t) => t.id !== id && t.parentId !== id))
+  const deleteTransaction = async (id: string) => {
+    const next = transactions.filter((t) => t.id !== id && t.parentId !== id)
+    setTransactions(next)
+    await mockCloud.setTransactions(next)
   }
 
-  const deleteTransactions = (ids: string[]) => {
-    setTransactions((prev) =>
-      prev.filter((t) => !ids.includes(t.id) && (!t.parentId || !ids.includes(t.parentId))),
+  const deleteTransactions = async (ids: string[]) => {
+    const next = transactions.filter(
+      (t) => !ids.includes(t.id) && (!t.parentId || !ids.includes(t.parentId)),
     )
+    setTransactions(next)
+    await mockCloud.setTransactions(next)
   }
 
-  const getUnitStats = (unitId: string, monthYear?: string): UnitStats => {
-    const unitTxs = transactions.filter((t) => t.unitId === unitId)
-    const today = new Date().toISOString().split('T')[0]
+  const getUnitStats = useCallback(
+    (unitId: string, monthYear?: string): UnitStats => {
+      const unitTxs = transactions.filter((t) => t.unitId === unitId)
+      const today = new Date().toISOString().split('T')[0]
 
-    return unitTxs.reduce(
-      (acc, tx) => {
-        const isToday = tx.date.startsWith(today)
-        const isInFilter = monthYear ? tx.date.startsWith(monthYear) : true
+      return unitTxs.reduce(
+        (acc, tx) => {
+          const isToday = tx.date.startsWith(today)
+          const isInFilter = monthYear ? tx.date.startsWith(monthYear) : true
 
-        if (isInFilter) {
-          if (tx.type === 'revenue') {
-            acc.revenue += tx.amount
-            acc.balance += tx.amount
-          } else {
-            acc.expenses += tx.amount
-            acc.balance -= tx.amount
+          if (isInFilter) {
+            if (tx.type === 'revenue') {
+              acc.revenue += tx.amount
+              acc.balance += tx.amount
+            } else {
+              acc.expenses += tx.amount
+              acc.balance -= tx.amount
+            }
           }
-        }
 
-        if (isToday) {
-          if (tx.type === 'revenue') acc.revenueToday += tx.amount
-          else acc.expensesToday += tx.amount
-        }
-        return acc
-      },
-      { balance: 0, revenue: 0, expenses: 0, revenueToday: 0, expensesToday: 0 },
-    )
-  }
+          if (isToday) {
+            if (tx.type === 'revenue') acc.revenueToday += tx.amount
+            else acc.expensesToday += tx.amount
+          }
+          return acc
+        },
+        { balance: 0, revenue: 0, expenses: 0, revenueToday: 0, expensesToday: 0 },
+      )
+    },
+    [transactions],
+  )
 
   const groupStats = useMemo(() => {
     return transactions.reduce(
@@ -144,6 +152,8 @@ export const FinanceProvider: React.FC<{ children: ReactNode }> = ({ children })
     {
       value: {
         transactions,
+        isLoading,
+        fetchData,
         addTransaction,
         updateTransaction,
         deleteTransaction,
@@ -158,6 +168,6 @@ export const FinanceProvider: React.FC<{ children: ReactNode }> = ({ children })
 
 export default function useFinanceStore() {
   const context = useContext(FinanceContext)
-  if (!context) throw new Error('useFinanceStore must be used within a FinanceProvider')
+  if (!context) throw new Error('useFinanceStore must be used within FinanceProvider')
   return context
 }

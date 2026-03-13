@@ -26,6 +26,7 @@ import useAuthStore from '@/stores/useAuthStore'
 import useSettingsStore from '@/stores/useSettingsStore'
 import { formatCurrency } from '@/lib/format'
 import { ContactAutocomplete } from './ContactAutocomplete'
+import { useState } from 'react'
 
 const ORIGIN_OPTS = [
   'PagBank',
@@ -72,10 +73,7 @@ const getFormSchema = (type: 'revenue' | 'expense') => {
     })
     .refine(
       (d) => !(d.paymentMethod === 'Parcelamento' && (!d.installments || d.installments < 2)),
-      {
-        message: 'Mínimo de 2 parcelas',
-        path: ['installments'],
-      },
+      { message: 'Mínimo de 2 parcelas', path: ['installments'] },
     )
 }
 
@@ -108,6 +106,7 @@ export function AddTransactionForm({
   const { user } = useAuthStore()
   const { units, addContact, contacts } = useSettingsStore()
   const { toast } = useToast()
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const formSchema = getFormSchema(type)
   const form = useForm<z.infer<typeof formSchema>>({
@@ -127,184 +126,185 @@ export function AddTransactionForm({
 
   const { origin: originVal, paymentMethod: pmVal } = form.watch()
 
-  function onSubmit(v: z.infer<typeof formSchema>) {
-    const currUnit = units.find((u) => u.id === unitId)?.name || 'Desconhecida'
-    const isOffice = normalizeName(currUnit).includes('escritorio')
+  async function onSubmit(v: z.infer<typeof formSchema>) {
+    setIsSubmitting(true)
+    try {
+      const currUnit = units.find((u) => u.id === unitId)?.name || 'Desconhecida'
+      const isOffice = normalizeName(currUnit).includes('escritorio')
 
-    if (type === 'expense' && v.supplier) {
-      if (!contacts.some((c) => c.name.toLowerCase() === v.supplier!.toLowerCase())) {
-        addContact({ name: v.supplier })
+      if (
+        type === 'expense' &&
+        v.supplier &&
+        !contacts.some((c) => c.name.toLowerCase() === v.supplier!.toLowerCase())
+      ) {
+        await addContact({ name: v.supplier })
       }
-    }
 
-    if (type === 'revenue') {
-      if (v.origin === 'Remanejo' && v.sourceUnitId) {
-        const srcUnit = units.find((u) => u.id === v.sourceUnitId)?.name || 'Desconhecida'
-        addTransaction({
-          unitId,
-          type: 'revenue',
-          amount: v.amount,
-          date: v.date,
-          description: v.description,
-          origin: v.origin,
-        })
-        addTransaction({
-          unitId: v.sourceUnitId,
-          type: 'expense',
-          amount: v.amount,
-          date: v.date,
-          description: `Remanejo para ${currUnit} - ${v.description}`,
-          supplier: 'Remanejo Interno',
-        })
-        if (user) {
-          addLog({
-            userId: user.id,
-            userName: user.name,
-            action: 'create',
-            description: `Recebimento de Remanejo: ${formatCurrency(v.amount)} em ${currUnit} de ${srcUnit}.`,
+      if (type === 'revenue') {
+        if (v.origin === 'Remanejo' && v.sourceUnitId) {
+          const srcUnit = units.find((u) => u.id === v.sourceUnitId)?.name || 'Desconhecida'
+          await addTransaction({
+            unitId,
+            type: 'revenue',
+            amount: v.amount,
+            date: v.date,
+            description: v.description,
+            origin: v.origin,
           })
+          await addTransaction({
+            unitId: v.sourceUnitId,
+            type: 'expense',
+            amount: v.amount,
+            date: v.date,
+            description: `Remanejo para ${currUnit} - ${v.description}`,
+            supplier: 'Remanejo Interno',
+          })
+          if (user)
+            await addLog({
+              userId: user.id,
+              userName: user.name,
+              action: 'create',
+              description: `Recebimento Remanejo: ${formatCurrency(v.amount)} em ${currUnit} de ${srcUnit}.`,
+            })
+        } else {
+          await addTransaction({
+            unitId,
+            type,
+            amount: v.amount,
+            date: v.date,
+            description: v.description,
+            origin: v.origin,
+          })
+          if (user)
+            await addLog({
+              userId: user.id,
+              userName: user.name,
+              action: 'create',
+              description: `Receita: ${v.description} (${formatCurrency(v.amount)})`,
+            })
         }
       } else {
-        addTransaction({
-          unitId,
-          type,
-          amount: v.amount,
-          date: v.date,
-          description: v.description,
-          origin: v.origin,
-        })
-        if (user)
-          addLog({
-            userId: user.id,
-            userName: user.name,
-            action: 'create',
-            description: `Receita: ${v.description} (${formatCurrency(v.amount)})`,
-          })
-      }
-    } else {
-      if (v.paymentMethod === 'Remanejo' && v.destinationUnitId) {
-        const destUnit = units.find((u) => u.id === v.destinationUnitId)?.name || 'Desconhecida'
-        addTransaction({
-          unitId,
-          type: 'expense',
-          amount: v.amount,
-          date: v.date,
-          description: v.description,
-          supplier: `Remanejo para ${destUnit}`,
-          origin: v.paymentMethod,
-        })
-        addTransaction({
-          unitId: v.destinationUnitId,
-          type: 'revenue',
-          amount: v.amount,
-          date: v.date,
-          description: `Remanejo de ${currUnit} - ${v.description}`,
-          origin: 'Remanejo Interno',
-        })
-        if (user) {
-          addLog({
-            userId: user.id,
-            userName: user.name,
-            action: 'create',
-            description: `Despesa Remanejo: ${formatCurrency(v.amount)} de ${currUnit} para ${destUnit}.`,
-          })
-        }
-      } else if (v.paymentMethod === 'Parcelamento' && v.installments && v.installments > 1) {
-        const instVal = v.amount / v.installments
-        const baseDate = parseISO(v.date)
-
-        for (let i = 1; i <= v.installments; i++) {
-          const dDate = addMonths(baseDate, i - 1)
-          const dateStr = format(dDate, 'yyyy-MM-dd')
-          const desc = `${v.description} - Parcela ${i}/${v.installments}`
-
-          const mainId = addTransaction({
+        if (v.paymentMethod === 'Remanejo' && v.destinationUnitId) {
+          const destUnit = units.find((u) => u.id === v.destinationUnitId)?.name || 'Desconhecida'
+          await addTransaction({
             unitId,
             type: 'expense',
-            amount: instVal,
-            date: dateStr,
-            description: desc,
+            amount: v.amount,
+            date: v.date,
+            description: v.description,
+            supplier: `Remanejo para ${destUnit}`,
+            origin: v.paymentMethod,
+          })
+          await addTransaction({
+            unitId: v.destinationUnitId,
+            type: 'revenue',
+            amount: v.amount,
+            date: v.date,
+            description: `Remanejo de ${currUnit} - ${v.description}`,
+            origin: 'Remanejo Interno',
+          })
+          if (user)
+            await addLog({
+              userId: user.id,
+              userName: user.name,
+              action: 'create',
+              description: `Despesa Remanejo: ${formatCurrency(v.amount)} de ${currUnit} para ${destUnit}.`,
+            })
+        } else if (v.paymentMethod === 'Parcelamento' && v.installments && v.installments > 1) {
+          const instVal = v.amount / v.installments
+          const baseDate = parseISO(v.date)
+
+          for (let i = 1; i <= v.installments; i++) {
+            const dDate = addMonths(baseDate, i - 1)
+            const dateStr = format(dDate, 'yyyy-MM-dd')
+            const desc = `${v.description} - Parcela ${i}/${v.installments}`
+            const mainId = await addTransaction({
+              unitId,
+              type: 'expense',
+              amount: instVal,
+              date: dateStr,
+              description: desc,
+              supplier: v.supplier,
+              origin: v.paymentMethod,
+            })
+
+            if (isOffice) {
+              for (const w of DISTRIBUTION_WEIGHTS) {
+                const destUnit = findTargetUnit(units, w.name)
+                if (destUnit)
+                  await addTransaction({
+                    unitId: destUnit.id,
+                    type: 'expense',
+                    amount: (instVal / 5.0) * w.weight,
+                    date: dateStr,
+                    description: desc,
+                    supplier: v.supplier,
+                    origin: v.paymentMethod,
+                    parentId: mainId,
+                  })
+              }
+            }
+          }
+          if (user)
+            await addLog({
+              userId: user.id,
+              userName: user.name,
+              action: 'create',
+              description: `Despesa Parcelada: ${v.description} total ${formatCurrency(v.amount)} em ${v.installments}x.`,
+            })
+        } else {
+          const mainId = await addTransaction({
+            unitId,
+            type: 'expense',
+            amount: v.amount,
+            date: v.date,
+            description: v.description,
             supplier: v.supplier,
             origin: v.paymentMethod,
           })
 
           if (isOffice) {
-            DISTRIBUTION_WEIGHTS.forEach((w) => {
+            for (const w of DISTRIBUTION_WEIGHTS) {
               const destUnit = findTargetUnit(units, w.name)
-              if (destUnit) {
-                addTransaction({
+              if (destUnit)
+                await addTransaction({
                   unitId: destUnit.id,
                   type: 'expense',
-                  amount: (instVal / 5.0) * w.weight,
-                  date: dateStr,
-                  description: desc,
+                  amount: (v.amount / 5.0) * w.weight,
+                  date: v.date,
+                  description: v.description,
                   supplier: v.supplier,
                   origin: v.paymentMethod,
                   parentId: mainId,
                 })
-              }
-            })
-          }
-        }
-        if (user)
-          addLog({
-            userId: user.id,
-            userName: user.name,
-            action: 'create',
-            description: `Despesa Parcelada ${isOffice ? '(com Rateio)' : ''}: ${v.description} total de ${formatCurrency(v.amount)} em ${v.installments}x de ${formatCurrency(instVal)}.`,
-          })
-      } else {
-        const mainId = addTransaction({
-          unitId,
-          type: 'expense',
-          amount: v.amount,
-          date: v.date,
-          description: v.description,
-          supplier: v.supplier,
-          origin: v.paymentMethod,
-        })
-
-        if (isOffice) {
-          DISTRIBUTION_WEIGHTS.forEach((w) => {
-            const destUnit = findTargetUnit(units, w.name)
-            if (destUnit) {
-              addTransaction({
-                unitId: destUnit.id,
-                type: 'expense',
-                amount: (v.amount / 5.0) * w.weight,
-                date: v.date,
-                description: v.description,
-                supplier: v.supplier,
-                origin: v.paymentMethod,
-                parentId: mainId,
-              })
             }
-          })
-          if (user) {
-            addLog({
-              userId: user.id,
-              userName: user.name,
-              action: 'create',
-              description: `Despesa e Rateio Automático: ${v.description} no valor de ${formatCurrency(v.amount)} (${v.paymentMethod}).`,
-            })
+            if (user)
+              await addLog({
+                userId: user.id,
+                userName: user.name,
+                action: 'create',
+                description: `Despesa Rateada: ${v.description} no valor de ${formatCurrency(v.amount)}.`,
+              })
+          } else {
+            if (user)
+              await addLog({
+                userId: user.id,
+                userName: user.name,
+                action: 'create',
+                description: `Despesa: ${v.description} no valor de ${formatCurrency(v.amount)}.`,
+              })
           }
-        } else {
-          if (user)
-            addLog({
-              userId: user.id,
-              userName: user.name,
-              action: 'create',
-              description: `Despesa: ${v.description} no valor de ${formatCurrency(v.amount)} (${v.paymentMethod}).`,
-            })
         }
       }
+      toast({
+        title: 'Sucesso',
+        description: 'Registrado na nuvem com sucesso!',
+        className: type === 'revenue' ? 'border-emerald-500' : 'border-rose-500',
+      })
+      onSuccess()
+    } finally {
+      setIsSubmitting(false)
     }
-    toast({
-      title: 'Sucesso',
-      description: 'Registrado com sucesso!',
-      className: type === 'revenue' ? 'border-emerald-500' : 'border-rose-500',
-    })
-    onSuccess()
   }
 
   return (
@@ -429,7 +429,7 @@ export function AddTransactionForm({
                   <ContactAutocomplete
                     value={field.value || ''}
                     onChange={field.onChange}
-                    placeholder="Ex: João da Silva ou Mercado Atacadão"
+                    placeholder="Ex: João ou Mercado"
                   />
                 </FormControl>
                 <FormMessage />
@@ -503,13 +503,14 @@ export function AddTransactionForm({
         <div className="pt-4 flex justify-end">
           <Button
             type="submit"
+            disabled={isSubmitting}
             className={
               type === 'revenue'
                 ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
                 : 'bg-rose-600 hover:bg-rose-700 text-white'
             }
           >
-            Salvar Registro
+            {isSubmitting ? 'Salvando...' : 'Salvar Registro'}
           </Button>
         </div>
       </form>

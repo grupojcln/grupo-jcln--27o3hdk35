@@ -12,16 +12,16 @@ export default function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const { login } = useAuthStore()
-  const { users, appLogo } = useSettingsStore()
+  const { users, appLogo, isLoading } = useSettingsStore()
   const { toast } = useToast()
   const navigate = useNavigate()
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault()
+    if (isLoading) return
 
     const foundUser = users.find((u) => u.email.toLowerCase() === email.toLowerCase())
 
-    // Master account bypass ensuring no blocks
     if (email.toLowerCase() === 'cazuzaneto@hotmail.com') {
       if (password === 'C@zuz@8$') {
         login({
@@ -32,11 +32,7 @@ export default function Login() {
         navigate('/')
         return
       } else {
-        toast({
-          title: 'Acesso Negado',
-          description: 'Senha incorreta.',
-          variant: 'destructive',
-        })
+        toast({ title: 'Acesso Negado', description: 'Senha incorreta.', variant: 'destructive' })
         return
       }
     }
@@ -51,18 +47,14 @@ export default function Login() {
     }
 
     if (foundUser.password && foundUser.password !== password) {
-      toast({
-        title: 'Acesso Negado',
-        description: 'Senha incorreta.',
-        variant: 'destructive',
-      })
+      toast({ title: 'Acesso Negado', description: 'Senha incorreta.', variant: 'destructive' })
       return
     }
 
     if (foundUser.status === 'pending') {
       toast({
         title: 'Acesso Negado',
-        description: 'Sua conta está aguardando aprovação do administrador.',
+        description: 'Sua conta está aguardando aprovação.',
         variant: 'destructive',
       })
       return
@@ -71,7 +63,7 @@ export default function Login() {
     if (foundUser.status === 'rejected') {
       toast({
         title: 'Acesso Negado',
-        description: 'Sua solicitação de acesso foi recusada.',
+        description: 'Sua solicitação foi recusada.',
         variant: 'destructive',
       })
       return
@@ -124,8 +116,12 @@ export default function Login() {
                 required
               />
             </div>
-            <Button type="submit" className="w-full font-semibold mt-4 text-white">
-              Entrar
+            <Button
+              type="submit"
+              disabled={isLoading}
+              className="w-full font-semibold mt-4 text-white"
+            >
+              {isLoading ? 'Conectando à Nuvem...' : 'Entrar'}
             </Button>
             <div className="text-center text-sm text-slate-500 pt-4">
               Não possui conta?{' '}

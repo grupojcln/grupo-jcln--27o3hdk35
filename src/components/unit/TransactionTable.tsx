@@ -47,6 +47,7 @@ export function TransactionTable({
   const [selIds, setSelIds] = useState<Set<string>>(new Set())
   const [editingTx, setEditingTx] = useState<Transaction | null>(null)
   const [restrictedModalOpen, setRestrictedModalOpen] = useState(false)
+  const [isDeleting, setIsDeleting] = useState(false)
 
   const filtered = transactions.filter(
     (t) =>
@@ -56,16 +57,16 @@ export function TransactionTable({
       t.amount.toString().includes(term),
   )
 
-  const handleDel = (id: string) => {
+  const handleDel = async (id: string) => {
     const tx = transactions.find((t) => t.id === id)
     if (tx?.parentId) {
       setRestrictedModalOpen(true)
       return
     }
-    if (confirm('Deseja excluir este registro?')) {
-      deleteTransaction(id)
+    if (confirm('Deseja excluir este registro da nuvem?')) {
+      await deleteTransaction(id)
       if (user && tx)
-        addLog({
+        await addLog({
           userId: user.id,
           userName: user.name,
           action: 'delete',
@@ -76,7 +77,7 @@ export function TransactionTable({
         n.delete(id)
         return n
       })
-      toast({ title: 'Excluído', description: 'Registro removido.' })
+      toast({ title: 'Excluído', description: 'Registro removido da nuvem.' })
     }
   }
 
@@ -88,26 +89,29 @@ export function TransactionTable({
     setEditingTx(tx)
   }
 
-  const handleBulk = () => {
-    deleteTransactions(Array.from(selIds))
-    if (user)
-      addLog({
-        userId: user.id,
-        userName: user.name,
-        action: 'delete',
-        description: `Lote: ${selIds.size} removidos.`,
-      })
-    setSelIds(new Set())
-    toast({ title: 'Excluídos', description: 'Registros removidos.' })
+  const handleBulk = async () => {
+    setIsDeleting(true)
+    try {
+      await deleteTransactions(Array.from(selIds))
+      if (user)
+        await addLog({
+          userId: user.id,
+          userName: user.name,
+          action: 'delete',
+          description: `Lote: ${selIds.size} removidos.`,
+        })
+      setSelIds(new Set())
+      toast({ title: 'Excluídos', description: 'Registros removidos da nuvem.' })
+    } finally {
+      setIsDeleting(false)
+    }
   }
 
   const toggleAll = (c: boolean | 'indeterminate') => {
     if (c === true) {
       const selectable = filtered.filter((t) => !t.parentId)
       setSelIds(new Set(selectable.map((t) => t.id)))
-    } else {
-      setSelIds(new Set())
-    }
+    } else setSelIds(new Set())
   }
 
   const toggleOne = (id: string, c: boolean) => {
@@ -151,8 +155,8 @@ export function TransactionTable({
             </span>
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button variant="destructive" size="sm">
-                  Excluir
+                <Button variant="destructive" size="sm" disabled={isDeleting}>
+                  {isDeleting ? 'Excluindo...' : 'Excluir'}
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
@@ -252,77 +256,6 @@ export function TransactionTable({
         </Table>
       </div>
 
-      <div className="grid gap-3 md:hidden">
-        {filtered.map((tx) => (
-          <div
-            key={tx.id}
-            className={`bg-white dark:bg-slate-900 p-4 rounded-lg border shadow-sm flex items-center justify-between ${selIds.has(tx.id) ? 'border-primary ring-1' : ''}`}
-          >
-            <div className="flex items-start gap-3 w-full">
-              <Checkbox
-                checked={selIds.has(tx.id)}
-                onCheckedChange={(c) => toggleOne(tx.id, !!c)}
-              />
-              <div className="flex-1 min-w-0 pr-2">
-                <div className="flex items-center gap-1.5">
-                  {tx.parentId && <Lock className="h-3 w-3 text-rose-500 shrink-0" />}
-                  <p className="font-medium text-sm truncate">{tx.description}</p>
-                </div>
-                <div className="flex flex-wrap gap-2 mt-1">
-                  <span className="text-xs text-slate-500">{formatDate(tx.date)}</span>
-                  {type === 'expense' && tx.supplier && (
-                    <Badge variant="outline" className="text-[10px] h-4">
-                      {tx.supplier}
-                    </Badge>
-                  )}
-                  {type === 'expense' && tx.origin && (
-                    <Badge variant="secondary" className="text-[10px] h-4">
-                      {tx.origin}
-                    </Badge>
-                  )}
-                  {type === 'revenue' && tx.origin && (
-                    <Badge variant="outline" className="text-[10px] h-4">
-                      {tx.origin}
-                    </Badge>
-                  )}
-                </div>
-              </div>
-            </div>
-            <div className="flex flex-col items-end gap-2 flex-shrink-0">
-              <span
-                className={`font-bold ${tx.type === 'revenue' ? 'text-emerald-600' : 'text-rose-600'}`}
-              >
-                {tx.type === 'revenue' ? '+' : '-'}
-                {formatCurrency(tx.amount)}
-              </span>
-              <div className="flex gap-1">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => handleEdit(tx)}
-                  className="h-6 w-6"
-                >
-                  <Edit className="h-3 w-3" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => handleDel(tx.id)}
-                  className="h-6 w-6"
-                >
-                  <Trash2 className="h-3 w-3" />
-                </Button>
-              </div>
-            </div>
-          </div>
-        ))}
-        {filtered.length === 0 && (
-          <div className="text-center py-8 text-sm border border-dashed rounded-lg bg-slate-50/50 dark:bg-slate-900/30">
-            Nenhum registro encontrado.
-          </div>
-        )}
-      </div>
-
       <Dialog open={!!editingTx} onOpenChange={(o) => !o && setEditingTx(null)}>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
@@ -335,7 +268,6 @@ export function TransactionTable({
           )}
         </DialogContent>
       </Dialog>
-
       <AlertDialog open={restrictedModalOpen} onOpenChange={setRestrictedModalOpen}>
         <AlertDialogContent className="border-rose-500 max-w-md bg-rose-50/50 dark:bg-rose-950/20">
           <AlertDialogHeader>

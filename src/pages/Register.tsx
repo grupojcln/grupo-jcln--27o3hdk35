@@ -12,12 +12,13 @@ export default function Register() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
 
-  const { addUser, users, appLogo } = useSettingsStore()
+  const { addUser, users, appLogo, isLoading } = useSettingsStore()
   const { toast } = useToast()
   const navigate = useNavigate()
 
-  const handleRegister = (e: React.FormEvent) => {
+  const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (isLoading) return
 
     if (users.some((u) => u.email.toLowerCase() === email.toLowerCase())) {
       toast({
@@ -28,7 +29,7 @@ export default function Register() {
       return
     }
 
-    addUser({
+    await addUser({
       name,
       email,
       password,
@@ -100,8 +101,12 @@ export default function Register() {
                 minLength={6}
               />
             </div>
-            <Button type="submit" className="w-full font-semibold mt-4 text-white">
-              Criar Solicitação de Acesso
+            <Button
+              type="submit"
+              disabled={isLoading}
+              className="w-full font-semibold mt-4 text-white"
+            >
+              {isLoading ? 'Conectando à Nuvem...' : 'Criar Solicitação de Acesso'}
             </Button>
             <div className="text-center text-sm text-slate-500 pt-4">
               Já possui conta?{' '}
