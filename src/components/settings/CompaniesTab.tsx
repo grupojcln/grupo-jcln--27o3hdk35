@@ -8,13 +8,13 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { Edit2, Trash2, Plus, Building2 } from 'lucide-react'
+import { Edit2, Trash2, Plus, Building2, ArrowUp, ArrowDown } from 'lucide-react'
 import useSettingsStore from '@/stores/useSettingsStore'
 import { CompanyDialog } from './CompanyDialog'
 import { Unit } from '@/types'
 
 export function CompaniesTab() {
-  const { units, deleteUnit } = useSettingsStore()
+  const { units, deleteUnit, reorderUnits } = useSettingsStore()
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editingUnit, setEditingUnit] = useState<Unit | null>(null)
 
@@ -31,6 +31,18 @@ export function CompaniesTab() {
   const handleDelete = (id: string) => {
     if (confirm('Tem certeza que deseja excluir esta empresa? (Isso pode afetar os relatórios)')) {
       deleteUnit(id)
+    }
+  }
+
+  const handleMoveUp = (index: number) => {
+    if (index > 0) {
+      reorderUnits(index, index - 1)
+    }
+  }
+
+  const handleMoveDown = (index: number) => {
+    if (index < units.length - 1) {
+      reorderUnits(index, index + 1)
     }
   }
 
@@ -89,7 +101,7 @@ export function CompaniesTab() {
                 </TableCell>
               </TableRow>
             ) : (
-              units.map((unit) => (
+              units.map((unit, index) => (
                 <TableRow
                   key={unit.id}
                   className="hover:bg-orange-50/50 dark:hover:bg-orange-950/20"
@@ -110,22 +122,47 @@ export function CompaniesTab() {
                     {unit.shortName}
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => handleEdit(unit)}
-                      className="hover:text-orange-500 hover:bg-orange-50 dark:hover:bg-orange-900/30"
-                    >
-                      <Edit2 className="w-4 h-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => handleDelete(unit.id)}
-                      className="hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/30"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
+                    <div className="flex justify-end items-center gap-1">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleMoveUp(index)}
+                        disabled={index === 0}
+                        className="hover:text-orange-500 hover:bg-orange-50 dark:hover:bg-orange-900/30 h-8 w-8"
+                        title="Mover para cima"
+                      >
+                        <ArrowUp className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleMoveDown(index)}
+                        disabled={index === units.length - 1}
+                        className="hover:text-orange-500 hover:bg-orange-50 dark:hover:bg-orange-900/30 h-8 w-8"
+                        title="Mover para baixo"
+                      >
+                        <ArrowDown className="w-4 h-4" />
+                      </Button>
+                      <div className="w-px h-4 bg-slate-200 dark:bg-zinc-700 mx-1"></div>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleEdit(unit)}
+                        className="hover:text-orange-500 hover:bg-orange-50 dark:hover:bg-orange-900/30 h-8 w-8"
+                        title="Editar"
+                      >
+                        <Edit2 className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleDelete(unit.id)}
+                        className="hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/30 h-8 w-8"
+                        title="Excluir"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
                   </TableCell>
                 </TableRow>
               ))

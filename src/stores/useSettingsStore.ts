@@ -14,39 +14,39 @@ const INITIAL_USERS: AppUser[] = [
   },
 ]
 
-// HARDCODED UNITS - Locked to persist across any environment updates or cache clears
+// HARDCODED UNITS - Used as initial and fallback state to guarantee data safety and exact configuration
 const INITIAL_UNITS: Unit[] = [
   {
+    id: 'unit-3',
+    name: 'Rits Burgueria e Restô',
+    shortName: 'Rits',
+    color: '#f59e0b',
+    logo: 'https://img.usecurling.com/i?q=burger&shape=fill&color=orange',
+  },
+  {
     id: 'unit-1',
-    name: 'Açaí',
+    name: 'Açaí Com Chocolate',
     shortName: 'Açaí',
     color: '#8b5cf6',
     logo: 'https://img.usecurling.com/i?q=acai&shape=fill&color=violet',
   },
   {
     id: 'unit-2',
-    name: 'Bróiler',
-    shortName: 'Bróiler',
+    name: 'Broiler Forno e Brasa',
+    shortName: 'Broiler',
     color: '#ef4444',
-    logo: 'https://img.usecurling.com/i?q=chicken&shape=fill&color=red',
-  },
-  {
-    id: 'unit-3',
-    name: 'Hits',
-    shortName: 'Hits',
-    color: '#f59e0b',
-    logo: 'https://img.usecurling.com/i?q=music&shape=fill&color=orange',
+    logo: 'https://img.usecurling.com/i?q=fire&shape=fill&color=red',
   },
   {
     id: 'unit-4',
-    name: 'Tocantto',
+    name: 'Tocantto Restaurante e Café',
     shortName: 'Tocantto',
     color: '#10b981',
-    logo: 'https://img.usecurling.com/i?q=leaf&shape=fill&color=green',
+    logo: 'https://img.usecurling.com/i?q=coffee&shape=fill&color=green',
   },
   {
     id: 'unit-5',
-    name: 'Boteco',
+    name: 'Boteco Broiler',
     shortName: 'Boteco',
     color: '#3b82f6',
     logo: 'https://img.usecurling.com/i?q=beer&shape=fill&color=blue',
@@ -83,8 +83,51 @@ const SettingsContext = createContext<SettingsStore | undefined>(undefined)
 export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const { toast } = useToast()
 
-  // Units are completely locked to strictly guarantee visual fidelity and data safety across deploys
-  const units = INITIAL_UNITS
+  const [units, setUnits] = useState<Unit[]>(() => {
+    try {
+      const saved = localStorage.getItem('jcln_units')
+      if (saved) {
+        const parsed = JSON.parse(saved) as Unit[]
+        // Data Integrity Validation Step - Ensure units state is not overwritten or cleared by accident
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          // Migration step for old legacy names to ensure exact required names are respected
+          // while preserving user custom order or uploaded logos
+          let needsMigration = false
+          const migrated = parsed.map((u) => {
+            if (u.id === 'unit-3' && u.name === 'Hits') {
+              needsMigration = true
+              return { ...u, name: 'Rits Burgueria e Restô', shortName: 'Rits' }
+            }
+            if (u.id === 'unit-1' && u.name === 'Açaí') {
+              needsMigration = true
+              return { ...u, name: 'Açaí Com Chocolate', shortName: 'Açaí' }
+            }
+            if (u.id === 'unit-2' && u.name === 'Bróiler') {
+              needsMigration = true
+              return { ...u, name: 'Broiler Forno e Brasa', shortName: 'Broiler' }
+            }
+            if (u.id === 'unit-4' && u.name === 'Tocantto') {
+              needsMigration = true
+              return { ...u, name: 'Tocantto Restaurante e Café', shortName: 'Tocantto' }
+            }
+            if (u.id === 'unit-5' && u.name === 'Boteco') {
+              needsMigration = true
+              return { ...u, name: 'Boteco Broiler', shortName: 'Boteco' }
+            }
+            return u
+          })
+
+          if (needsMigration) {
+            localStorage.setItem('jcln_units', JSON.stringify(migrated))
+          }
+          return migrated
+        }
+      }
+      return INITIAL_UNITS
+    } catch (e) {
+      return INITIAL_UNITS
+    }
+  })
 
   const [users, setUsers] = useState<AppUser[]>(() => {
     try {
@@ -115,8 +158,13 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
   })
 
   useEffect(() => {
-    if (!localStorage.getItem('jcln_users'))
+    if (!localStorage.getItem('jcln_units')) {
+      localStorage.setItem('jcln_units', JSON.stringify(INITIAL_UNITS))
+    }
+
+    if (!localStorage.getItem('jcln_users')) {
       localStorage.setItem('jcln_users', JSON.stringify(INITIAL_USERS))
+    }
 
     // Ensure master user is always present and fully active
     setUsers((prev) => {
@@ -147,6 +195,7 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
   useEffect(() => {
     const handleStorage = (e: StorageEvent) => {
       try {
+        if (e.key === 'jcln_units' && e.newValue) setUnits(JSON.parse(e.newValue))
         if (e.key === 'jcln_users' && e.newValue) setUsers(JSON.parse(e.newValue))
         if (e.key === 'jcln_contacts' && e.newValue) setContacts(JSON.parse(e.newValue))
         if (e.key === 'jcln_app_logo') setAppLogoState(e.newValue ? JSON.parse(e.newValue) : null)
@@ -176,11 +225,27 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
     safeSetLocalStorage('jcln_app_logo', logo, () => setAppLogoState(logo))
   }
 
-  // Units mutating operations are disabled to preserve exact configuration
-  const addUnit = () => {}
-  const updateUnit = () => {}
-  const deleteUnit = () => {}
-  const reorderUnits = () => {}
+  const addUnit = (unit: Omit<Unit, 'id'>) => {
+    const nextUnits = [...units, { ...unit, id: `unit-${Date.now()}` }]
+    safeSetLocalStorage('jcln_units', nextUnits, () => setUnits(nextUnits))
+  }
+
+  const updateUnit = (id: string, data: Partial<Unit>) => {
+    const nextUnits = units.map((u) => (u.id === id ? { ...u, ...data } : u))
+    safeSetLocalStorage('jcln_units', nextUnits, () => setUnits(nextUnits))
+  }
+
+  const deleteUnit = (id: string) => {
+    const nextUnits = units.filter((u) => u.id !== id)
+    safeSetLocalStorage('jcln_units', nextUnits, () => setUnits(nextUnits))
+  }
+
+  const reorderUnits = (startIndex: number, endIndex: number) => {
+    const result = Array.from(units)
+    const [removed] = result.splice(startIndex, 1)
+    result.splice(endIndex, 0, removed)
+    safeSetLocalStorage('jcln_units', result, () => setUnits(result))
+  }
 
   const addUser = (user: Omit<AppUser, 'id'>) => {
     const nextUsers = [
