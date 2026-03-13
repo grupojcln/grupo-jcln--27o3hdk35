@@ -84014,7 +84014,7 @@ function UsersTab() {
 }
 //#endregion
 //#region src/components/settings/VisualIdentityTab.tsx
-var resizeImageToBlob$1 = (file, maxWidth, maxHeight) => {
+var resizeImageToBlob = (file, maxWidth, maxHeight) => {
 	return new Promise((resolve, reject) => {
 		const reader = new FileReader();
 		reader.readAsDataURL(file);
@@ -84055,7 +84055,7 @@ function VisualIdentityTab() {
 		const file = e.target.files?.[0];
 		if (file) try {
 			setIsUploading(true);
-			await setAppLogo(`${await uploadFileToCloud(await resizeImageToBlob$1(file, 512, 512), "app_logo")}?v=${Date.now()}`);
+			await setAppLogo(`${await uploadFileToCloud(await resizeImageToBlob(file, 512, 512), "app_logo")}?v=${Date.now()}`);
 		} catch (error) {
 			console.error("Error uploading image", error);
 		} finally {
@@ -84423,333 +84423,300 @@ function ContactsTab() {
 }
 //#endregion
 //#region src/components/settings/CompanyDialog.tsx
-var resizeImageToBlob = (file, maxWidth, maxHeight) => {
-	return new Promise((resolve, reject) => {
-		const reader = new FileReader();
-		reader.readAsDataURL(file);
-		reader.onload = (event) => {
-			const img = new Image();
-			img.src = event.target?.result;
-			img.onload = () => {
-				const canvas = document.createElement("canvas");
-				let width = img.width;
-				let height = img.height;
-				if (width > height) {
-					if (width > maxWidth) {
-						height = Math.round(height * maxWidth / width);
-						width = maxWidth;
-					}
-				} else if (height > maxHeight) {
-					width = Math.round(width * maxHeight / height);
-					height = maxHeight;
-				}
-				canvas.width = width;
-				canvas.height = height;
-				canvas.getContext("2d")?.drawImage(img, 0, 0, width, height);
-				canvas.toBlob((blob) => {
-					if (blob) resolve(blob);
-					else reject(/* @__PURE__ */ new Error("Canvas to Blob failed"));
-				}, "image/webp", .8);
-			};
-			img.onerror = (error) => reject(error);
-		};
-		reader.onerror = (error) => reject(error);
-	});
+var sanitizeFilename = (name) => {
+	return name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9-_]/g, "_").toLowerCase();
 };
 function CompanyDialog({ open, onOpenChange, unitToEdit }) {
 	const { addUnit, updateUnit } = useSettingsStore();
-	const [formData, setFormData] = (0, import_react.useState)({
-		name: "",
-		shortName: "",
-		color: "#f97316",
-		logo_url: "",
-		logo_versao: ""
-	});
+	const { toast } = useToast();
+	const [name, setName] = (0, import_react.useState)("");
+	const [shortName, setShortName] = (0, import_react.useState)("");
+	const [color, setColor] = (0, import_react.useState)("#f97316");
+	const [logoUrl, setLogoUrl] = (0, import_react.useState)(null);
+	const [logoVersao, setLogoVersao] = (0, import_react.useState)(null);
 	const [isUploading, setIsUploading] = (0, import_react.useState)(false);
+	const [isSubmitting, setIsSubmitting] = (0, import_react.useState)(false);
 	const fileInputRef = (0, import_react.useRef)(null);
 	(0, import_react.useEffect)(() => {
-		if (unitToEdit) setFormData({ ...unitToEdit });
-		else setFormData({
-			name: "",
-			shortName: "",
-			color: "#f97316",
-			logo_url: "",
-			logo_versao: ""
-		});
+		setName(unitToEdit?.name || "");
+		setShortName(unitToEdit?.shortName || "");
+		setColor(unitToEdit?.color || "#f97316");
+		setLogoUrl(unitToEdit?.logo_url || null);
+		setLogoVersao(unitToEdit?.logo_versao || null);
 	}, [unitToEdit, open]);
 	const handleLogoUpload = async (e) => {
 		const file = e.target.files?.[0];
 		if (!file) return;
 		try {
 			setIsUploading(true);
-			const resizedBlob = await resizeImageToBlob(file, 256, 256);
-			const fileName = `logo_${formData.shortName ? formData.shortName.toLowerCase().replace(/\s+/g, "_") : "unit_logo"}_${Date.now()}.webp`;
-			let url = "";
-			try {
-				const { error } = await supabase.storage.from("logos").upload(fileName, resizedBlob, {
-					contentType: "image/webp",
-					upsert: true
-				});
-				if (error) throw error;
-				const { data } = supabase.storage.from("logos").getPublicUrl(fileName);
-				url = data.publicUrl;
-			} catch (err) {
-				console.error("Supabase storage upload failed, falling back to local simulation", err);
-				url = await uploadFileToCloud(resizedBlob, fileName);
-			}
-			setFormData((prev) => ({
-				...prev,
-				logo_url: url,
-				logo_versao: Date.now().toString()
-			}));
+			const fileExt = file.name.split(".").pop();
+			const fileName = `logo_${sanitizeFilename(shortName || "unit")}_${Date.now()}.${fileExt}`;
+			const { error: uploadError } = await supabase.storage.from("logos").upload(fileName, file, { upsert: true });
+			if (uploadError) throw uploadError;
+			const { data: publicUrlData } = supabase.storage.from("logos").getPublicUrl(fileName);
+			setLogoUrl(publicUrlData.publicUrl);
+			setLogoVersao(Date.now().toString());
+			toast({
+				title: "Logo carregada",
+				description: "A logo foi enviada com sucesso."
+			});
 		} catch (error) {
-			console.error("Error uploading logo", error);
+			console.error("Error uploading logo:", error);
+			toast({
+				title: "Erro no upload",
+				description: error.message || "Não foi possível enviar a logo.",
+				variant: "destructive"
+			});
 		} finally {
 			setIsUploading(false);
+			if (fileInputRef.current) fileInputRef.current.value = "";
 		}
 	};
-	const handleRemoveLogo = () => {
-		setFormData((prev) => ({
-			...prev,
-			logo_url: "",
-			logo_versao: ""
-		}));
-	};
-	const handleSave = async () => {
-		if (!formData.name || !formData.shortName) return;
-		if (unitToEdit) await updateUnit(unitToEdit.id, formData);
-		else await addUnit(formData);
-		onOpenChange(false);
+	const handleSubmit = async (e) => {
+		e.preventDefault();
+		if (!name || !shortName) return;
+		try {
+			setIsSubmitting(true);
+			const data = {
+				name,
+				shortName,
+				color,
+				logo_url: logoUrl,
+				logo_versao: logoVersao
+			};
+			if (unitToEdit) {
+				await updateUnit(unitToEdit.id, data);
+				toast({
+					title: "Unidade atualizada",
+					description: "As alterações foram salvas."
+				});
+			} else {
+				await addUnit(data);
+				toast({
+					title: "Unidade criada",
+					description: "A nova unidade foi cadastrada."
+				});
+			}
+			onOpenChange(false);
+		} catch (error) {
+			toast({
+				title: "Erro ao salvar",
+				description: "Ocorreu um erro ao salvar a unidade.",
+				variant: "destructive"
+			});
+		} finally {
+			setIsSubmitting(false);
+		}
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, {
-		"data-uid": "src/components/settings/CompanyDialog.tsx:157:5",
+		"data-uid": "src/components/settings/CompanyDialog.tsx:128:5",
 		"data-prohibitions": "[editContent]",
 		open,
 		onOpenChange,
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogContent, {
-			"data-uid": "src/components/settings/CompanyDialog.tsx:158:7",
+			"data-uid": "src/components/settings/CompanyDialog.tsx:129:7",
 			"data-prohibitions": "[editContent]",
 			className: "sm:max-w-[425px]",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogHeader, {
-					"data-uid": "src/components/settings/CompanyDialog.tsx:159:9",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogHeader, {
+				"data-uid": "src/components/settings/CompanyDialog.tsx:130:9",
+				"data-prohibitions": "[editContent]",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogTitle, {
+					"data-uid": "src/components/settings/CompanyDialog.tsx:131:11",
 					"data-prohibitions": "[editContent]",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogTitle, {
-						"data-uid": "src/components/settings/CompanyDialog.tsx:160:11",
+					className: "flex items-center gap-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Building2, {
+						"data-uid": "src/components/settings/CompanyDialog.tsx:132:13",
 						"data-prohibitions": "[editContent]",
-						className: "flex items-center gap-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Building2, {
-							"data-uid": "src/components/settings/CompanyDialog.tsx:161:13",
-							"data-prohibitions": "[editContent]",
-							className: "w-5 h-5 text-orange-500"
-						}), unitToEdit ? "Editar Unidade" : "Nova Unidade"]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogDescription, {
-						"data-uid": "src/components/settings/CompanyDialog.tsx:164:11",
+						className: "w-5 h-5 text-orange-500"
+					}), unitToEdit ? "Editar Unidade" : "Nova Unidade"]
+				})
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+				"data-uid": "src/components/settings/CompanyDialog.tsx:137:9",
+				"data-prohibitions": "[editContent]",
+				onSubmit: handleSubmit,
+				className: "space-y-4 py-4",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						"data-uid": "src/components/settings/CompanyDialog.tsx:138:11",
 						"data-prohibitions": "[]",
-						children: "Configure os dados e a identidade visual desta unidade."
-					})]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					"data-uid": "src/components/settings/CompanyDialog.tsx:169:9",
-					"data-prohibitions": "[editContent]",
-					className: "space-y-6 py-4",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/components/settings/CompanyDialog.tsx:170:11",
+						className: "space-y-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
+							"data-uid": "src/components/settings/CompanyDialog.tsx:139:13",
+							"data-prohibitions": "[]",
+							htmlFor: "name",
+							children: "Nome da Unidade *"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
+							"data-uid": "src/components/settings/CompanyDialog.tsx:140:13",
 							"data-prohibitions": "[editContent]",
-							className: "flex flex-col gap-3",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
-								"data-uid": "src/components/settings/CompanyDialog.tsx:171:13",
-								"data-prohibitions": "[]",
-								children: "Logomarca da Unidade"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								"data-uid": "src/components/settings/CompanyDialog.tsx:172:13",
-								"data-prohibitions": "[editContent]",
-								className: "flex items-center gap-4",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									"data-uid": "src/components/settings/CompanyDialog.tsx:173:15",
-									"data-prohibitions": "[editContent]",
-									className: "w-16 h-16 rounded-md border-2 border-dashed border-slate-300 dark:border-zinc-700 flex items-center justify-center bg-slate-50 dark:bg-zinc-800/50 overflow-hidden relative group shrink-0",
-									children: [formData.logo_url ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CloudImage, {
-										"data-uid": "src/components/settings/CompanyDialog.tsx:175:19",
-										"data-prohibitions": "[editContent]",
-										src: formData.logo_url,
-										version: formData.logo_versao,
-										fallbackText: formData.shortName?.charAt(0) || "U",
-										className: "w-full h-full object-contain p-1"
-									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										"data-uid": "src/components/settings/CompanyDialog.tsx:182:19",
-										"data-prohibitions": "[editContent]",
-										className: "w-full h-full flex items-center justify-center text-xl font-bold text-slate-400",
-										style: {
-											backgroundColor: formData.color ? `${formData.color}20` : "transparent",
-											color: formData.color
-										},
-										children: formData.shortName?.charAt(0) || "U"
-									}), isUploading && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										"data-uid": "src/components/settings/CompanyDialog.tsx:193:19",
-										"data-prohibitions": "[]",
-										className: "absolute inset-0 bg-white/70 dark:bg-black/70 flex items-center justify-center",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											"data-uid": "src/components/settings/CompanyDialog.tsx:194:21",
-											"data-prohibitions": "[]",
-											className: "w-4 h-4 border-2 border-orange-500 border-t-transparent rounded-full animate-spin"
-										})
-									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									"data-uid": "src/components/settings/CompanyDialog.tsx:198:15",
-									"data-prohibitions": "[editContent]",
-									className: "flex flex-col gap-2",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-											"data-uid": "src/components/settings/CompanyDialog.tsx:199:17",
-											"data-prohibitions": "[editContent]",
-											type: "file",
-											accept: "image/png, image/jpeg, image/webp",
-											className: "hidden",
-											ref: fileInputRef,
-											onChange: handleLogoUpload
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
-											"data-uid": "src/components/settings/CompanyDialog.tsx:206:17",
-											"data-prohibitions": "[editContent]",
-											type: "button",
-											onClick: () => fileInputRef.current?.click(),
-											variant: "outline",
-											size: "sm",
-											disabled: isUploading,
-											className: "h-8 bg-white dark:bg-zinc-900",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, {
-												"data-uid": "src/components/settings/CompanyDialog.tsx:214:19",
-												"data-prohibitions": "[editContent]",
-												className: "w-3 h-3 mr-2"
-											}), isUploading ? "Enviando..." : "Carregar Logo"]
-										}),
-										formData.logo_url && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
-											"data-uid": "src/components/settings/CompanyDialog.tsx:218:19",
-											"data-prohibitions": "[]",
-											type: "button",
-											onClick: handleRemoveLogo,
-											variant: "ghost",
-											size: "sm",
-											disabled: isUploading,
-											className: "text-rose-500 hover:text-rose-600 h-8 hover:bg-rose-50 dark:hover:bg-rose-950/30",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, {
-												"data-uid": "src/components/settings/CompanyDialog.tsx:226:21",
-												"data-prohibitions": "[editContent]",
-												className: "w-3 h-3 mr-2"
-											}), "Remover"]
-										})
-									]
-								})]
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/components/settings/CompanyDialog.tsx:234:11",
+							id: "name",
+							value: name,
+							onChange: (e) => setName(e.target.value),
+							required: true
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						"data-uid": "src/components/settings/CompanyDialog.tsx:143:11",
+						"data-prohibitions": "[]",
+						className: "grid grid-cols-2 gap-4",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							"data-uid": "src/components/settings/CompanyDialog.tsx:144:13",
 							"data-prohibitions": "[]",
 							className: "space-y-2",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
-								"data-uid": "src/components/settings/CompanyDialog.tsx:235:13",
+								"data-uid": "src/components/settings/CompanyDialog.tsx:145:15",
 								"data-prohibitions": "[]",
-								htmlFor: "name",
-								children: "Nome da Unidade *"
+								htmlFor: "shortName",
+								children: "Sigla / Curto *"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-								"data-uid": "src/components/settings/CompanyDialog.tsx:236:13",
+								"data-uid": "src/components/settings/CompanyDialog.tsx:146:15",
 								"data-prohibitions": "[editContent]",
-								id: "name",
-								value: formData.name,
-								onChange: (e) => setFormData({
-									...formData,
-									name: e.target.value
-								}),
-								placeholder: "Ex: Restaurante Centro"
+								id: "shortName",
+								value: shortName,
+								onChange: (e) => setShortName(e.target.value),
+								required: true
 							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/components/settings/CompanyDialog.tsx:244:11",
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							"data-uid": "src/components/settings/CompanyDialog.tsx:153:13",
 							"data-prohibitions": "[]",
-							className: "grid grid-cols-2 gap-4",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								"data-uid": "src/components/settings/CompanyDialog.tsx:245:13",
+							className: "space-y-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
+								"data-uid": "src/components/settings/CompanyDialog.tsx:154:15",
 								"data-prohibitions": "[]",
-								className: "space-y-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
-									"data-uid": "src/components/settings/CompanyDialog.tsx:246:15",
-									"data-prohibitions": "[]",
-									htmlFor: "shortName",
-									children: "Nome Curto / Sigla *"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-									"data-uid": "src/components/settings/CompanyDialog.tsx:247:15",
+								htmlFor: "color",
+								children: "Cor Tema"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								"data-uid": "src/components/settings/CompanyDialog.tsx:155:15",
+								"data-prohibitions": "[]",
+								className: "flex gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
+									"data-uid": "src/components/settings/CompanyDialog.tsx:156:17",
 									"data-prohibitions": "[editContent]",
-									id: "shortName",
-									value: formData.shortName,
-									onChange: (e) => setFormData({
-										...formData,
-										shortName: e.target.value
-									}),
-									placeholder: "Ex: REST",
-									maxLength: 10
+									type: "color",
+									value: color,
+									onChange: (e) => setColor(e.target.value),
+									className: "w-12 p-1 px-2 cursor-pointer h-10"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
+									"data-uid": "src/components/settings/CompanyDialog.tsx:162:17",
+									"data-prohibitions": "[editContent]",
+									value: color,
+									onChange: (e) => setColor(e.target.value),
+									className: "flex-1 uppercase font-mono"
+								})]
+							})]
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						"data-uid": "src/components/settings/CompanyDialog.tsx:171:11",
+						"data-prohibitions": "[editContent]",
+						className: "space-y-2 pt-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
+							"data-uid": "src/components/settings/CompanyDialog.tsx:172:13",
+							"data-prohibitions": "[]",
+							children: "Logo da Unidade"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							"data-uid": "src/components/settings/CompanyDialog.tsx:173:13",
+							"data-prohibitions": "[editContent]",
+							className: "flex items-center gap-4",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								"data-uid": "src/components/settings/CompanyDialog.tsx:174:15",
+								"data-prohibitions": "[editContent]",
+								className: "w-16 h-16 rounded-md border border-slate-200 dark:border-zinc-800 flex items-center justify-center bg-slate-50 dark:bg-zinc-900 overflow-hidden shrink-0 relative",
+								children: [logoUrl ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CloudImage, {
+									"data-uid": "src/components/settings/CompanyDialog.tsx:176:19",
+									"data-prohibitions": "[editContent]",
+									src: logoUrl,
+									version: logoVersao || void 0,
+									fallbackText: shortName,
+									className: "w-full h-full object-contain p-1"
+								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									"data-uid": "src/components/settings/CompanyDialog.tsx:183:19",
+									"data-prohibitions": "[editContent]",
+									className: "text-xl font-bold text-slate-300",
+									children: shortName?.charAt(0) || "?"
+								}), isUploading && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									"data-uid": "src/components/settings/CompanyDialog.tsx:188:19",
+									"data-prohibitions": "[]",
+									className: "absolute inset-0 bg-white/70 dark:bg-black/70 flex items-center justify-center",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										"data-uid": "src/components/settings/CompanyDialog.tsx:189:21",
+										"data-prohibitions": "[]",
+										className: "w-4 h-4 border-2 border-orange-500 border-t-transparent rounded-full animate-spin"
+									})
 								})]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								"data-uid": "src/components/settings/CompanyDialog.tsx:255:13",
-								"data-prohibitions": "[]",
-								className: "space-y-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
-									"data-uid": "src/components/settings/CompanyDialog.tsx:256:15",
-									"data-prohibitions": "[]",
-									htmlFor: "color",
-									children: "Cor de Destaque"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									"data-uid": "src/components/settings/CompanyDialog.tsx:257:15",
-									"data-prohibitions": "[]",
-									className: "flex gap-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-										"data-uid": "src/components/settings/CompanyDialog.tsx:258:17",
+								"data-uid": "src/components/settings/CompanyDialog.tsx:193:15",
+								"data-prohibitions": "[editContent]",
+								className: "flex flex-col gap-2 flex-1",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										"data-uid": "src/components/settings/CompanyDialog.tsx:194:17",
 										"data-prohibitions": "[editContent]",
-										id: "color",
-										type: "color",
-										value: formData.color,
-										onChange: (e) => setFormData({
-											...formData,
-											color: e.target.value
-										}),
-										className: "w-10 h-9 p-1 cursor-pointer"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-										"data-uid": "src/components/settings/CompanyDialog.tsx:265:17",
+										type: "file",
+										accept: "image/png, image/jpeg, image/webp",
+										className: "hidden",
+										ref: fileInputRef,
+										onChange: handleLogoUpload,
+										disabled: !shortName || isUploading
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
+										"data-uid": "src/components/settings/CompanyDialog.tsx:202:17",
 										"data-prohibitions": "[editContent]",
-										type: "text",
-										value: formData.color,
-										onChange: (e) => setFormData({
-											...formData,
-											color: e.target.value
-										}),
-										className: "flex-1 uppercase font-mono text-sm",
-										placeholder: "#000000"
-									})]
-								})]
+										type: "button",
+										variant: "outline",
+										size: "sm",
+										disabled: !shortName || isUploading,
+										onClick: () => fileInputRef.current?.click(),
+										className: "w-full",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, {
+											"data-uid": "src/components/settings/CompanyDialog.tsx:210:19",
+											"data-prohibitions": "[editContent]",
+											className: "w-4 h-4 mr-2"
+										}), isUploading ? "Enviando..." : "Fazer Upload"]
+									}),
+									logoUrl && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
+										"data-uid": "src/components/settings/CompanyDialog.tsx:214:19",
+										"data-prohibitions": "[]",
+										type: "button",
+										variant: "ghost",
+										size: "sm",
+										className: "text-rose-500 h-8",
+										onClick: () => {
+											setLogoUrl(null);
+											setLogoVersao(null);
+										},
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, {
+											"data-uid": "src/components/settings/CompanyDialog.tsx:224:21",
+											"data-prohibitions": "[editContent]",
+											className: "w-4 h-4 mr-2"
+										}), " Remover"]
+									})
+								]
 							})]
-						})
-					]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogFooter, {
-					"data-uid": "src/components/settings/CompanyDialog.tsx:277:9",
-					"data-prohibitions": "[]",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
-						"data-uid": "src/components/settings/CompanyDialog.tsx:278:11",
-						"data-prohibitions": "[]",
-						variant: "outline",
-						onClick: () => onOpenChange(false),
-						children: "Cancelar"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
-						"data-uid": "src/components/settings/CompanyDialog.tsx:281:11",
-						"data-prohibitions": "[]",
-						onClick: handleSave,
-						disabled: !formData.name || !formData.shortName || isUploading,
-						className: "bg-orange-500 hover:bg-orange-600 text-white",
-						children: "Salvar Unidade"
-					})]
-				})
-			]
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogFooter, {
+						"data-uid": "src/components/settings/CompanyDialog.tsx:231:11",
+						"data-prohibitions": "[editContent]",
+						className: "pt-4",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
+							"data-uid": "src/components/settings/CompanyDialog.tsx:232:13",
+							"data-prohibitions": "[]",
+							type: "button",
+							variant: "outline",
+							onClick: () => onOpenChange(false),
+							disabled: isSubmitting,
+							children: "Cancelar"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
+							"data-uid": "src/components/settings/CompanyDialog.tsx:240:13",
+							"data-prohibitions": "[editContent]",
+							type: "submit",
+							className: "bg-orange-500 hover:bg-orange-600 text-white",
+							disabled: isSubmitting,
+							children: isSubmitting ? "Salvando..." : "Salvar Unidade"
+						})]
+					})
+				]
+			})]
 		})
 	});
 }
@@ -86807,4 +86774,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowserRouter, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-DKyCuyBL.js.map
+//# sourceMappingURL=index-hzvRzN-C.js.map

@@ -1,66 +1,20 @@
-import { useState, useEffect, useRef } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogFooter,
-  DialogDescription,
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Upload, Trash2, Building2 } from 'lucide-react'
 import useSettingsStore from '@/stores/useSettingsStore'
 import { Unit } from '@/types'
-import { CloudImage } from '@/components/ui/cloud-image'
-import { Upload, Trash2, Building2 } from 'lucide-react'
-import { uploadFileToCloud } from '@/lib/cloudStorage'
 import { supabase } from '@/lib/supabase/client'
-
-const resizeImageToBlob = (file: File, maxWidth: number, maxHeight: number): Promise<Blob> => {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.readAsDataURL(file)
-    reader.onload = (event) => {
-      const img = new Image()
-      img.src = event.target?.result as string
-      img.onload = () => {
-        const canvas = document.createElement('canvas')
-        let width = img.width
-        let height = img.height
-
-        if (width > height) {
-          if (width > maxWidth) {
-            height = Math.round((height * maxWidth) / width)
-            width = maxWidth
-          }
-        } else {
-          if (height > maxHeight) {
-            width = Math.round((width * maxHeight) / height)
-            height = maxHeight
-          }
-        }
-
-        canvas.width = width
-        canvas.height = height
-
-        const ctx = canvas.getContext('2d')
-        ctx?.drawImage(img, 0, 0, width, height)
-
-        canvas.toBlob(
-          (blob) => {
-            if (blob) resolve(blob)
-            else reject(new Error('Canvas to Blob failed'))
-          },
-          'image/webp',
-          0.8,
-        )
-      }
-      img.onerror = (error) => reject(error)
-    }
-    reader.onerror = (error) => reject(error)
-  })
-}
+import { CloudImage } from '@/components/ui/cloud-image'
+import { useToast } from '@/hooks/use-toast'
 
 interface CompanyDialogProps {
   open: boolean
@@ -68,30 +22,34 @@ interface CompanyDialogProps {
   unitToEdit: Unit | null
 }
 
+const sanitizeFilename = (name: string) => {
+  return name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-zA-Z0-9-_]/g, '_')
+    .toLowerCase()
+}
+
 export function CompanyDialog({ open, onOpenChange, unitToEdit }: CompanyDialogProps) {
   const { addUnit, updateUnit } = useSettingsStore()
-  const [formData, setFormData] = useState<Partial<Unit>>({
-    name: '',
-    shortName: '',
-    color: '#f97316',
-    logo_url: '',
-    logo_versao: '',
-  })
+  const { toast } = useToast()
+
+  const [name, setName] = useState('')
+  const [shortName, setShortName] = useState('')
+  const [color, setColor] = useState('#f97316')
+  const [logoUrl, setLogoUrl] = useState<string | null>(null)
+  const [logoVersao, setLogoVersao] = useState<string | null>(null)
+
   const [isUploading, setIsUploading] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
-    if (unitToEdit) {
-      setFormData({ ...unitToEdit })
-    } else {
-      setFormData({
-        name: '',
-        shortName: '',
-        color: '#f97316',
-        logo_url: '',
-        logo_versao: '',
-      })
-    }
+    setName(unitToEdit?.name || '')
+    setShortName(unitToEdit?.shortName || '')
+    setColor(unitToEdit?.color || '#f97316')
+    setLogoUrl(unitToEdit?.logo_url || null)
+    setLogoVersao(unitToEdit?.logo_versao || null)
   }, [unitToEdit, open])
 
   const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -100,57 +58,70 @@ export function CompanyDialog({ open, onOpenChange, unitToEdit }: CompanyDialogP
 
     try {
       setIsUploading(true)
-      const resizedBlob = await resizeImageToBlob(file, 256, 256)
-      const safeName = formData.shortName
-        ? formData.shortName.toLowerCase().replace(/\s+/g, '_')
-        : 'unit_logo'
 
-      const fileName = `logo_${safeName}_${Date.now()}.webp`
-      let url = ''
+      const fileExt = file.name.split('.').pop()
+      const sanitizedName = sanitizeFilename(shortName || 'unit')
+      const fileName = `logo_${sanitizedName}_${Date.now()}.${fileExt}`
 
-      try {
-        const { error } = await supabase.storage.from('logos').upload(fileName, resizedBlob, {
-          contentType: 'image/webp',
-          upsert: true,
-        })
-        if (error) throw error
+      const { error: uploadError } = await supabase.storage
+        .from('logos')
+        .upload(fileName, file, { upsert: true })
 
-        const { data } = supabase.storage.from('logos').getPublicUrl(fileName)
-        url = data.publicUrl
-      } catch (err) {
-        console.error('Supabase storage upload failed, falling back to local simulation', err)
-        url = await uploadFileToCloud(resizedBlob, fileName)
-      }
+      if (uploadError) throw uploadError
 
-      setFormData((prev) => ({
-        ...prev,
-        logo_url: url,
-        logo_versao: Date.now().toString(),
-      }))
-    } catch (error) {
-      console.error('Error uploading logo', error)
+      const { data: publicUrlData } = supabase.storage.from('logos').getPublicUrl(fileName)
+
+      setLogoUrl(publicUrlData.publicUrl)
+      setLogoVersao(Date.now().toString())
+
+      toast({
+        title: 'Logo carregada',
+        description: 'A logo foi enviada com sucesso.',
+      })
+    } catch (error: any) {
+      console.error('Error uploading logo:', error)
+      toast({
+        title: 'Erro no upload',
+        description: error.message || 'Não foi possível enviar a logo.',
+        variant: 'destructive',
+      })
     } finally {
       setIsUploading(false)
+      if (fileInputRef.current) fileInputRef.current.value = ''
     }
   }
 
-  const handleRemoveLogo = () => {
-    setFormData((prev) => ({
-      ...prev,
-      logo_url: '',
-      logo_versao: '',
-    }))
-  }
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!name || !shortName) return
 
-  const handleSave = async () => {
-    if (!formData.name || !formData.shortName) return
+    try {
+      setIsSubmitting(true)
+      const data = {
+        name,
+        shortName,
+        color,
+        logo_url: logoUrl,
+        logo_versao: logoVersao,
+      }
 
-    if (unitToEdit) {
-      await updateUnit(unitToEdit.id, formData)
-    } else {
-      await addUnit(formData as Omit<Unit, 'id'>)
+      if (unitToEdit) {
+        await updateUnit(unitToEdit.id, data)
+        toast({ title: 'Unidade atualizada', description: 'As alterações foram salvas.' })
+      } else {
+        await addUnit(data)
+        toast({ title: 'Unidade criada', description: 'A nova unidade foi cadastrada.' })
+      }
+      onOpenChange(false)
+    } catch (error) {
+      toast({
+        title: 'Erro ao salvar',
+        description: 'Ocorreu um erro ao salvar a unidade.',
+        variant: 'destructive',
+      })
+    } finally {
+      setIsSubmitting(false)
     }
-    onOpenChange(false)
   }
 
   return (
@@ -161,33 +132,57 @@ export function CompanyDialog({ open, onOpenChange, unitToEdit }: CompanyDialogP
             <Building2 className="w-5 h-5 text-orange-500" />
             {unitToEdit ? 'Editar Unidade' : 'Nova Unidade'}
           </DialogTitle>
-          <DialogDescription>
-            Configure os dados e a identidade visual desta unidade.
-          </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-6 py-4">
-          <div className="flex flex-col gap-3">
-            <Label>Logomarca da Unidade</Label>
+        <form onSubmit={handleSubmit} className="space-y-4 py-4">
+          <div className="space-y-2">
+            <Label htmlFor="name">Nome da Unidade *</Label>
+            <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required />
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="shortName">Sigla / Curto *</Label>
+              <Input
+                id="shortName"
+                value={shortName}
+                onChange={(e) => setShortName(e.target.value)}
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="color">Cor Tema</Label>
+              <div className="flex gap-2">
+                <Input
+                  type="color"
+                  value={color}
+                  onChange={(e) => setColor(e.target.value)}
+                  className="w-12 p-1 px-2 cursor-pointer h-10"
+                />
+                <Input
+                  value={color}
+                  onChange={(e) => setColor(e.target.value)}
+                  className="flex-1 uppercase font-mono"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-2 pt-2">
+            <Label>Logo da Unidade</Label>
             <div className="flex items-center gap-4">
-              <div className="w-16 h-16 rounded-md border-2 border-dashed border-slate-300 dark:border-zinc-700 flex items-center justify-center bg-slate-50 dark:bg-zinc-800/50 overflow-hidden relative group shrink-0">
-                {formData.logo_url ? (
+              <div className="w-16 h-16 rounded-md border border-slate-200 dark:border-zinc-800 flex items-center justify-center bg-slate-50 dark:bg-zinc-900 overflow-hidden shrink-0 relative">
+                {logoUrl ? (
                   <CloudImage
-                    src={formData.logo_url}
-                    version={formData.logo_versao}
-                    fallbackText={formData.shortName?.charAt(0) || 'U'}
+                    src={logoUrl}
+                    version={logoVersao || undefined}
+                    fallbackText={shortName}
                     className="w-full h-full object-contain p-1"
                   />
                 ) : (
-                  <div
-                    className="w-full h-full flex items-center justify-center text-xl font-bold text-slate-400"
-                    style={{
-                      backgroundColor: formData.color ? `${formData.color}20` : 'transparent',
-                      color: formData.color,
-                    }}
-                  >
-                    {formData.shortName?.charAt(0) || 'U'}
-                  </div>
+                  <span className="text-xl font-bold text-slate-300">
+                    {shortName?.charAt(0) || '?'}
+                  </span>
                 )}
                 {isUploading && (
                   <div className="absolute inset-0 bg-white/70 dark:bg-black/70 flex items-center justify-center">
@@ -195,97 +190,62 @@ export function CompanyDialog({ open, onOpenChange, unitToEdit }: CompanyDialogP
                   </div>
                 )}
               </div>
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-2 flex-1">
                 <input
                   type="file"
                   accept="image/png, image/jpeg, image/webp"
                   className="hidden"
                   ref={fileInputRef}
                   onChange={handleLogoUpload}
+                  disabled={!shortName || isUploading}
                 />
                 <Button
                   type="button"
-                  onClick={() => fileInputRef.current?.click()}
                   variant="outline"
                   size="sm"
-                  disabled={isUploading}
-                  className="h-8 bg-white dark:bg-zinc-900"
+                  disabled={!shortName || isUploading}
+                  onClick={() => fileInputRef.current?.click()}
+                  className="w-full"
                 >
-                  <Upload className="w-3 h-3 mr-2" />
-                  {isUploading ? 'Enviando...' : 'Carregar Logo'}
+                  <Upload className="w-4 h-4 mr-2" />
+                  {isUploading ? 'Enviando...' : 'Fazer Upload'}
                 </Button>
-                {formData.logo_url && (
+                {logoUrl && (
                   <Button
                     type="button"
-                    onClick={handleRemoveLogo}
                     variant="ghost"
                     size="sm"
-                    disabled={isUploading}
-                    className="text-rose-500 hover:text-rose-600 h-8 hover:bg-rose-50 dark:hover:bg-rose-950/30"
+                    className="text-rose-500 h-8"
+                    onClick={() => {
+                      setLogoUrl(null)
+                      setLogoVersao(null)
+                    }}
                   >
-                    <Trash2 className="w-3 h-3 mr-2" />
-                    Remover
+                    <Trash2 className="w-4 h-4 mr-2" /> Remover
                   </Button>
                 )}
               </div>
             </div>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="name">Nome da Unidade *</Label>
-            <Input
-              id="name"
-              value={formData.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              placeholder="Ex: Restaurante Centro"
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="shortName">Nome Curto / Sigla *</Label>
-              <Input
-                id="shortName"
-                value={formData.shortName}
-                onChange={(e) => setFormData({ ...formData, shortName: e.target.value })}
-                placeholder="Ex: REST"
-                maxLength={10}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="color">Cor de Destaque</Label>
-              <div className="flex gap-2">
-                <Input
-                  id="color"
-                  type="color"
-                  value={formData.color}
-                  onChange={(e) => setFormData({ ...formData, color: e.target.value })}
-                  className="w-10 h-9 p-1 cursor-pointer"
-                />
-                <Input
-                  type="text"
-                  value={formData.color}
-                  onChange={(e) => setFormData({ ...formData, color: e.target.value })}
-                  className="flex-1 uppercase font-mono text-sm"
-                  placeholder="#000000"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancelar
-          </Button>
-          <Button
-            onClick={handleSave}
-            disabled={!formData.name || !formData.shortName || isUploading}
-            className="bg-orange-500 hover:bg-orange-600 text-white"
-          >
-            Salvar Unidade
-          </Button>
-        </DialogFooter>
+          <DialogFooter className="pt-4">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+              disabled={isSubmitting}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              className="bg-orange-500 hover:bg-orange-600 text-white"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? 'Salvando...' : 'Salvar Unidade'}
+            </Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   )
