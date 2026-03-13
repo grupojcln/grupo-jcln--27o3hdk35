@@ -36,19 +36,23 @@ export function OverviewCards() {
         </CardContent>
       </Card>
 
-      <Card className="bg-black text-white shadow-md relative overflow-hidden border-2 border-transparent">
-        <div className="absolute top-0 right-0 p-4 opacity-10">
-          <Wallet className="w-24 h-24 text-primary" />
-        </div>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 relative z-10">
-          <CardTitle className="text-sm font-medium text-slate-300">Saldo Líquido Grupo</CardTitle>
-          <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
-            <span className="text-primary font-bold text-xs">R$</span>
+      <Card className="bg-black text-white shadow-md relative overflow-hidden border-0">
+        <div className="absolute right-6 top-1/2 -translate-y-1/2">
+          <div className="relative">
+            <Wallet className="w-20 h-20 text-orange-500/20 stroke-[1.5]" />
+            <div className="absolute -top-1 -right-2 w-10 h-10 rounded-full bg-orange-500/20 flex items-center justify-center">
+              <span className="text-orange-500 font-bold text-sm">R$</span>
+            </div>
           </div>
+        </div>
+        <CardHeader className="pb-2 relative z-10">
+          <CardTitle className="text-base font-medium text-slate-300">
+            Saldo Líquido Grupo
+          </CardTitle>
         </CardHeader>
         <CardContent className="relative z-10">
           <div
-            className={`text-3xl font-bold ${groupStats.totalBalance >= 0 ? 'text-primary' : 'text-rose-400'}`}
+            className={`text-4xl font-bold tracking-tight ${groupStats.totalBalance >= 0 ? 'text-orange-500' : 'text-rose-500'}`}
           >
             {formatCurrency(groupStats.totalBalance)}
           </div>

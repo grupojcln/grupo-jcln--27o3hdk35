@@ -38735,47 +38735,52 @@ function OverviewCards() {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Card, {
 				"data-uid": "src/components/dashboard/OverviewCards.tsx:39:7",
 				"data-prohibitions": "[editContent]",
-				className: "bg-black text-white shadow-md relative overflow-hidden border-2 border-transparent",
+				className: "bg-black text-white shadow-md relative overflow-hidden border-0",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 						"data-uid": "src/components/dashboard/OverviewCards.tsx:40:9",
 						"data-prohibitions": "[]",
-						className: "absolute top-0 right-0 p-4 opacity-10",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Wallet, {
+						className: "absolute right-6 top-1/2 -translate-y-1/2",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							"data-uid": "src/components/dashboard/OverviewCards.tsx:41:11",
-							"data-prohibitions": "[editContent]",
-							className: "w-24 h-24 text-primary"
+							"data-prohibitions": "[]",
+							className: "relative",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Wallet, {
+								"data-uid": "src/components/dashboard/OverviewCards.tsx:42:13",
+								"data-prohibitions": "[editContent]",
+								className: "w-20 h-20 text-orange-500/20 stroke-[1.5]"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								"data-uid": "src/components/dashboard/OverviewCards.tsx:43:13",
+								"data-prohibitions": "[]",
+								className: "absolute -top-1 -right-2 w-10 h-10 rounded-full bg-orange-500/20 flex items-center justify-center",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									"data-uid": "src/components/dashboard/OverviewCards.tsx:44:15",
+									"data-prohibitions": "[]",
+									className: "text-orange-500 font-bold text-sm",
+									children: "R$"
+								})
+							})]
 						})
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardHeader, {
-						"data-uid": "src/components/dashboard/OverviewCards.tsx:43:9",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardHeader, {
+						"data-uid": "src/components/dashboard/OverviewCards.tsx:48:9",
 						"data-prohibitions": "[]",
-						className: "flex flex-row items-center justify-between space-y-0 pb-2 relative z-10",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardTitle, {
-							"data-uid": "src/components/dashboard/OverviewCards.tsx:44:11",
+						className: "pb-2 relative z-10",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardTitle, {
+							"data-uid": "src/components/dashboard/OverviewCards.tsx:49:11",
 							"data-prohibitions": "[]",
-							className: "text-sm font-medium text-slate-300",
+							className: "text-base font-medium text-slate-300",
 							children: "Saldo Líquido Grupo"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							"data-uid": "src/components/dashboard/OverviewCards.tsx:45:11",
-							"data-prohibitions": "[]",
-							className: "w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								"data-uid": "src/components/dashboard/OverviewCards.tsx:46:13",
-								"data-prohibitions": "[]",
-								className: "text-primary font-bold text-xs",
-								children: "R$"
-							})
-						})]
+						})
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardContent, {
-						"data-uid": "src/components/dashboard/OverviewCards.tsx:49:9",
+						"data-uid": "src/components/dashboard/OverviewCards.tsx:53:9",
 						"data-prohibitions": "[editContent]",
 						className: "relative z-10",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							"data-uid": "src/components/dashboard/OverviewCards.tsx:50:11",
+							"data-uid": "src/components/dashboard/OverviewCards.tsx:54:11",
 							"data-prohibitions": "[editContent]",
-							className: `text-3xl font-bold ${groupStats.totalBalance >= 0 ? "text-primary" : "text-rose-400"}`,
+							className: `text-4xl font-bold tracking-tight ${groupStats.totalBalance >= 0 ? "text-orange-500" : "text-rose-500"}`,
 							children: formatCurrency(groupStats.totalBalance)
 						})
 					})
@@ -79211,4 +79216,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowserRouter, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-5XwzgTXs.js.map
+//# sourceMappingURL=index-BB5Z2eH3.js.map
