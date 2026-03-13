@@ -90,7 +90,8 @@ export function TransactionTable({
   const toggleOne = (id: string, c: boolean) =>
     setSelIds((p) => {
       const n = new Set(p)
-      c ? n.add(id) : n.delete(id)
+      if (c) n.add(id)
+      else n.delete(id)
       return n
     })
 
