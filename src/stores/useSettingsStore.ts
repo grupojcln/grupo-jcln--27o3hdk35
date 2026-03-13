@@ -85,8 +85,8 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
   const [units, setUnits] = useState<Unit[]>(() => {
     try {
       const saved = localStorage.getItem('jcln_units')
-      const parsed = saved ? JSON.parse(saved) : []
-      return parsed.length > 0 ? parsed : INITIAL_UNITS
+      if (saved) return JSON.parse(saved)
+      return INITIAL_UNITS
     } catch (e) {
       return INITIAL_UNITS
     }
@@ -95,8 +95,8 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
   const [users, setUsers] = useState<AppUser[]>(() => {
     try {
       const saved = localStorage.getItem('jcln_users')
-      const parsed = saved ? JSON.parse(saved) : []
-      return parsed.length > 0 ? parsed : INITIAL_USERS
+      if (saved) return JSON.parse(saved)
+      return INITIAL_USERS
     } catch (e) {
       return INITIAL_USERS
     }
@@ -146,18 +146,6 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
             : u,
         )
         localStorage.setItem('jcln_users', JSON.stringify(next))
-        return next
-      }
-      return prev
-    })
-
-    // Ensure Escritório JCLN unit is always present
-    setUnits((prev) => {
-      const hasEscritorio = prev.some((u) => u.name === 'Escritório JCLN' || u.id === 'unit-6')
-      if (!hasEscritorio) {
-        const escritorio = INITIAL_UNITS.find((u) => u.id === 'unit-6')!
-        const next = [...prev, escritorio]
-        localStorage.setItem('jcln_units', JSON.stringify(next))
         return next
       }
       return prev

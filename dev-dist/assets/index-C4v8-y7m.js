@@ -24984,8 +24984,8 @@ var SettingsProvider = ({ children }) => {
 	const [units, setUnits] = (0, import_react.useState)(() => {
 		try {
 			const saved = localStorage.getItem("jcln_units");
-			const parsed = saved ? JSON.parse(saved) : [];
-			return parsed.length > 0 ? parsed : INITIAL_UNITS;
+			if (saved) return JSON.parse(saved);
+			return INITIAL_UNITS;
 		} catch (e) {
 			return INITIAL_UNITS;
 		}
@@ -24993,8 +24993,8 @@ var SettingsProvider = ({ children }) => {
 	const [users, setUsers] = (0, import_react.useState)(() => {
 		try {
 			const saved = localStorage.getItem("jcln_users");
-			const parsed = saved ? JSON.parse(saved) : [];
-			return parsed.length > 0 ? parsed : INITIAL_USERS;
+			if (saved) return JSON.parse(saved);
+			return INITIAL_USERS;
 		} catch (e) {
 			return INITIAL_USERS;
 		}
@@ -25033,15 +25033,6 @@ var SettingsProvider = ({ children }) => {
 					role: "Administrador"
 				} : u);
 				localStorage.setItem("jcln_users", JSON.stringify(next));
-				return next;
-			}
-			return prev;
-		});
-		setUnits((prev) => {
-			if (!prev.some((u) => u.name === "Escritório JCLN" || u.id === "unit-6")) {
-				const escritorio = INITIAL_UNITS.find((u) => u.id === "unit-6");
-				const next = [...prev, escritorio];
-				localStorage.setItem("jcln_units", JSON.stringify(next));
 				return next;
 			}
 			return prev;
@@ -72597,4 +72588,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowserRouter, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-BtWd2oRm.js.map
+//# sourceMappingURL=index-C4v8-y7m.js.map
