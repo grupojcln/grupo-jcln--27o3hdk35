@@ -132,6 +132,21 @@ export function AddTransactionForm({
       const currUnit = units.find((u) => u.id === unitId)?.name || 'Desconhecida'
       const isOffice = normalizeName(currUnit).includes('escritorio')
 
+      const createRateio = async (mainId: string, amount: number, tData: any) => {
+        if (!isOffice) return
+        for (const w of DISTRIBUTION_WEIGHTS) {
+          const destUnit = findTargetUnit(units, w.name)
+          if (destUnit) {
+            await addTransaction({
+              ...tData,
+              unitId: destUnit.id,
+              amount: (amount / 5.0) * w.weight,
+              parentId: mainId,
+            })
+          }
+        }
+      }
+
       if (
         type === 'expense' &&
         v.supplier &&
@@ -143,7 +158,7 @@ export function AddTransactionForm({
       if (type === 'revenue') {
         if (v.origin === 'Remanejo' && v.sourceUnitId) {
           const srcUnit = units.find((u) => u.id === v.sourceUnitId)?.name || 'Desconhecida'
-          await addTransaction({
+          const mainId = await addTransaction({
             unitId,
             type: 'revenue',
             amount: v.amount,
@@ -159,6 +174,14 @@ export function AddTransactionForm({
             description: `Remanejo para ${currUnit} - ${v.description}`,
             supplier: 'Remanejo Interno',
           })
+
+          await createRateio(mainId, v.amount, {
+            type: 'revenue',
+            date: v.date,
+            description: v.description,
+            origin: v.origin,
+          })
+
           if (user)
             await addLog({
               userId: user.id,
@@ -167,7 +190,7 @@ export function AddTransactionForm({
               description: `Recebimento Remanejo: ${formatCurrency(v.amount)} em ${currUnit} de ${srcUnit}.`,
             })
         } else {
-          await addTransaction({
+          const mainId = await addTransaction({
             unitId,
             type,
             amount: v.amount,
@@ -175,6 +198,14 @@ export function AddTransactionForm({
             description: v.description,
             origin: v.origin,
           })
+
+          await createRateio(mainId, v.amount, {
+            type: 'revenue',
+            date: v.date,
+            description: v.description,
+            origin: v.origin,
+          })
+
           if (user)
             await addLog({
               userId: user.id,
@@ -186,7 +217,7 @@ export function AddTransactionForm({
       } else {
         if (v.paymentMethod === 'Remanejo' && v.destinationUnitId) {
           const destUnit = units.find((u) => u.id === v.destinationUnitId)?.name || 'Desconhecida'
-          await addTransaction({
+          const mainId = await addTransaction({
             unitId,
             type: 'expense',
             amount: v.amount,
@@ -203,6 +234,15 @@ export function AddTransactionForm({
             description: `Remanejo de ${currUnit} - ${v.description}`,
             origin: 'Remanejo Interno',
           })
+
+          await createRateio(mainId, v.amount, {
+            type: 'expense',
+            date: v.date,
+            description: v.description,
+            supplier: `Remanejo para ${destUnit}`,
+            origin: v.paymentMethod,
+          })
+
           if (user)
             await addLog({
               userId: user.id,
@@ -218,6 +258,7 @@ export function AddTransactionForm({
             const dDate = addMonths(baseDate, i - 1)
             const dateStr = format(dDate, 'yyyy-MM-dd')
             const desc = `${v.description} - Parcela ${i}/${v.installments}`
+
             const mainId = await addTransaction({
               unitId,
               type: 'expense',
@@ -228,22 +269,13 @@ export function AddTransactionForm({
               origin: v.paymentMethod,
             })
 
-            if (isOffice) {
-              for (const w of DISTRIBUTION_WEIGHTS) {
-                const destUnit = findTargetUnit(units, w.name)
-                if (destUnit)
-                  await addTransaction({
-                    unitId: destUnit.id,
-                    type: 'expense',
-                    amount: (instVal / 5.0) * w.weight,
-                    date: dateStr,
-                    description: desc,
-                    supplier: v.supplier,
-                    origin: v.paymentMethod,
-                    parentId: mainId,
-                  })
-              }
-            }
+            await createRateio(mainId, instVal, {
+              type: 'expense',
+              date: dateStr,
+              description: desc,
+              supplier: v.supplier,
+              origin: v.paymentMethod,
+            })
           }
           if (user)
             await addLog({
@@ -263,21 +295,15 @@ export function AddTransactionForm({
             origin: v.paymentMethod,
           })
 
+          await createRateio(mainId, v.amount, {
+            type: 'expense',
+            date: v.date,
+            description: v.description,
+            supplier: v.supplier,
+            origin: v.paymentMethod,
+          })
+
           if (isOffice) {
-            for (const w of DISTRIBUTION_WEIGHTS) {
-              const destUnit = findTargetUnit(units, w.name)
-              if (destUnit)
-                await addTransaction({
-                  unitId: destUnit.id,
-                  type: 'expense',
-                  amount: (v.amount / 5.0) * w.weight,
-                  date: v.date,
-                  description: v.description,
-                  supplier: v.supplier,
-                  origin: v.paymentMethod,
-                  parentId: mainId,
-                })
-            }
             if (user)
               await addLog({
                 userId: user.id,

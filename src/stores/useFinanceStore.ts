@@ -6,6 +6,7 @@ import React, {
   ReactNode,
   useEffect,
   useCallback,
+  useRef,
 } from 'react'
 import { Transaction, UnitStats, GroupStats } from '@/types'
 import { mockCloud } from '@/lib/mockCloud'
@@ -29,11 +30,13 @@ const FinanceContext = createContext<FinanceStore | undefined>(undefined)
 
 export const FinanceProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [transactions, setTransactions] = useState<Transaction[]>([])
+  const transactionsRef = useRef<Transaction[]>([])
   const [isLoading, setIsLoading] = useState(true)
 
   const fetchData = useCallback(async () => {
     setIsLoading(true)
     const data = await mockCloud.getTransactions()
+    transactionsRef.current = data
     setTransactions(data)
     setIsLoading(false)
   }, [])
@@ -44,7 +47,12 @@ export const FinanceProvider: React.FC<{ children: ReactNode }> = ({ children })
 
   useEffect(() => {
     const unsub = mockCloud.subscribe((key) => {
-      if (key === 'transactions') mockCloud.getTransactions().then(setTransactions)
+      if (key === 'transactions') {
+        mockCloud.getTransactions().then((data) => {
+          transactionsRef.current = data
+          setTransactions(data)
+        })
+      }
     })
     return unsub
   }, [])
@@ -56,7 +64,8 @@ export const FinanceProvider: React.FC<{ children: ReactNode }> = ({ children })
       id,
       createdAt: new Date().toISOString(),
     }
-    const next = [newTx, ...transactions]
+    const next = [newTx, ...transactionsRef.current]
+    transactionsRef.current = next
     setTransactions(next)
     await mockCloud.setTransactions(next)
     return id
@@ -66,13 +75,13 @@ export const FinanceProvider: React.FC<{ children: ReactNode }> = ({ children })
     id: string,
     data: Partial<Omit<Transaction, 'id' | 'createdAt' | 'unitId' | 'type'>>,
   ) => {
-    const next = transactions.map((t) => {
+    const mainTx = transactionsRef.current.find((mt) => mt.id === id)
+    const next = transactionsRef.current.map((t) => {
       if (t.id === id) {
         return { ...t, ...data }
       }
       if (t.parentId === id) {
         const childData = { ...data }
-        const mainTx = transactions.find((mt) => mt.id === id)
         if (data.amount !== undefined && mainTx && mainTx.amount > 0) {
           const ratio = t.amount / mainTx.amount
           childData.amount = data.amount * ratio
@@ -81,20 +90,23 @@ export const FinanceProvider: React.FC<{ children: ReactNode }> = ({ children })
       }
       return t
     })
+    transactionsRef.current = next
     setTransactions(next)
     await mockCloud.setTransactions(next)
   }
 
   const deleteTransaction = async (id: string) => {
-    const next = transactions.filter((t) => t.id !== id && t.parentId !== id)
+    const next = transactionsRef.current.filter((t) => t.id !== id && t.parentId !== id)
+    transactionsRef.current = next
     setTransactions(next)
     await mockCloud.setTransactions(next)
   }
 
   const deleteTransactions = async (ids: string[]) => {
-    const next = transactions.filter(
+    const next = transactionsRef.current.filter(
       (t) => !ids.includes(t.id) && (!t.parentId || !ids.includes(t.parentId)),
     )
+    transactionsRef.current = next
     setTransactions(next)
     await mockCloud.setTransactions(next)
   }
@@ -134,6 +146,8 @@ export const FinanceProvider: React.FC<{ children: ReactNode }> = ({ children })
   const groupStats = useMemo(() => {
     return transactions.reduce(
       (acc, tx) => {
+        if (tx.parentId) return acc
+
         if (tx.type === 'revenue') {
           acc.totalRevenue += tx.amount
           acc.totalBalance += tx.amount
