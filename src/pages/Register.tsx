@@ -57,6 +57,8 @@ export default function Register() {
     setIsSubmitting(true)
 
     try {
+      // Passing data.name to signUp to correctly populate the metadata
+      // which handles the insertion into the public.profiles table
       const { error } = await signUp(data.email, data.password, data.name)
 
       if (!isMounted.current) return
@@ -70,7 +72,8 @@ export default function Register() {
           lowerCaseError.includes('too many requests') ||
           error.status === 429 ||
           error.code === 'too_many_requests' ||
-          error.code === 'email_rate_limit_exceeded'
+          error.code === 'email_rate_limit_exceeded' ||
+          error.code === 'over_email_send_rate_limit'
         ) {
           errorMessage =
             'Muitas tentativas de cadastro. Por favor, aguarde alguns minutos antes de tentar novamente.'
@@ -87,11 +90,14 @@ export default function Register() {
           description: errorMessage,
           variant: 'destructive',
         })
-        setIsSubmitting(false)
         return
       }
 
       setIsSuccess(true)
+      toast({
+        title: 'Cadastro Realizado',
+        description: 'Sua conta foi criada com sucesso.',
+      })
     } catch (err: any) {
       if (!isMounted.current) return
       toast({
@@ -108,7 +114,7 @@ export default function Register() {
 
   if (isSuccess) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-black p-4 animate-fade-in">
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-black p-4 animate-fade-in-up">
         <Card className="w-full max-w-md shadow-lg border-t-4 border-t-primary dark:bg-zinc-950 text-center">
           <CardHeader>
             <div className="w-16 h-16 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-500 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -131,7 +137,7 @@ export default function Register() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-black p-4 animate-fade-in">
+    <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-black p-4 animate-fade-in-up">
       <Card className="w-full max-w-md shadow-lg border-t-4 border-t-primary dark:bg-zinc-950">
         <CardHeader className="text-center space-y-2">
           {appLogo ? (
