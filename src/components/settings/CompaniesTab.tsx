@@ -29,7 +29,7 @@ export function CompaniesTab() {
   }
 
   const handleDelete = (id: string) => {
-    if (confirm('Tem certeza que deseja excluir esta empresa? (Isso pode afetar os relatórios)')) {
+    if (confirm('Tem certeza que deseja excluir esta unidade? (Isso pode afetar os relatórios)')) {
       deleteUnit(id)
     }
   }
@@ -52,7 +52,7 @@ export function CompaniesTab() {
         <div>
           <h3 className="text-lg font-bold text-black dark:text-white flex items-center gap-2">
             <Building2 className="w-5 h-5 text-orange-500" />
-            Unidades do Grupo
+            Gestão de Unidades
           </h3>
           <p className="text-sm text-muted-foreground">Gerencie as empresas e filiais do sistema</p>
         </div>
@@ -60,7 +60,7 @@ export function CompaniesTab() {
           onClick={handleAdd}
           className="bg-orange-500 hover:bg-orange-600 text-white font-medium shadow-sm"
         >
-          <Plus className="w-4 h-4 mr-2" /> Nova Empresa
+          <Plus className="w-4 h-4 mr-2" /> Adicionar Unidade
         </Button>
       </div>
 
@@ -70,7 +70,7 @@ export function CompaniesTab() {
             <TableRow>
               <TableHead className="font-semibold text-black dark:text-white w-16">Logo</TableHead>
               <TableHead className="font-semibold text-black dark:text-white">
-                Nome da Empresa
+                Nome da Unidade
               </TableHead>
               <TableHead className="font-semibold text-black dark:text-white">
                 Sigla / Nome Curto
@@ -92,10 +92,10 @@ export function CompaniesTab() {
                       <Building2 className="w-6 h-6 text-orange-500" />
                     </div>
                     <p className="font-medium text-slate-700 dark:text-slate-300">
-                      Nenhuma empresa cadastrada
+                      Nenhuma unidade cadastrada
                     </p>
                     <p className="text-xs mt-1 text-slate-500">
-                      Clique em "Nova Empresa" para adicionar a primeira.
+                      Clique em "Adicionar Unidade" para adicionar a primeira.
                     </p>
                   </div>
                 </TableCell>
@@ -108,11 +108,17 @@ export function CompaniesTab() {
                 >
                   <TableCell>
                     <div className="w-10 h-10 rounded-md bg-white border border-slate-200 flex items-center justify-center p-1 shadow-sm overflow-hidden">
-                      <img
-                        src={unit.logo}
-                        alt={unit.name}
-                        className="w-full h-full object-contain"
-                      />
+                      {unit.logo ? (
+                        <img
+                          src={unit.logo}
+                          alt={unit.name}
+                          className="w-full h-full object-contain"
+                        />
+                      ) : (
+                        <span className="font-bold text-slate-400 text-lg">
+                          {unit.shortName.charAt(0)}
+                        </span>
+                      )}
                     </div>
                   </TableCell>
                   <TableCell className="font-medium text-slate-900 dark:text-slate-100">

@@ -104,12 +104,12 @@ export function CompanyDialog({
       <DialogContent className="border-t-4 border-t-orange-500">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold text-black dark:text-white">
-            {unitToEdit ? 'Editar Empresa' : 'Nova Empresa'}
+            {unitToEdit ? 'Editar Unidade' : 'Nova Unidade'}
           </DialogTitle>
         </DialogHeader>
         <div className="space-y-4 py-4">
           <div className="space-y-2">
-            <Label>Nome da Empresa</Label>
+            <Label>Nome da Unidade</Label>
             <Input
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -161,10 +161,10 @@ export function CompanyDialog({
           </div>
           <Button
             onClick={handleSave}
-            disabled={!name || !shortName || !logo}
+            disabled={!name || !shortName}
             className="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold mt-4 disabled:bg-orange-300 dark:disabled:bg-orange-800"
           >
-            Salvar Empresa
+            Salvar Unidade
           </Button>
         </div>
       </DialogContent>

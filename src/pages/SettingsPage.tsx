@@ -3,6 +3,7 @@ import { Settings } from 'lucide-react'
 import { UsersTab } from '@/components/settings/UsersTab'
 import { VisualIdentityTab } from '@/components/settings/VisualIdentityTab'
 import { ContactsTab } from '@/components/settings/ContactsTab'
+import { CompaniesTab } from '@/components/settings/CompaniesTab'
 
 export default function SettingsPage() {
   return (
@@ -13,12 +14,18 @@ export default function SettingsPage() {
           Configurações do Sistema
         </h2>
         <p className="text-muted-foreground mt-1">
-          Gerencie usuários, contatos e a identidade visual do grupo.
+          Gerencie unidades, usuários, contatos e a identidade visual do grupo.
         </p>
       </div>
 
-      <Tabs defaultValue="usuarios" className="w-full">
+      <Tabs defaultValue="unidades" className="w-full">
         <TabsList className="bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 p-1 flex-wrap h-auto justify-start gap-1">
+          <TabsTrigger
+            value="unidades"
+            className="data-[state=active]:bg-white dark:data-[state=active]:bg-zinc-800 data-[state=active]:text-orange-500 data-[state=active]:shadow-sm font-medium"
+          >
+            Unidades
+          </TabsTrigger>
           <TabsTrigger
             value="usuarios"
             className="data-[state=active]:bg-white dark:data-[state=active]:bg-zinc-800 data-[state=active]:text-orange-500 data-[state=active]:shadow-sm font-medium"
@@ -39,6 +46,9 @@ export default function SettingsPage() {
           </TabsTrigger>
         </TabsList>
 
+        <TabsContent value="unidades" className="mt-4 outline-none">
+          <CompaniesTab />
+        </TabsContent>
         <TabsContent value="usuarios" className="mt-4 outline-none">
           <UsersTab />
         </TabsContent>

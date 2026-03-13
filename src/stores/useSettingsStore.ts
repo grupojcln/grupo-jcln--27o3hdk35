@@ -87,7 +87,7 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
       const saved = localStorage.getItem('jcln_units')
       if (saved) {
         const parsed = JSON.parse(saved) as Unit[]
-        if (Array.isArray(parsed) && parsed.length > 0) {
+        if (Array.isArray(parsed)) {
           return parsed
         }
       }
@@ -102,7 +102,7 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
       const saved = localStorage.getItem('jcln_users')
       if (saved) {
         const parsed = JSON.parse(saved) as AppUser[]
-        if (Array.isArray(parsed) && parsed.length > 0) {
+        if (Array.isArray(parsed)) {
           return parsed
         }
       }
@@ -138,6 +138,20 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
     if (!localStorage.getItem('jcln_users')) {
       localStorage.setItem('jcln_users', JSON.stringify(INITIAL_USERS))
     }
+
+    // Ensure Escritório JCLN is restored if missing
+    setUnits((prev) => {
+      const hasEscritorio = prev.some((u) => u.name === 'Escritório JCLN')
+      if (!hasEscritorio) {
+        const escritorio = INITIAL_UNITS.find((u) => u.name === 'Escritório JCLN')
+        if (escritorio) {
+          const next = [...prev, escritorio]
+          localStorage.setItem('jcln_units', JSON.stringify(next))
+          return next
+        }
+      }
+      return prev
+    })
 
     // Ensure master user is always present and fully active
     setUsers((prev) => {
