@@ -1,6 +1,7 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react'
+import React, { createContext, useContext, useState, ReactNode } from 'react'
 import { Unit, AppUser } from '@/types'
 import { UNITS as INITIAL_UNITS } from '@/lib/constants'
+import { useToast } from '@/hooks/use-toast'
 
 const INITIAL_USERS: AppUser[] = [
   { id: '1', name: 'Gestor JCLN', email: 'admin@grupojcln.com', role: 'Administrador' },
@@ -21,47 +22,80 @@ interface SettingsStore {
 const SettingsContext = createContext<SettingsStore | undefined>(undefined)
 
 export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const { toast } = useToast()
+
   const [units, setUnits] = useState<Unit[]>(() => {
-    const saved = localStorage.getItem('jcln_units')
-    return saved ? JSON.parse(saved) : INITIAL_UNITS
+    try {
+      const saved = localStorage.getItem('jcln_units')
+      return saved ? JSON.parse(saved) : INITIAL_UNITS
+    } catch (e) {
+      return INITIAL_UNITS
+    }
   })
 
   const [users, setUsers] = useState<AppUser[]>(() => {
-    const saved = localStorage.getItem('jcln_users')
-    return saved ? JSON.parse(saved) : INITIAL_USERS
+    try {
+      const saved = localStorage.getItem('jcln_users')
+      return saved ? JSON.parse(saved) : INITIAL_USERS
+    } catch (e) {
+      return INITIAL_USERS
+    }
   })
 
-  useEffect(() => {
-    localStorage.setItem('jcln_units', JSON.stringify(units))
-  }, [units])
-
-  useEffect(() => {
-    localStorage.setItem('jcln_users', JSON.stringify(users))
-  }, [users])
+  const safeSetLocalStorage = (key: string, value: any, onSuccess: () => void) => {
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+      onSuccess()
+    } catch (error) {
+      if (
+        error instanceof DOMException &&
+        (error.name === 'QuotaExceededError' || error.name === 'NS_ERROR_DOM_QUOTA_REACHED')
+      ) {
+        toast({
+          title: 'Limite de Armazenamento Excedido',
+          description:
+            'Não foi possível salvar as alterações. O espaço do navegador está cheio. Tente usar logomarcas menores.',
+          variant: 'destructive',
+        })
+      } else {
+        toast({
+          title: 'Erro ao salvar',
+          description: 'Ocorreu um erro inesperado ao tentar salvar as configurações.',
+          variant: 'destructive',
+        })
+      }
+    }
+  }
 
   const addUnit = (unit: Omit<Unit, 'id'>) => {
     const newUnit = { ...unit, id: `unit-${Date.now()}` }
-    setUnits([...units, newUnit])
+    const nextUnits = [...units, newUnit]
+    safeSetLocalStorage('jcln_units', nextUnits, () => setUnits(nextUnits))
   }
 
   const updateUnit = (id: string, data: Partial<Unit>) => {
-    setUnits(units.map((u) => (u.id === id ? { ...u, ...data } : u)))
+    const nextUnits = units.map((u) => (u.id === id ? { ...u, ...data } : u))
+    safeSetLocalStorage('jcln_units', nextUnits, () => setUnits(nextUnits))
   }
 
   const deleteUnit = (id: string) => {
-    setUnits(units.filter((u) => u.id !== id))
+    const nextUnits = units.filter((u) => u.id !== id)
+    safeSetLocalStorage('jcln_units', nextUnits, () => setUnits(nextUnits))
   }
 
   const addUser = (user: Omit<AppUser, 'id'>) => {
-    setUsers([...users, { ...user, id: Date.now().toString() }])
+    const nextUsers = [...users, { ...user, id: Date.now().toString() }]
+    safeSetLocalStorage('jcln_users', nextUsers, () => setUsers(nextUsers))
   }
 
   const updateUser = (id: string, data: Partial<AppUser>) => {
-    setUsers(users.map((u) => (u.id === id ? { ...u, ...data } : u)))
+    const nextUsers = users.map((u) => (u.id === id ? { ...u, ...data } : u))
+    safeSetLocalStorage('jcln_users', nextUsers, () => setUsers(nextUsers))
   }
 
   const deleteUser = (id: string) => {
-    setUsers(users.filter((u) => u.id !== id))
+    const nextUsers = users.filter((u) => u.id !== id)
+    safeSetLocalStorage('jcln_users', nextUsers, () => setUsers(nextUsers))
   }
 
   return React.createElement(

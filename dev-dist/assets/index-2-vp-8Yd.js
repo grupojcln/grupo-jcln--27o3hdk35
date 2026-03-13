@@ -19241,7 +19241,7 @@ var FileText = createLucideIcon("file-text", [
 		key: "z1uh3a"
 	}]
 ]);
-var Image = createLucideIcon("image", [
+var Image$1 = createLucideIcon("image", [
 	["rect", {
 		width: "18",
 		height: "18",
@@ -24841,50 +24841,76 @@ var INITIAL_USERS = [{
 }];
 var SettingsContext = (0, import_react.createContext)(void 0);
 var SettingsProvider = ({ children }) => {
+	const { toast } = useToast();
 	const [units, setUnits] = (0, import_react.useState)(() => {
-		const saved = localStorage.getItem("jcln_units");
-		return saved ? JSON.parse(saved) : UNITS;
+		try {
+			const saved = localStorage.getItem("jcln_units");
+			return saved ? JSON.parse(saved) : UNITS;
+		} catch (e) {
+			return UNITS;
+		}
 	});
 	const [users, setUsers] = (0, import_react.useState)(() => {
-		const saved = localStorage.getItem("jcln_users");
-		return saved ? JSON.parse(saved) : INITIAL_USERS;
+		try {
+			const saved = localStorage.getItem("jcln_users");
+			return saved ? JSON.parse(saved) : INITIAL_USERS;
+		} catch (e) {
+			return INITIAL_USERS;
+		}
 	});
-	(0, import_react.useEffect)(() => {
-		localStorage.setItem("jcln_units", JSON.stringify(units));
-	}, [units]);
-	(0, import_react.useEffect)(() => {
-		localStorage.setItem("jcln_users", JSON.stringify(users));
-	}, [users]);
+	const safeSetLocalStorage = (key, value, onSuccess) => {
+		try {
+			localStorage.setItem(key, JSON.stringify(value));
+			onSuccess();
+		} catch (error) {
+			if (error instanceof DOMException && (error.name === "QuotaExceededError" || error.name === "NS_ERROR_DOM_QUOTA_REACHED")) toast({
+				title: "Limite de Armazenamento Excedido",
+				description: "Não foi possível salvar as alterações. O espaço do navegador está cheio. Tente usar logomarcas menores.",
+				variant: "destructive"
+			});
+			else toast({
+				title: "Erro ao salvar",
+				description: "Ocorreu um erro inesperado ao tentar salvar as configurações.",
+				variant: "destructive"
+			});
+		}
+	};
 	const addUnit = (unit) => {
 		const newUnit = {
 			...unit,
 			id: `unit-${Date.now()}`
 		};
-		setUnits([...units, newUnit]);
+		const nextUnits = [...units, newUnit];
+		safeSetLocalStorage("jcln_units", nextUnits, () => setUnits(nextUnits));
 	};
 	const updateUnit = (id, data) => {
-		setUnits(units.map((u) => u.id === id ? {
+		const nextUnits = units.map((u) => u.id === id ? {
 			...u,
 			...data
-		} : u));
+		} : u);
+		safeSetLocalStorage("jcln_units", nextUnits, () => setUnits(nextUnits));
 	};
 	const deleteUnit = (id) => {
-		setUnits(units.filter((u) => u.id !== id));
+		const nextUnits = units.filter((u) => u.id !== id);
+		safeSetLocalStorage("jcln_units", nextUnits, () => setUnits(nextUnits));
 	};
 	const addUser = (user) => {
-		setUsers([...users, {
+		const nextUsers = [...users, {
 			...user,
 			id: Date.now().toString()
-		}]);
+		}];
+		safeSetLocalStorage("jcln_users", nextUsers, () => setUsers(nextUsers));
 	};
 	const updateUser = (id, data) => {
-		setUsers(users.map((u) => u.id === id ? {
+		const nextUsers = users.map((u) => u.id === id ? {
 			...u,
 			...data
-		} : u));
+		} : u);
+		safeSetLocalStorage("jcln_users", nextUsers, () => setUsers(nextUsers));
 	};
 	const deleteUser = (id) => {
-		setUsers(users.filter((u) => u.id !== id));
+		const nextUsers = users.filter((u) => u.id !== id);
+		safeSetLocalStorage("jcln_users", nextUsers, () => setUsers(nextUsers));
 	};
 	return import_react.createElement(SettingsContext.Provider, { value: {
 		units,
@@ -66695,14 +66721,37 @@ function CompanyDialog({ open, onOpenChange, unitToEdit }) {
 	const handleFileChange = (e) => {
 		const file = e.target.files?.[0];
 		if (file) {
-			if (file.size > 2 * 1024 * 1024) {
-				alert("O arquivo deve ter no máximo 2MB.");
+			if (file.size > 5 * 1024 * 1024) {
+				alert("O arquivo deve ter no máximo 5MB.");
 				if (fileInputRef.current) fileInputRef.current.value = "";
 				return;
 			}
 			const reader = new FileReader();
 			reader.onloadend = () => {
-				setLogo(reader.result);
+				const img = new Image();
+				img.onload = () => {
+					const canvas = document.createElement("canvas");
+					let width = img.width;
+					let height = img.height;
+					const MAX_SIZE = 400;
+					if (width > height) {
+						if (width > MAX_SIZE) {
+							height *= MAX_SIZE / width;
+							width = MAX_SIZE;
+						}
+					} else if (height > MAX_SIZE) {
+						width *= MAX_SIZE / height;
+						height = MAX_SIZE;
+					}
+					canvas.width = width;
+					canvas.height = height;
+					const ctx = canvas.getContext("2d");
+					if (ctx) {
+						ctx.drawImage(img, 0, 0, width, height);
+						setLogo(canvas.toDataURL("image/webp", .8));
+					} else setLogo(reader.result);
+				};
+				img.src = reader.result;
 			};
 			reader.readAsDataURL(file);
 		}
@@ -66712,38 +66761,38 @@ function CompanyDialog({ open, onOpenChange, unitToEdit }) {
 		if (fileInputRef.current) fileInputRef.current.value = "";
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, {
-		"data-uid": "src/components/settings/CompanyDialog.tsx:71:5",
+		"data-uid": "src/components/settings/CompanyDialog.tsx:103:5",
 		"data-prohibitions": "[editContent]",
 		open,
 		onOpenChange,
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogContent, {
-			"data-uid": "src/components/settings/CompanyDialog.tsx:72:7",
+			"data-uid": "src/components/settings/CompanyDialog.tsx:104:7",
 			"data-prohibitions": "[editContent]",
 			className: "border-t-4 border-t-orange-500",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogHeader, {
-				"data-uid": "src/components/settings/CompanyDialog.tsx:73:9",
+				"data-uid": "src/components/settings/CompanyDialog.tsx:105:9",
 				"data-prohibitions": "[editContent]",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogTitle, {
-					"data-uid": "src/components/settings/CompanyDialog.tsx:74:11",
+					"data-uid": "src/components/settings/CompanyDialog.tsx:106:11",
 					"data-prohibitions": "[editContent]",
 					className: "text-xl font-bold text-black dark:text-white",
 					children: unitToEdit ? "Editar Empresa" : "Nova Empresa"
 				})
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				"data-uid": "src/components/settings/CompanyDialog.tsx:78:9",
+				"data-uid": "src/components/settings/CompanyDialog.tsx:110:9",
 				"data-prohibitions": "[editContent]",
 				className: "space-y-4 py-4",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						"data-uid": "src/components/settings/CompanyDialog.tsx:79:11",
+						"data-uid": "src/components/settings/CompanyDialog.tsx:111:11",
 						"data-prohibitions": "[]",
 						className: "space-y-2",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
-							"data-uid": "src/components/settings/CompanyDialog.tsx:80:13",
+							"data-uid": "src/components/settings/CompanyDialog.tsx:112:13",
 							"data-prohibitions": "[]",
 							children: "Nome da Empresa"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-							"data-uid": "src/components/settings/CompanyDialog.tsx:81:13",
+							"data-uid": "src/components/settings/CompanyDialog.tsx:113:13",
 							"data-prohibitions": "[editContent]",
 							value: name,
 							onChange: (e) => setName(e.target.value),
@@ -66751,15 +66800,15 @@ function CompanyDialog({ open, onOpenChange, unitToEdit }) {
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						"data-uid": "src/components/settings/CompanyDialog.tsx:87:11",
+						"data-uid": "src/components/settings/CompanyDialog.tsx:119:11",
 						"data-prohibitions": "[]",
 						className: "space-y-2",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
-							"data-uid": "src/components/settings/CompanyDialog.tsx:88:13",
+							"data-uid": "src/components/settings/CompanyDialog.tsx:120:13",
 							"data-prohibitions": "[]",
 							children: "Sigla / Nome Curto"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-							"data-uid": "src/components/settings/CompanyDialog.tsx:89:13",
+							"data-uid": "src/components/settings/CompanyDialog.tsx:121:13",
 							"data-prohibitions": "[editContent]",
 							value: shortName,
 							onChange: (e) => setShortName(e.target.value),
@@ -66767,55 +66816,55 @@ function CompanyDialog({ open, onOpenChange, unitToEdit }) {
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						"data-uid": "src/components/settings/CompanyDialog.tsx:95:11",
+						"data-uid": "src/components/settings/CompanyDialog.tsx:127:11",
 						"data-prohibitions": "[editContent]",
 						className: "space-y-2",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
-							"data-uid": "src/components/settings/CompanyDialog.tsx:96:13",
+							"data-uid": "src/components/settings/CompanyDialog.tsx:128:13",
 							"data-prohibitions": "[]",
 							children: "Logomarca"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/components/settings/CompanyDialog.tsx:97:13",
+							"data-uid": "src/components/settings/CompanyDialog.tsx:129:13",
 							"data-prohibitions": "[editContent]",
 							className: "flex items-center gap-4",
 							children: [logo ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								"data-uid": "src/components/settings/CompanyDialog.tsx:99:17",
+								"data-uid": "src/components/settings/CompanyDialog.tsx:131:17",
 								"data-prohibitions": "[]",
 								className: "w-16 h-16 rounded-md border border-slate-200 overflow-hidden bg-white flex-shrink-0 relative group",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-									"data-uid": "src/components/settings/CompanyDialog.tsx:100:19",
+									"data-uid": "src/components/settings/CompanyDialog.tsx:132:19",
 									"data-prohibitions": "[editContent]",
 									src: logo,
 									alt: "Preview",
 									className: "w-full h-full object-contain p-1"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									"data-uid": "src/components/settings/CompanyDialog.tsx:101:19",
+									"data-uid": "src/components/settings/CompanyDialog.tsx:133:19",
 									"data-prohibitions": "[]",
 									type: "button",
 									onClick: handleRemoveLogo,
 									className: "absolute inset-0 bg-black/50 text-white opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity",
 									title: "Remover logo",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, {
-										"data-uid": "src/components/settings/CompanyDialog.tsx:107:21",
+										"data-uid": "src/components/settings/CompanyDialog.tsx:139:21",
 										"data-prohibitions": "[editContent]",
 										className: "w-5 h-5"
 									})
 								})]
 							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								"data-uid": "src/components/settings/CompanyDialog.tsx:111:17",
+								"data-uid": "src/components/settings/CompanyDialog.tsx:143:17",
 								"data-prohibitions": "[]",
 								className: "w-16 h-16 rounded-md border border-dashed border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 flex items-center justify-center flex-shrink-0",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Image, {
-									"data-uid": "src/components/settings/CompanyDialog.tsx:112:19",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Image$1, {
+									"data-uid": "src/components/settings/CompanyDialog.tsx:144:19",
 									"data-prohibitions": "[editContent]",
 									className: "w-6 h-6 text-slate-400 dark:text-zinc-500"
 								})
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								"data-uid": "src/components/settings/CompanyDialog.tsx:115:15",
+								"data-uid": "src/components/settings/CompanyDialog.tsx:147:15",
 								"data-prohibitions": "[]",
 								className: "flex-1",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-									"data-uid": "src/components/settings/CompanyDialog.tsx:116:17",
+									"data-uid": "src/components/settings/CompanyDialog.tsx:148:17",
 									"data-prohibitions": "[editContent]",
 									ref: fileInputRef,
 									type: "file",
@@ -66823,16 +66872,16 @@ function CompanyDialog({ open, onOpenChange, unitToEdit }) {
 									onChange: handleFileChange,
 									className: "cursor-pointer file:cursor-pointer file:bg-orange-50 file:text-orange-600 file:border-0 file:rounded-md file:px-3 file:py-1 file:mr-3 file:font-medium hover:file:bg-orange-100 dark:file:bg-orange-950/30 dark:file:text-orange-400 dark:hover:file:bg-orange-900/50"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									"data-uid": "src/components/settings/CompanyDialog.tsx:123:17",
+									"data-uid": "src/components/settings/CompanyDialog.tsx:155:17",
 									"data-prohibitions": "[]",
 									className: "text-xs text-muted-foreground mt-1.5",
-									children: "Formatos aceitos: PNG, JPG, WEBP. Tamanho máximo: 2MB."
+									children: "Formatos aceitos: PNG, JPG, WEBP. Tamanho máx: 5MB. Imagem otimizada automaticamente."
 								})]
 							})]
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
-						"data-uid": "src/components/settings/CompanyDialog.tsx:129:11",
+						"data-uid": "src/components/settings/CompanyDialog.tsx:162:11",
 						"data-prohibitions": "[]",
 						onClick: handleSave,
 						disabled: !name || !shortName || !logo,
@@ -68823,4 +68872,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowserRouter, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-DfUc6j0s.js.map
+//# sourceMappingURL=index-2-vp-8Yd.js.map

@@ -49,14 +49,46 @@ export function CompanyDialog({
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (file) {
-      if (file.size > 2 * 1024 * 1024) {
-        alert('O arquivo deve ter no máximo 2MB.')
+      if (file.size > 5 * 1024 * 1024) {
+        alert('O arquivo deve ter no máximo 5MB.')
         if (fileInputRef.current) fileInputRef.current.value = ''
         return
       }
+
       const reader = new FileReader()
       reader.onloadend = () => {
-        setLogo(reader.result as string)
+        const img = new Image()
+        img.onload = () => {
+          const canvas = document.createElement('canvas')
+          let width = img.width
+          let height = img.height
+          const MAX_SIZE = 400
+
+          if (width > height) {
+            if (width > MAX_SIZE) {
+              height *= MAX_SIZE / width
+              width = MAX_SIZE
+            }
+          } else {
+            if (height > MAX_SIZE) {
+              width *= MAX_SIZE / height
+              height = MAX_SIZE
+            }
+          }
+
+          canvas.width = width
+          canvas.height = height
+
+          const ctx = canvas.getContext('2d')
+          if (ctx) {
+            ctx.drawImage(img, 0, 0, width, height)
+            const optimizedBase64 = canvas.toDataURL('image/webp', 0.8)
+            setLogo(optimizedBase64)
+          } else {
+            setLogo(reader.result as string)
+          }
+        }
+        img.src = reader.result as string
       }
       reader.readAsDataURL(file)
     }
@@ -121,7 +153,8 @@ export function CompanyDialog({
                   className="cursor-pointer file:cursor-pointer file:bg-orange-50 file:text-orange-600 file:border-0 file:rounded-md file:px-3 file:py-1 file:mr-3 file:font-medium hover:file:bg-orange-100 dark:file:bg-orange-950/30 dark:file:text-orange-400 dark:hover:file:bg-orange-900/50"
                 />
                 <p className="text-xs text-muted-foreground mt-1.5">
-                  Formatos aceitos: PNG, JPG, WEBP. Tamanho máximo: 2MB.
+                  Formatos aceitos: PNG, JPG, WEBP. Tamanho máx: 5MB. Imagem otimizada
+                  automaticamente.
                 </p>
               </div>
             </div>
