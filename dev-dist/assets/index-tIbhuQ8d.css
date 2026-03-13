@@ -834,10 +834,6 @@ section[aria-label='Notifications alt+T'] {
   margin-bottom: 0.25rem;
 }
 
-.-ml-1\.5{
-  margin-left: -0.375rem;
-}
-
 .-ml-4{
   margin-left: -1rem;
 }
@@ -2010,10 +2006,6 @@ section[aria-label='Notifications alt+T'] {
   padding: 0.25rem;
 }
 
-.p-1\.5{
-  padding: 0.375rem;
-}
-
 .p-2{
   padding: 0.5rem;
 }
@@ -2900,6 +2892,12 @@ section[aria-label='Notifications alt+T'] {
   border-bottom-right-radius: calc(var(--radius) - 2px);
 }
 
+.hover\:scale-105:hover{
+  --tw-scale-x: 1.05;
+  --tw-scale-y: 1.05;
+  transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
+}
+
 .hover\:border-slate-100:hover{
   --tw-border-opacity: 1;
   border-color: rgb(241 245 249 / var(--tw-border-opacity, 1));
@@ -2977,11 +2975,6 @@ section[aria-label='Notifications alt+T'] {
 
 .hover\:bg-sidebar-accent:hover{
   background-color: hsl(var(--sidebar-accent));
-}
-
-.hover\:bg-slate-100:hover{
-  --tw-bg-opacity: 1;
-  background-color: rgb(241 245 249 / var(--tw-bg-opacity, 1));
 }
 
 .hover\:bg-slate-50:hover{
@@ -3183,11 +3176,6 @@ section[aria-label='Notifications alt+T'] {
 .group:hover .group-hover\:bg-slate-100{
   --tw-bg-opacity: 1;
   background-color: rgb(241 245 249 / var(--tw-bg-opacity, 1));
-}
-
-.group:hover .group-hover\:text-slate-600{
-  --tw-text-opacity: 1;
-  color: rgb(71 85 105 / var(--tw-text-opacity, 1));
 }
 
 .group\/menu-item:hover .group-hover\/menu-item\:opacity-100{
@@ -4158,11 +4146,6 @@ section[aria-label='Notifications alt+T'] {
 
 .dark\:hover\:bg-rose-950\/30:hover:is(.dark *){
   background-color: rgb(76 5 25 / 0.3);
-}
-
-.dark\:hover\:bg-slate-800:hover:is(.dark *){
-  --tw-bg-opacity: 1;
-  background-color: rgb(30 41 59 / var(--tw-bg-opacity, 1));
 }
 
 .dark\:hover\:bg-slate-800\/50:hover:is(.dark *){

@@ -19,7 +19,7 @@ export default function Register() {
   const handleRegister = (e: React.FormEvent) => {
     e.preventDefault()
 
-    if (users.some((u) => u.email === email)) {
+    if (users.some((u) => u.email.toLowerCase() === email.toLowerCase())) {
       toast({
         title: 'Erro de Cadastro',
         description: 'Este e-mail já está em uso em nosso sistema.',
@@ -31,7 +31,8 @@ export default function Register() {
     addUser({
       name,
       email,
-      role: 'Operador',
+      password,
+      role: 'Administrador',
       status: 'pending',
       createdAt: new Date().toISOString(),
     })

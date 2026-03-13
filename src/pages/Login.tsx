@@ -19,12 +19,21 @@ export default function Login() {
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault()
 
-    const foundUser = users.find((u) => u.email === email)
+    const foundUser = users.find((u) => u.email.toLowerCase() === email.toLowerCase())
 
     if (!foundUser) {
       toast({
         title: 'Acesso Negado',
         description: 'Usuário não encontrado. Verifique seu e-mail.',
+        variant: 'destructive',
+      })
+      return
+    }
+
+    if (foundUser.password && foundUser.password !== password) {
+      toast({
+        title: 'Acesso Negado',
+        description: 'Senha incorreta.',
         variant: 'destructive',
       })
       return

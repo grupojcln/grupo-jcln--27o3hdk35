@@ -18,25 +18,41 @@ export function UserDialog({
   const { addUser, updateUser } = useSettingsStore()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [status, setStatus] = useState<UserStatus>('active')
 
   useEffect(() => {
     if (userToEdit) {
       setName(userToEdit.name)
       setEmail(userToEdit.email)
+      setPassword('')
       setStatus(userToEdit.status || 'active')
     } else {
       setName('')
       setEmail('')
+      setPassword('')
       setStatus('active')
     }
   }, [userToEdit, open])
 
   const handleSave = () => {
     if (userToEdit) {
-      updateUser(userToEdit.id, { name, email, role: 'Administrador', status })
+      updateUser(userToEdit.id, {
+        name,
+        email,
+        ...(password ? { password } : {}),
+        role: 'Administrador',
+        status,
+      })
     } else {
-      addUser({ name, email, role: 'Administrador', status, createdAt: new Date().toISOString() })
+      addUser({
+        name,
+        email,
+        password,
+        role: 'Administrador',
+        status,
+        createdAt: new Date().toISOString(),
+      })
     }
     onOpenChange(false)
   }
@@ -65,6 +81,16 @@ export function UserDialog({
               type="email"
               onChange={(e) => setEmail(e.target.value)}
               placeholder="joao@grupojcln.com"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>{userToEdit ? 'Nova Senha (Opcional)' : 'Senha'}</Label>
+            <Input
+              value={password}
+              type="password"
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Digite a senha"
+              required={!userToEdit}
             />
           </div>
           <div className="grid grid-cols-2 gap-4">

@@ -2,7 +2,7 @@ import { useState, TouchEvent as ReactTouchEvent, DragEvent as ReactDragEvent } 
 import { Link } from 'react-router-dom'
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { ArrowRight, TrendingUp, TrendingDown, Building2, Plus, GripVertical } from 'lucide-react'
+import { ArrowRight, TrendingUp, TrendingDown, Building2, Plus } from 'lucide-react'
 import useFinanceStore from '@/stores/useFinanceStore'
 import useSettingsStore from '@/stores/useSettingsStore'
 import { formatCurrency, cnStatus } from '@/lib/format'
@@ -116,9 +116,9 @@ export function UnitGrid() {
             )}
           >
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-base font-bold flex items-center gap-2">
+              <CardTitle className="text-base font-bold flex items-center gap-3">
                 <div
-                  className="cursor-grab active:cursor-grabbing p-1.5 -ml-1.5 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 touch-none flex items-center gap-1.5 transition-colors"
+                  className="cursor-grab active:cursor-grabbing hover:scale-105 touch-none flex items-center transition-transform"
                   onMouseEnter={() => setDraggableIdx(index)}
                   onMouseLeave={() => setDraggableIdx(null)}
                   onTouchStart={() => {
@@ -127,14 +127,11 @@ export function UnitGrid() {
                   }}
                   onTouchMove={handleTouchMove}
                   onTouchEnd={handleTouchEnd}
-                  title="Arraste para reordenar"
+                  title="Arraste pela logo para reordenar"
                 >
-                  <GripVertical className="w-4 h-4 text-slate-400 group-hover:text-slate-600" />
-                  <img
-                    src={unit.logo}
-                    alt={unit.name}
-                    className="w-6 h-6 object-contain pointer-events-none"
-                  />
+                  <div className="w-10 h-10 rounded-md bg-white border border-slate-200 dark:border-zinc-700 flex items-center justify-center p-1 shadow-sm overflow-hidden pointer-events-none">
+                    <img src={unit.logo} alt={unit.name} className="w-full h-full object-contain" />
+                  </div>
                 </div>
                 <span>{unit.name}</span>
               </CardTitle>

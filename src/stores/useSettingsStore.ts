@@ -4,12 +4,51 @@ import { useToast } from '@/hooks/use-toast'
 
 const INITIAL_USERS: AppUser[] = [
   {
-    id: '1',
-    name: 'Administrador',
-    email: 'admin@grupojcln.com',
+    id: 'admin-1',
+    name: 'Cazuza Neto',
+    email: 'Cazuzaneto@hotmail.com',
+    password: 'C@zuz@8$',
     role: 'Administrador',
     status: 'active',
     createdAt: new Date().toISOString(),
+  },
+]
+
+const INITIAL_UNITS: Unit[] = [
+  {
+    id: 'unit-1',
+    name: 'Açaí',
+    shortName: 'Açaí',
+    color: '#8b5cf6',
+    logo: 'https://img.usecurling.com/i?q=acai&shape=fill&color=violet',
+  },
+  {
+    id: 'unit-2',
+    name: 'Bróiler',
+    shortName: 'Bróiler',
+    color: '#ef4444',
+    logo: 'https://img.usecurling.com/i?q=chicken&shape=fill&color=red',
+  },
+  {
+    id: 'unit-3',
+    name: 'Hits',
+    shortName: 'Hits',
+    color: '#f59e0b',
+    logo: 'https://img.usecurling.com/i?q=music&shape=fill&color=orange',
+  },
+  {
+    id: 'unit-4',
+    name: 'Tocantto',
+    shortName: 'Tocantto',
+    color: '#10b981',
+    logo: 'https://img.usecurling.com/i?q=leaf&shape=fill&color=green',
+  },
+  {
+    id: 'unit-5',
+    name: 'Boteco',
+    shortName: 'Boteco',
+    color: '#3b82f6',
+    logo: 'https://img.usecurling.com/i?q=beer&shape=fill&color=blue',
   },
 ]
 
@@ -39,16 +78,18 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
   const [units, setUnits] = useState<Unit[]>(() => {
     try {
       const saved = localStorage.getItem('jcln_units')
-      return saved ? JSON.parse(saved) : []
+      const parsed = saved ? JSON.parse(saved) : []
+      return parsed.length > 0 ? parsed : INITIAL_UNITS
     } catch (e) {
-      return []
+      return INITIAL_UNITS
     }
   })
 
   const [users, setUsers] = useState<AppUser[]>(() => {
     try {
       const saved = localStorage.getItem('jcln_users')
-      return saved ? JSON.parse(saved) : INITIAL_USERS
+      const parsed = saved ? JSON.parse(saved) : []
+      return parsed.length > 0 ? parsed : INITIAL_USERS
     } catch (e) {
       return INITIAL_USERS
     }
@@ -71,6 +112,13 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
       return null
     }
   })
+
+  useEffect(() => {
+    if (!localStorage.getItem('jcln_units'))
+      localStorage.setItem('jcln_units', JSON.stringify(INITIAL_UNITS))
+    if (!localStorage.getItem('jcln_users'))
+      localStorage.setItem('jcln_users', JSON.stringify(INITIAL_USERS))
+  }, [])
 
   useEffect(() => {
     const handleStorage = (e: StorageEvent) => {

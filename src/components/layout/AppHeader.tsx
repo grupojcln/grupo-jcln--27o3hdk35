@@ -4,17 +4,16 @@ import { Wallet } from 'lucide-react'
 import useFinanceStore from '@/stores/useFinanceStore'
 import useSettingsStore from '@/stores/useSettingsStore'
 import { formatCurrency } from '@/lib/format'
-import { UNITS } from '@/lib/constants'
 
 export function AppHeader() {
   const location = useLocation()
   const { groupStats } = useFinanceStore()
-  const { appLogo } = useSettingsStore()
+  const { appLogo, units } = useSettingsStore()
 
   let title = 'Dashboard Consolidado'
   if (location.pathname.startsWith('/unidade/')) {
     const unitId = location.pathname.split('/')[2]
-    const unit = UNITS.find((u) => u.id === unitId)
+    const unit = units.find((u) => u.id === unitId)
     if (unit) title = unit.name
   } else if (location.pathname === '/relatorios') {
     title = 'Relatórios Financeiros'

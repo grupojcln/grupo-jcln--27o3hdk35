@@ -41,6 +41,7 @@ export interface AppUser {
   id: string
   name: string
   email: string
+  password?: string
   role: string
   status?: UserStatus
   createdAt?: string
