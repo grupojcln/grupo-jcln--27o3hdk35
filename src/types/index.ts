@@ -8,6 +8,7 @@ export interface Transaction {
   date: string
   description: string
   supplier?: string
+  origin?: string
   createdAt: string
 }
 
