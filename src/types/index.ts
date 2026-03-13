@@ -1,0 +1,32 @@
+export type TransactionType = 'revenue' | 'expense'
+
+export interface Transaction {
+  id: string
+  unitId: string
+  type: TransactionType
+  amount: number
+  date: string
+  description: string
+  createdAt: string
+}
+
+export interface Unit {
+  id: string
+  name: string
+  shortName: string
+  color: string
+}
+
+export interface UnitStats {
+  balance: number
+  revenue: number
+  expenses: number
+  revenueToday: number
+  expensesToday: number
+}
+
+export interface GroupStats {
+  totalBalance: number
+  totalRevenue: number
+  totalExpenses: number
+}
