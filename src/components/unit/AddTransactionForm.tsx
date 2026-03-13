@@ -38,6 +38,14 @@ const ORIGIN_OPTS = [
 ]
 const EXPENSE_PAYMENTS = ['Pix', 'Dinheiro', 'Boleto', 'Remanejo', 'Parcelamento']
 
+const DISTRIBUTION_WEIGHTS = [
+  { name: 'Açaí com Chocolate', weight: 1.5 },
+  { name: 'Bróiler', weight: 1.5 },
+  { name: 'Rits', weight: 0.8 },
+  { name: 'Tocantto', weight: 0.6 },
+  { name: 'Boteco', weight: 0.6 },
+]
+
 const getFormSchema = (type: 'revenue' | 'expense') => {
   const base = z.object({
     amount: z.coerce.number().min(0.01, 'Valor inválido'),
@@ -75,6 +83,15 @@ const normalizeName = (str: string) =>
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
+
+const findTargetUnit = (units: { id: string; name: string }[], weightName: string) => {
+  const normalizedW = normalizeName(weightName)
+  return units.find((u) => {
+    const normalizedU = normalizeName(u.name)
+    if (normalizedW === 'broiler' && normalizedU.includes('boteco')) return false
+    return normalizedU.includes(normalizedW)
+  })
+}
 
 export function AddTransactionForm({
   unitId,
@@ -217,17 +234,8 @@ export function AddTransactionForm({
           })
 
           if (isOffice) {
-            const weights = [
-              { name: 'Açaí com Chocolate', weight: 1.5 },
-              { name: 'Bróiler', weight: 1.5 },
-              { name: 'Hits', weight: 0.8 },
-              { name: 'Tocanto', weight: 0.6 },
-              { name: 'Boteco', weight: 0.6 },
-            ]
-            weights.forEach((w) => {
-              const destUnit = units.find((u) =>
-                normalizeName(u.name).includes(normalizeName(w.name)),
-              )
+            DISTRIBUTION_WEIGHTS.forEach((w) => {
+              const destUnit = findTargetUnit(units, w.name)
               if (destUnit) {
                 addTransaction({
                   unitId: destUnit.id,
@@ -262,17 +270,8 @@ export function AddTransactionForm({
         })
 
         if (isOffice) {
-          const weights = [
-            { name: 'Açaí com Chocolate', weight: 1.5 },
-            { name: 'Bróiler', weight: 1.5 },
-            { name: 'Hits', weight: 0.8 },
-            { name: 'Tocanto', weight: 0.6 },
-            { name: 'Boteco', weight: 0.6 },
-          ]
-          weights.forEach((w) => {
-            const destUnit = units.find((u) =>
-              normalizeName(u.name).includes(normalizeName(w.name)),
-            )
+          DISTRIBUTION_WEIGHTS.forEach((w) => {
+            const destUnit = findTargetUnit(units, w.name)
             if (destUnit) {
               addTransaction({
                 unitId: destUnit.id,
