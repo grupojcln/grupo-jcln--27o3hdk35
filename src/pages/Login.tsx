@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
+import { CloudImage } from '@/components/ui/cloud-image'
 
 export default function Login() {
   const [email, setEmail] = useState('')
@@ -58,33 +59,22 @@ export default function Login() {
     navigate('/')
   }
 
-  const supabaseUrl =
-    import.meta.env.VITE_SUPABASE_URL || 'https://buyccdbbcpjsxlmdzhor.supabase.co'
-  const defaultLogo = `${supabaseUrl}/storage/v1/object/public/logos/app_logo.png`
-
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-black p-4 animate-fade-in">
       <Card className="w-full max-w-md shadow-lg border-t-4 border-t-primary dark:bg-zinc-950">
         <CardHeader className="text-center space-y-2">
           <div className="w-20 h-20 mx-auto mb-2 rounded-xl overflow-hidden border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm flex items-center justify-center">
-            <img
-              src={appLogo || defaultLogo}
-              alt="Grupo JCLN Logo"
-              className="w-full h-full object-contain p-2"
-              onError={(e) => {
-                if (e.currentTarget.src !== defaultLogo) {
-                  e.currentTarget.src = defaultLogo
-                } else {
-                  e.currentTarget.style.display = 'none'
-                  if (e.currentTarget.nextElementSibling) {
-                    ;(e.currentTarget.nextElementSibling as HTMLElement).style.display = 'flex'
-                  }
-                }
-              }}
-            />
-            <div className="hidden w-full h-full items-center justify-center text-primary font-bold text-3xl">
-              J
-            </div>
+            {appLogo ? (
+              <CloudImage
+                src={appLogo}
+                fallbackText="J"
+                className="w-full h-full object-contain p-2"
+              />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center text-primary font-bold text-3xl">
+                J
+              </div>
+            )}
           </div>
           <CardTitle className="text-2xl font-bold">GRUPO JCLN</CardTitle>
           <CardDescription>Acesse a plataforma de gestão financeira.</CardDescription>

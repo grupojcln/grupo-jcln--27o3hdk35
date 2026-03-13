@@ -18,8 +18,10 @@ export function CloudImage({
 }: CloudImageProps) {
   const [objectUrl, setObjectUrl] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [hasError, setHasError] = useState(false)
 
   useEffect(() => {
+    setHasError(false)
     if (!src) {
       setObjectUrl(null)
       setIsLoading(false)
@@ -75,7 +77,7 @@ export function CloudImage({
     )
   }
 
-  if (!objectUrl) {
+  if (!objectUrl || hasError) {
     return (
       <div
         className={cn(
@@ -83,10 +85,18 @@ export function CloudImage({
           className,
         )}
       >
-        {fallbackText?.charAt(0) || '?'}
+        {fallbackText?.charAt(0).toUpperCase() || '?'}
       </div>
     )
   }
 
-  return <img src={objectUrl} alt={alt || fallbackText} className={className} {...props} />
+  return (
+    <img
+      src={objectUrl}
+      alt={alt || fallbackText}
+      className={className}
+      onError={() => setHasError(true)}
+      {...props}
+    />
+  )
 }

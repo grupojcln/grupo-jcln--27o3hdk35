@@ -25,8 +25,9 @@ interface CompanyDialogProps {
 const sanitizeFilename = (name: string) => {
   return name
     .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-zA-Z0-9-_]/g, '_')
+    .replace(/[\u0300-\u036f]/g, '') // remove diacritics/accents
+    .replace(/\s+/g, '_') // replace spaces with underscores
+    .replace(/[^a-zA-Z0-9-_]/g, '') // remove non-alphanumeric chars to prevent InvalidKey error
     .toLowerCase()
 }
 
