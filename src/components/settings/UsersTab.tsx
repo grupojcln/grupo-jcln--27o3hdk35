@@ -34,17 +34,22 @@ export function UsersTab() {
     setLoading(false)
   }
 
-  const toggleStatus = async (userId: string, currentStatus: boolean) => {
+  const toggleStatus = async (userId: string, currentStatus: boolean, currentRole: string) => {
     const newStatus = !currentStatus
-    setUsers(users.map((u) => (u.id === userId ? { ...u, is_active: newStatus } : u)))
+    const updatePayload = newStatus
+      ? { is_active: newStatus, role: 'admin' }
+      : { is_active: newStatus }
 
-    const { error } = await supabase
-      .from('profiles')
-      .update({ is_active: newStatus })
-      .eq('id', userId)
+    setUsers(users.map((u) => (u.id === userId ? { ...u, ...updatePayload } : u)))
+
+    const { error } = await supabase.from('profiles').update(updatePayload).eq('id', userId)
 
     if (error) {
-      setUsers(users.map((u) => (u.id === userId ? { ...u, is_active: currentStatus } : u)))
+      setUsers(
+        users.map((u) =>
+          u.id === userId ? { ...u, is_active: currentStatus, role: currentRole } : u,
+        ),
+      )
       toast({
         title: 'Erro de Atualização',
         description: 'Não foi possível alterar o status do usuário.',
@@ -53,7 +58,7 @@ export function UsersTab() {
     } else {
       toast({
         title: 'Status Atualizado',
-        description: `O usuário foi ${newStatus ? 'ativado' : 'inativado'} com sucesso.`,
+        description: `O usuário foi ${newStatus ? 'ativado com acesso de administrador' : 'inativado'} com sucesso.`,
       })
     }
   }
@@ -111,7 +116,7 @@ export function UsersTab() {
                     <div className="flex items-center gap-3">
                       <Switch
                         checked={user.is_active}
-                        onCheckedChange={() => toggleStatus(user.id, user.is_active)}
+                        onCheckedChange={() => toggleStatus(user.id, user.is_active, user.role)}
                         className="data-[state=checked]:bg-emerald-500"
                       />
                       <span

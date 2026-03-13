@@ -9,6 +9,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      profiles: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          is_active: boolean
+          name: string | null
+          role: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id: string
+          is_active?: boolean
+          name?: string | null
+          role?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          is_active?: boolean
+          name?: string | null
+          role?: string
+        }
+        Relationships: []
+      }
       transactions: {
         Row: {
           amount: number
@@ -228,6 +255,13 @@ export const Constants = {
 // --- COLUMN TYPES (actual PostgreSQL types) ---
 // Use this to know the real database type when writing migrations.
 // "string" in TypeScript types above may be uuid, text, varchar, timestamptz, etc.
+// Table: profiles
+//   id: uuid (not null)
+//   email: text (not null)
+//   name: text (nullable)
+//   is_active: boolean (not null, default: false)
+//   role: text (not null, default: 'admin'::text)
+//   created_at: timestamp with time zone (not null, default: now())
 // Table: transactions
 //   id: text (not null)
 //   unit_id: text (not null)
@@ -250,12 +284,19 @@ export const Constants = {
 //   created_at: timestamp with time zone (not null, default: now())
 
 // --- CONSTRAINTS ---
+// Table: profiles
+//   FOREIGN KEY profiles_id_fkey: FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE
+//   PRIMARY KEY profiles_pkey: PRIMARY KEY (id)
 // Table: transactions
 //   PRIMARY KEY transactions_pkey: PRIMARY KEY (id)
 // Table: units
 //   PRIMARY KEY units_pkey: PRIMARY KEY (id)
 
 // --- ROW LEVEL SECURITY POLICIES ---
+// Table: profiles
+//   Policy "Allow full access to profiles" (ALL, PERMISSIVE) roles={public}
+//     USING: true
+//     WITH CHECK: true
 // Table: transactions
 //   Policy "Allow full access to transactions" (ALL, PERMISSIVE) roles={public}
 //     USING: true
@@ -266,6 +307,37 @@ export const Constants = {
 //     WITH CHECK: true
 
 // --- DATABASE FUNCTIONS ---
+// FUNCTION handle_new_user()
+//   CREATE OR REPLACE FUNCTION public.handle_new_user()
+//    RETURNS trigger
+//    LANGUAGE plpgsql
+//    SECURITY DEFINER
+//   AS $function$
+//   BEGIN
+//     INSERT INTO public.profiles (id, email, name)
+//     VALUES (NEW.id, NEW.email, NEW.raw_user_meta_data->>'name');
+//     RETURN NEW;
+//   END;
+//   $function$
+//
+// FUNCTION invoke_notify_new_user()
+//   CREATE OR REPLACE FUNCTION public.invoke_notify_new_user()
+//    RETURNS trigger
+//    LANGUAGE plpgsql
+//    SECURITY DEFINER
+//   AS $function$
+//   DECLARE
+//     request_id bigint;
+//   BEGIN
+//     SELECT net.http_post(
+//         url:='https://buyccdbbcpjsxlmdzhor.supabase.co/functions/v1/notify-new-user',
+//         headers:='{"Content-Type": "application/json"}'::jsonb,
+//         body:=json_build_object('record', row_to_json(NEW))::jsonb
+//     ) INTO request_id;
+//     RETURN NEW;
+//   END;
+//   $function$
+//
 // FUNCTION rls_auto_enable()
 //   CREATE OR REPLACE FUNCTION public.rls_auto_enable()
 //    RETURNS event_trigger
@@ -297,3 +369,7 @@ export const Constants = {
 //   END;
 //   $function$
 //
+
+// --- TRIGGERS ---
+// Table: profiles
+//   invoke_notify_new_user_trigger: CREATE TRIGGER invoke_notify_new_user_trigger AFTER INSERT ON public.profiles FOR EACH ROW EXECUTE FUNCTION invoke_notify_new_user()
