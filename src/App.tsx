@@ -9,7 +9,6 @@ import ReportsPage from './pages/ReportsPage'
 import SettingsPage from './pages/SettingsPage'
 import NotFound from './pages/NotFound'
 import Login from './pages/Login'
-import Register from './pages/Register'
 import Layout from './components/Layout'
 import { FinanceProvider } from './stores/useFinanceStore'
 import { AuthProvider, useAuth } from './hooks/use-auth'
@@ -66,7 +65,6 @@ const App = () => (
               <Sonner />
               <Routes>
                 <Route path="/login" element={<Login />} />
-                <Route path="/register" element={<Register />} />
                 <Route element={<ProtectedRoutes />}>
                   <Route path="/" element={<Index />} />
                   <Route path="/unidade/:id" element={<UnitPage />} />

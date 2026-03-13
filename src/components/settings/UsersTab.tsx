@@ -7,7 +7,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { UserCircle, ShieldAlert, Edit2, Trash2, CalendarDays, Loader2 } from 'lucide-react'
+import { UserCircle, ShieldAlert, Edit2, Trash2, CalendarDays, Loader2, Plus } from 'lucide-react'
 import { Switch } from '@/components/ui/switch'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -17,6 +17,7 @@ import { useToast } from '@/hooks/use-toast'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import { UserEditDialog } from './UserEditDialog'
+import { UserAddDialog } from './UserAddDialog'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -34,11 +35,10 @@ export function UsersTab() {
   const { toast } = useToast()
   const { profile: currentUser } = useAuth()
 
-  // Edit Dialog State
+  // Modals State
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
   const [editUser, setEditUser] = useState<Profile | null>(null)
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
-
-  // Delete Dialog State
   const [deleteUser, setDeleteUser] = useState<Profile | null>(null)
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
@@ -145,6 +145,13 @@ export function UsersTab() {
             Edite, aprove e gerencie o acesso de todos os colaboradores.
           </p>
         </div>
+        <Button
+          onClick={() => setIsAddDialogOpen(true)}
+          className="bg-orange-500 hover:bg-orange-600 text-white font-medium shadow-sm"
+        >
+          <Plus className="w-4 h-4 mr-2" />
+          Adicionar Colaborador
+        </Button>
       </div>
 
       <div className="bg-white dark:bg-zinc-900 rounded-lg border border-slate-200 dark:border-zinc-800 shadow-sm overflow-hidden">
@@ -187,7 +194,7 @@ export function UsersTab() {
                       variant={user.role === 'admin' ? 'default' : 'secondary'}
                       className="capitalize bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-zinc-800 dark:text-slate-300 border-none shadow-none"
                     >
-                      {user.role === 'admin' ? 'Administrador' : 'Padrão'}
+                      {user.role === 'admin' ? 'Administrador' : 'Colaborador'}
                     </Badge>
                   </TableCell>
                   <TableCell>
@@ -244,6 +251,12 @@ export function UsersTab() {
           </TableBody>
         </Table>
       </div>
+
+      <UserAddDialog
+        open={isAddDialogOpen}
+        onOpenChange={setIsAddDialogOpen}
+        onSuccess={fetchUsers}
+      />
 
       <UserEditDialog
         user={editUser}

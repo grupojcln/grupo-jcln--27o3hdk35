@@ -1,5 +1,6 @@
 {
   "_versions": {
-    "notify-new-user": 1
+    "notify-new-user": 1,
+    "create-user-admin": 1
   }
 }

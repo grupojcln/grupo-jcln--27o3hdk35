@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Link, useNavigate, useLocation } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '@/hooks/use-auth'
 import useSettingsStore from '@/stores/useSettingsStore'
 import { useToast } from '@/hooks/use-toast'
@@ -134,12 +134,6 @@ export default function Login() {
                 'Entrar'
               )}
             </Button>
-            <div className="text-center text-sm text-slate-500 pt-4">
-              Não possui conta?{' '}
-              <Link to="/register" className="text-primary hover:underline font-medium">
-                Registrar colaborador
-              </Link>
-            </div>
           </form>
         </CardContent>
       </Card>

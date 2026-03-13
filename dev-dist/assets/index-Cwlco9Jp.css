@@ -1818,11 +1818,6 @@ section[aria-label='Notifications alt+T'] {
   border-left-color: transparent;
 }
 
-.border-t-amber-500{
-  --tw-border-opacity: 1;
-  border-top-color: rgb(245 158 11 / var(--tw-border-opacity, 1));
-}
-
 .border-t-orange-500{
   --tw-border-opacity: 1;
   border-top-color: rgb(249 115 22 / var(--tw-border-opacity, 1));
@@ -1842,11 +1837,6 @@ section[aria-label='Notifications alt+T'] {
 
 .bg-accent{
   background-color: hsl(var(--accent));
-}
-
-.bg-amber-100{
-  --tw-bg-opacity: 1;
-  background-color: rgb(254 243 199 / var(--tw-bg-opacity, 1));
 }
 
 .bg-amber-500{
@@ -2331,11 +2321,6 @@ section[aria-label='Notifications alt+T'] {
 .text-amber-500{
   --tw-text-opacity: 1;
   color: rgb(245 158 11 / var(--tw-text-opacity, 1));
-}
-
-.text-amber-600{
-  --tw-text-opacity: 1;
-  color: rgb(217 119 6 / var(--tw-text-opacity, 1));
 }
 
 .text-amber-950{
@@ -3929,10 +3914,6 @@ section[aria-label='Notifications alt+T'] {
   border-color: rgb(39 39 42 / var(--tw-border-opacity, 1));
 }
 
-.dark\:bg-amber-900\/30:is(.dark *){
-  background-color: rgb(120 53 15 / 0.3);
-}
-
 .dark\:bg-black:is(.dark *){
   --tw-bg-opacity: 1;
   background-color: rgb(0 0 0 / var(--tw-bg-opacity, 1));
@@ -4015,11 +3996,6 @@ section[aria-label='Notifications alt+T'] {
 .dark\:bg-zinc-950:is(.dark *){
   --tw-bg-opacity: 1;
   background-color: rgb(9 9 11 / var(--tw-bg-opacity, 1));
-}
-
-.dark\:text-amber-500:is(.dark *){
-  --tw-text-opacity: 1;
-  color: rgb(245 158 11 / var(--tw-text-opacity, 1));
 }
 
 .dark\:text-emerald-300:is(.dark *){
