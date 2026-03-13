@@ -8,7 +8,7 @@ export default function Index() {
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-          Dashboard Geral
+          Painel Geral
         </h2>
         <p className="text-muted-foreground mt-1">
           Acompanhamento financeiro em tempo real de todas as unidades.

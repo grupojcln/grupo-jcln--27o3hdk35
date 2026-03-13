@@ -63955,7 +63955,7 @@ function Index() {
 					"data-uid": "src/pages/Index.tsx:10:9",
 					"data-prohibitions": "[]",
 					className: "text-2xl font-bold tracking-tight text-slate-900 dark:text-white",
-					children: "Dashboard Geral"
+					children: "Painel Geral"
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 					"data-uid": "src/pages/Index.tsx:13:9",
 					"data-prohibitions": "[]",
@@ -79216,4 +79216,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowserRouter, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-BB5Z2eH3.js.map
+//# sourceMappingURL=index-Dulv3loM.js.map
