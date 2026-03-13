@@ -8,7 +8,13 @@ import React, {
 } from 'react'
 import { Unit, AppUser, Contact } from '@/types'
 import { mockCloud } from '@/lib/mockCloud'
-import { getUnits, createUnitApi, updateUnitApi, deleteUnitApi } from '@/services/units'
+import {
+  getUnits,
+  createUnitApi,
+  updateUnitApi,
+  deleteUnitApi,
+  updateUnitWeightsApi,
+} from '@/services/units'
 
 interface SettingsStore {
   units: Unit[]
@@ -59,6 +65,9 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
       mockCloud.getAppLogo(),
     ])
 
+    // Sort locally in case fallback was used
+    fetchedUnits.sort((a, b) => (a.weight || 0) - (b.weight || 0))
+
     setUnits(fetchedUnits)
     setUsers(fetchedUsers)
     setContacts(fetchedContacts)
@@ -93,14 +102,15 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
   }
 
   const addUnit = async (unit: Omit<Unit, 'id'>) => {
+    const unitWithWeight = { ...unit, weight: units.length }
     try {
-      const newUnit = await createUnitApi(unit)
+      const newUnit = await createUnitApi(unitWithWeight)
       const next = [...units, newUnit]
       setUnits(next)
       await mockCloud.setUnits(next)
     } catch (e) {
       console.error('API create failed, saving local', e)
-      const next = [...units, { ...unit, id: `unit-${Date.now()}` }]
+      const next = [...units, { ...unitWithWeight, id: `unit-${Date.now()}` }]
       setUnits(next)
       await mockCloud.setUnits(next)
     }
@@ -110,11 +120,14 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
     try {
       await updateUnitApi(id, data)
       const next = units.map((u) => (u.id === id ? { ...u, ...data } : u))
+      // Sort after update in case weight was manually changed
+      next.sort((a, b) => (a.weight || 0) - (b.weight || 0))
       setUnits(next)
       await mockCloud.setUnits(next)
     } catch (e) {
       console.error('API update failed, saving local', e)
       const next = units.map((u) => (u.id === id ? { ...u, ...data } : u))
+      next.sort((a, b) => (a.weight || 0) - (b.weight || 0))
       setUnits(next)
       await mockCloud.setUnits(next)
     }
@@ -138,8 +151,24 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
     const next = Array.from(units)
     const [removed] = next.splice(startIndex, 1)
     next.splice(endIndex, 0, removed)
-    setUnits(next)
-    await mockCloud.setUnits(next)
+
+    // Assign new weights based on index
+    const updatedUnits = next.map((u, index) => ({ ...u, weight: index }))
+
+    // Optimistic UI update
+    setUnits(updatedUnits)
+
+    try {
+      // Sync weights to database
+      await updateUnitWeightsApi(
+        updatedUnits.map((u) => ({ id: u.id, weight: u.weight as number })),
+      )
+      await mockCloud.setUnits(updatedUnits)
+    } catch (e) {
+      console.error('API reorder failed, falling back to local', e)
+      await mockCloud.setUnits(updatedUnits)
+      throw e // Throw so UI can catch and show error toast
+    }
   }
 
   const addUser = async (user: Omit<AppUser, 'id'>) => {

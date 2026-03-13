@@ -13,11 +13,14 @@ import useSettingsStore from '@/stores/useSettingsStore'
 import { CompanyDialog } from './CompanyDialog'
 import { Unit } from '@/types'
 import { CloudImage } from '@/components/ui/cloud-image'
+import { useToast } from '@/hooks/use-toast'
 
 export function CompaniesTab() {
   const { units, deleteUnit, reorderUnits } = useSettingsStore()
+  const { toast } = useToast()
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editingUnit, setEditingUnit] = useState<Unit | null>(null)
+  const [isReordering, setIsReordering] = useState(false)
 
   const handleAdd = () => {
     setEditingUnit(null)
@@ -35,15 +38,47 @@ export function CompaniesTab() {
     }
   }
 
-  const handleMoveUp = (index: number) => {
-    if (index > 0) {
-      reorderUnits(index, index - 1)
+  const handleMoveUp = async (index: number) => {
+    if (index > 0 && !isReordering) {
+      setIsReordering(true)
+      try {
+        await reorderUnits(index, index - 1)
+        toast({
+          title: 'Ordem atualizada',
+          description: 'A nova ordem das unidades foi salva com sucesso.',
+          className: 'border-emerald-500',
+        })
+      } catch (error) {
+        toast({
+          title: 'Erro ao salvar',
+          description: 'Não foi possível salvar a ordem das unidades.',
+          variant: 'destructive',
+        })
+      } finally {
+        setIsReordering(false)
+      }
     }
   }
 
-  const handleMoveDown = (index: number) => {
-    if (index < units.length - 1) {
-      reorderUnits(index, index + 1)
+  const handleMoveDown = async (index: number) => {
+    if (index < units.length - 1 && !isReordering) {
+      setIsReordering(true)
+      try {
+        await reorderUnits(index, index + 1)
+        toast({
+          title: 'Ordem atualizada',
+          description: 'A nova ordem das unidades foi salva com sucesso.',
+          className: 'border-emerald-500',
+        })
+      } catch (error) {
+        toast({
+          title: 'Erro ao salvar',
+          description: 'Não foi possível salvar a ordem das unidades.',
+          variant: 'destructive',
+        })
+      } finally {
+        setIsReordering(false)
+      }
     }
   }
 
@@ -55,7 +90,9 @@ export function CompaniesTab() {
             <Building2 className="w-5 h-5 text-orange-500" />
             Gestão de Unidades
           </h3>
-          <p className="text-sm text-muted-foreground">Gerencie as empresas e filiais do sistema</p>
+          <p className="text-sm text-muted-foreground">
+            Gerencie as empresas e defina a ordem de exibição.
+          </p>
         </div>
         <Button
           onClick={handleAdd}
@@ -65,7 +102,12 @@ export function CompaniesTab() {
         </Button>
       </div>
 
-      <div className="bg-white dark:bg-zinc-900 rounded-lg border border-slate-200 dark:border-zinc-800 overflow-hidden shadow-sm">
+      <div className="bg-white dark:bg-zinc-900 rounded-lg border border-slate-200 dark:border-zinc-800 overflow-hidden shadow-sm relative">
+        {isReordering && (
+          <div className="absolute inset-0 z-10 bg-white/50 dark:bg-zinc-900/50 flex items-center justify-center backdrop-blur-[1px]">
+            <div className="w-8 h-8 border-4 border-orange-500 border-t-transparent rounded-full animate-spin"></div>
+          </div>
+        )}
         <Table>
           <TableHeader className="bg-slate-50 dark:bg-zinc-950">
             <TableRow>
@@ -129,7 +171,7 @@ export function CompaniesTab() {
                         variant="ghost"
                         size="icon"
                         onClick={() => handleMoveUp(index)}
-                        disabled={index === 0}
+                        disabled={index === 0 || isReordering}
                         className="hover:text-orange-500 hover:bg-orange-50 dark:hover:bg-orange-900/30 h-8 w-8"
                         title="Mover para cima"
                       >
@@ -139,7 +181,7 @@ export function CompaniesTab() {
                         variant="ghost"
                         size="icon"
                         onClick={() => handleMoveDown(index)}
-                        disabled={index === units.length - 1}
+                        disabled={index === units.length - 1 || isReordering}
                         className="hover:text-orange-500 hover:bg-orange-50 dark:hover:bg-orange-900/30 h-8 w-8"
                         title="Mover para baixo"
                       >
@@ -150,6 +192,7 @@ export function CompaniesTab() {
                         variant="ghost"
                         size="icon"
                         onClick={() => handleEdit(unit)}
+                        disabled={isReordering}
                         className="hover:text-orange-500 hover:bg-orange-50 dark:hover:bg-orange-900/30 h-8 w-8"
                         title="Editar"
                       >
@@ -159,6 +202,7 @@ export function CompaniesTab() {
                         variant="ghost"
                         size="icon"
                         onClick={() => handleDelete(unit.id)}
+                        disabled={isReordering}
                         className="hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/30 h-8 w-8"
                         title="Excluir"
                       >

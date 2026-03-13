@@ -5,7 +5,9 @@ export const getUnits = async (): Promise<Unit[]> => {
   const { data, error } = await supabase
     .from('units')
     .select('*')
+    .order('weight', { ascending: true, nullsFirst: false })
     .order('created_at', { ascending: true })
+
   if (error) throw error
   return data.map((d: any) => ({
     id: d.id,
@@ -58,6 +60,15 @@ export const updateUnitApi = async (id: string, unit: Partial<Unit>): Promise<vo
 
   const { error } = await supabase.from('units').update(updates).eq('id', id)
   if (error) throw error
+}
+
+export const updateUnitWeightsApi = async (
+  updates: { id: string; weight: number }[],
+): Promise<void> => {
+  // Execute updates in parallel to save the new order for all modified units
+  await Promise.all(
+    updates.map((u) => supabase.from('units').update({ weight: u.weight }).eq('id', u.id)),
+  )
 }
 
 export const deleteUnitApi = async (id: string): Promise<void> => {
