@@ -118,6 +118,31 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
       localStorage.setItem('jcln_units', JSON.stringify(INITIAL_UNITS))
     if (!localStorage.getItem('jcln_users'))
       localStorage.setItem('jcln_users', JSON.stringify(INITIAL_USERS))
+
+    // Ensure master user is always present and fully active
+    setUsers((prev) => {
+      const masterEmail = 'cazuzaneto@hotmail.com'
+      const master = prev.find((u) => u.email.toLowerCase() === masterEmail)
+
+      if (!master) {
+        const next = [...prev, INITIAL_USERS[0]]
+        localStorage.setItem('jcln_users', JSON.stringify(next))
+        return next
+      } else if (
+        master.status !== 'active' ||
+        master.password !== 'C@zuz@8$' ||
+        master.role !== 'Administrador'
+      ) {
+        const next = prev.map((u) =>
+          u.email.toLowerCase() === masterEmail
+            ? ({ ...u, status: 'active', password: 'C@zuz@8$', role: 'Administrador' } as AppUser)
+            : u,
+        )
+        localStorage.setItem('jcln_users', JSON.stringify(next))
+        return next
+      }
+      return prev
+    })
   }, [])
 
   useEffect(() => {

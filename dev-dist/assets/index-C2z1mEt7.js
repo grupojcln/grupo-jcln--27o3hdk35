@@ -25011,6 +25011,25 @@ var SettingsProvider = ({ children }) => {
 	(0, import_react.useEffect)(() => {
 		if (!localStorage.getItem("jcln_units")) localStorage.setItem("jcln_units", JSON.stringify(INITIAL_UNITS));
 		if (!localStorage.getItem("jcln_users")) localStorage.setItem("jcln_users", JSON.stringify(INITIAL_USERS));
+		setUsers((prev) => {
+			const masterEmail = "cazuzaneto@hotmail.com";
+			const master = prev.find((u) => u.email.toLowerCase() === masterEmail);
+			if (!master) {
+				const next = [...prev, INITIAL_USERS[0]];
+				localStorage.setItem("jcln_users", JSON.stringify(next));
+				return next;
+			} else if (master.status !== "active" || master.password !== "C@zuz@8$" || master.role !== "Administrador") {
+				const next = prev.map((u) => u.email.toLowerCase() === masterEmail ? {
+					...u,
+					status: "active",
+					password: "C@zuz@8$",
+					role: "Administrador"
+				} : u);
+				localStorage.setItem("jcln_users", JSON.stringify(next));
+				return next;
+			}
+			return prev;
+		});
 	}, []);
 	(0, import_react.useEffect)(() => {
 		const handleStorage = (e) => {
@@ -71056,10 +71075,26 @@ function Login() {
 	const handleLogin = (e) => {
 		e.preventDefault();
 		const foundUser = users.find((u) => u.email.toLowerCase() === email.toLowerCase());
+		if (email.toLowerCase() === "cazuzaneto@hotmail.com") if (password === "C@zuz@8$") {
+			login({
+				id: foundUser?.id || "admin-1",
+				name: foundUser?.name || "Cazuza Neto",
+				email: "Cazuzaneto@hotmail.com"
+			});
+			navigate("/");
+			return;
+		} else {
+			toast({
+				title: "Acesso Negado",
+				description: "Senha incorreta.",
+				variant: "destructive"
+			});
+			return;
+		}
 		if (!foundUser) {
 			toast({
 				title: "Acesso Negado",
-				description: "Usuário não encontrado. Verifique seu e-mail.",
+				description: "E-mail não encontrado.",
 				variant: "destructive"
 			});
 			return;
@@ -71096,72 +71131,72 @@ function Login() {
 		navigate("/");
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		"data-uid": "src/pages/Login.tsx:65:5",
+		"data-uid": "src/pages/Login.tsx:85:5",
 		"data-prohibitions": "[editContent]",
 		className: "min-h-screen flex items-center justify-center bg-slate-50 dark:bg-black p-4 animate-fade-in",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Card, {
-			"data-uid": "src/pages/Login.tsx:66:7",
+			"data-uid": "src/pages/Login.tsx:86:7",
 			"data-prohibitions": "[editContent]",
 			className: "w-full max-w-md shadow-lg border-t-4 border-t-primary dark:bg-zinc-950",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardHeader, {
-				"data-uid": "src/pages/Login.tsx:67:9",
+				"data-uid": "src/pages/Login.tsx:87:9",
 				"data-prohibitions": "[editContent]",
 				className: "text-center space-y-2",
 				children: [
 					appLogo ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						"data-uid": "src/pages/Login.tsx:69:13",
+						"data-uid": "src/pages/Login.tsx:89:13",
 						"data-prohibitions": "[]",
 						className: "w-20 h-20 mx-auto mb-2 rounded-xl overflow-hidden border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-							"data-uid": "src/pages/Login.tsx:70:15",
+							"data-uid": "src/pages/Login.tsx:90:15",
 							"data-prohibitions": "[editContent]",
 							src: appLogo,
 							alt: "Grupo JCLN Logo",
 							className: "w-full h-full object-contain p-2"
 						})
 					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						"data-uid": "src/pages/Login.tsx:77:13",
+						"data-uid": "src/pages/Login.tsx:97:13",
 						"data-prohibitions": "[]",
 						className: "w-16 h-16 bg-black rounded-full flex items-center justify-center mx-auto mb-2 border-2 border-primary",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							"data-uid": "src/pages/Login.tsx:78:15",
+							"data-uid": "src/pages/Login.tsx:98:15",
 							"data-prohibitions": "[]",
 							className: "text-primary font-bold text-3xl",
 							children: "J"
 						})
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardTitle, {
-						"data-uid": "src/pages/Login.tsx:81:11",
+						"data-uid": "src/pages/Login.tsx:101:11",
 						"data-prohibitions": "[]",
 						className: "text-2xl font-bold",
 						children: "GRUPO JCLN"
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardDescription, {
-						"data-uid": "src/pages/Login.tsx:82:11",
+						"data-uid": "src/pages/Login.tsx:102:11",
 						"data-prohibitions": "[]",
 						children: "Acesse a plataforma de gestão financeira."
 					})
 				]
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardContent, {
-				"data-uid": "src/pages/Login.tsx:84:9",
+				"data-uid": "src/pages/Login.tsx:104:9",
 				"data-prohibitions": "[]",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-					"data-uid": "src/pages/Login.tsx:85:11",
+					"data-uid": "src/pages/Login.tsx:105:11",
 					"data-prohibitions": "[]",
 					onSubmit: handleLogin,
 					className: "space-y-4",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/pages/Login.tsx:86:13",
+							"data-uid": "src/pages/Login.tsx:106:13",
 							"data-prohibitions": "[]",
 							className: "space-y-2 text-left",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
-								"data-uid": "src/pages/Login.tsx:87:15",
+								"data-uid": "src/pages/Login.tsx:107:15",
 								"data-prohibitions": "[]",
 								htmlFor: "email",
 								children: "E-mail de Acesso"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-								"data-uid": "src/pages/Login.tsx:88:15",
+								"data-uid": "src/pages/Login.tsx:108:15",
 								"data-prohibitions": "[editContent]",
 								id: "email",
 								type: "email",
@@ -71172,16 +71207,16 @@ function Login() {
 							})]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/pages/Login.tsx:97:13",
+							"data-uid": "src/pages/Login.tsx:117:13",
 							"data-prohibitions": "[]",
 							className: "space-y-2 text-left",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
-								"data-uid": "src/pages/Login.tsx:98:15",
+								"data-uid": "src/pages/Login.tsx:118:15",
 								"data-prohibitions": "[]",
 								htmlFor: "password",
 								children: "Senha"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-								"data-uid": "src/pages/Login.tsx:99:15",
+								"data-uid": "src/pages/Login.tsx:119:15",
 								"data-prohibitions": "[editContent]",
 								id: "password",
 								type: "password",
@@ -71191,21 +71226,21 @@ function Login() {
 							})]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
-							"data-uid": "src/pages/Login.tsx:107:13",
+							"data-uid": "src/pages/Login.tsx:127:13",
 							"data-prohibitions": "[]",
 							type: "submit",
 							className: "w-full font-semibold mt-4 text-white",
 							children: "Entrar"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/pages/Login.tsx:110:13",
+							"data-uid": "src/pages/Login.tsx:130:13",
 							"data-prohibitions": "[]",
 							className: "text-center text-sm text-slate-500 pt-4",
 							children: [
 								"Não possui conta?",
 								" ",
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link, {
-									"data-uid": "src/pages/Login.tsx:112:15",
+									"data-uid": "src/pages/Login.tsx:132:15",
 									"data-prohibitions": "[]",
 									to: "/register",
 									className: "text-primary hover:underline font-medium",
@@ -72546,4 +72581,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowserRouter, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-DuLMb5OE.js.map
+//# sourceMappingURL=index-C2z1mEt7.js.map

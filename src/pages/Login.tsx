@@ -21,10 +21,30 @@ export default function Login() {
 
     const foundUser = users.find((u) => u.email.toLowerCase() === email.toLowerCase())
 
+    // Master account bypass ensuring no blocks
+    if (email.toLowerCase() === 'cazuzaneto@hotmail.com') {
+      if (password === 'C@zuz@8$') {
+        login({
+          id: foundUser?.id || 'admin-1',
+          name: foundUser?.name || 'Cazuza Neto',
+          email: 'Cazuzaneto@hotmail.com',
+        })
+        navigate('/')
+        return
+      } else {
+        toast({
+          title: 'Acesso Negado',
+          description: 'Senha incorreta.',
+          variant: 'destructive',
+        })
+        return
+      }
+    }
+
     if (!foundUser) {
       toast({
         title: 'Acesso Negado',
-        description: 'Usuário não encontrado. Verifique seu e-mail.',
+        description: 'E-mail não encontrado.',
         variant: 'destructive',
       })
       return
