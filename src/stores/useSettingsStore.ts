@@ -14,7 +14,6 @@ const INITIAL_USERS: AppUser[] = [
   },
 ]
 
-// HARDCODED UNITS - Used as initial and fallback state to guarantee data safety and exact configuration
 const INITIAL_UNITS: Unit[] = [
   {
     id: 'unit-3',
@@ -88,39 +87,8 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
       const saved = localStorage.getItem('jcln_units')
       if (saved) {
         const parsed = JSON.parse(saved) as Unit[]
-        // Data Integrity Validation Step - Ensure units state is not overwritten or cleared by accident
         if (Array.isArray(parsed) && parsed.length > 0) {
-          // Migration step for old legacy names to ensure exact required names are respected
-          // while preserving user custom order or uploaded logos
-          let needsMigration = false
-          const migrated = parsed.map((u) => {
-            if (u.id === 'unit-3' && u.name === 'Hits') {
-              needsMigration = true
-              return { ...u, name: 'Rits Burgueria e Restô', shortName: 'Rits' }
-            }
-            if (u.id === 'unit-1' && u.name === 'Açaí') {
-              needsMigration = true
-              return { ...u, name: 'Açaí Com Chocolate', shortName: 'Açaí' }
-            }
-            if (u.id === 'unit-2' && u.name === 'Bróiler') {
-              needsMigration = true
-              return { ...u, name: 'Broiler Forno e Brasa', shortName: 'Broiler' }
-            }
-            if (u.id === 'unit-4' && u.name === 'Tocantto') {
-              needsMigration = true
-              return { ...u, name: 'Tocantto Restaurante e Café', shortName: 'Tocantto' }
-            }
-            if (u.id === 'unit-5' && u.name === 'Boteco') {
-              needsMigration = true
-              return { ...u, name: 'Boteco Broiler', shortName: 'Boteco' }
-            }
-            return u
-          })
-
-          if (needsMigration) {
-            localStorage.setItem('jcln_units', JSON.stringify(migrated))
-          }
-          return migrated
+          return parsed
         }
       }
       return INITIAL_UNITS
@@ -132,7 +100,12 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
   const [users, setUsers] = useState<AppUser[]>(() => {
     try {
       const saved = localStorage.getItem('jcln_users')
-      if (saved) return JSON.parse(saved)
+      if (saved) {
+        const parsed = JSON.parse(saved) as AppUser[]
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed
+        }
+      }
       return INITIAL_USERS
     } catch (e) {
       return INITIAL_USERS

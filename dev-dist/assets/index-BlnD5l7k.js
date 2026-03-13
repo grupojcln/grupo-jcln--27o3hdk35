@@ -24986,54 +24986,7 @@ var SettingsProvider = ({ children }) => {
 			const saved = localStorage.getItem("jcln_units");
 			if (saved) {
 				const parsed = JSON.parse(saved);
-				if (Array.isArray(parsed) && parsed.length > 0) {
-					let needsMigration = false;
-					const migrated = parsed.map((u) => {
-						if (u.id === "unit-3" && u.name === "Hits") {
-							needsMigration = true;
-							return {
-								...u,
-								name: "Rits Burgueria e Restô",
-								shortName: "Rits"
-							};
-						}
-						if (u.id === "unit-1" && u.name === "Açaí") {
-							needsMigration = true;
-							return {
-								...u,
-								name: "Açaí Com Chocolate",
-								shortName: "Açaí"
-							};
-						}
-						if (u.id === "unit-2" && u.name === "Bróiler") {
-							needsMigration = true;
-							return {
-								...u,
-								name: "Broiler Forno e Brasa",
-								shortName: "Broiler"
-							};
-						}
-						if (u.id === "unit-4" && u.name === "Tocantto") {
-							needsMigration = true;
-							return {
-								...u,
-								name: "Tocantto Restaurante e Café",
-								shortName: "Tocantto"
-							};
-						}
-						if (u.id === "unit-5" && u.name === "Boteco") {
-							needsMigration = true;
-							return {
-								...u,
-								name: "Boteco Broiler",
-								shortName: "Boteco"
-							};
-						}
-						return u;
-					});
-					if (needsMigration) localStorage.setItem("jcln_units", JSON.stringify(migrated));
-					return migrated;
-				}
+				if (Array.isArray(parsed) && parsed.length > 0) return parsed;
 			}
 			return INITIAL_UNITS;
 		} catch (e) {
@@ -25043,7 +24996,10 @@ var SettingsProvider = ({ children }) => {
 	const [users, setUsers] = (0, import_react.useState)(() => {
 		try {
 			const saved = localStorage.getItem("jcln_users");
-			if (saved) return JSON.parse(saved);
+			if (saved) {
+				const parsed = JSON.parse(saved);
+				if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+			}
 			return INITIAL_USERS;
 		} catch (e) {
 			return INITIAL_USERS;
@@ -72117,4 +72073,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowserRouter, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-BDSG9Y6z.js.map
+//# sourceMappingURL=index-BlnD5l7k.js.map
