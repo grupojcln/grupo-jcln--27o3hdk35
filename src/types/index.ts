@@ -18,7 +18,8 @@ export interface Unit {
   name: string
   shortName: string
   color: string
-  logo: string
+  logo_url: string
+  logo_versao: string
 }
 
 export interface UnitStats {

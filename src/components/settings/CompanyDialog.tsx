@@ -6,6 +6,8 @@ import { Label } from '@/components/ui/label'
 import useSettingsStore from '@/stores/useSettingsStore'
 import { Unit } from '@/types'
 import { Image as ImageIcon, X } from 'lucide-react'
+import { uploadFileToCloud } from '@/lib/cloudStorage'
+import { CloudImage } from '@/components/ui/cloud-image'
 
 export function CompanyDialog({
   open,
@@ -19,32 +21,57 @@ export function CompanyDialog({
   const { addUnit, updateUnit } = useSettingsStore()
   const [name, setName] = useState('')
   const [shortName, setShortName] = useState('')
-  const [logo, setLogo] = useState('')
+  const [logoUrl, setLogoUrl] = useState('')
+  const [logoVersao, setLogoVersao] = useState('')
   const [color, setColor] = useState('bg-orange-500')
   const [isSaving, setIsSaving] = useState(false)
+  const [selectedFile, setSelectedFile] = useState<File | null>(null)
+  const [previewUrl, setPreviewUrl] = useState<string>('')
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     if (unitToEdit) {
       setName(unitToEdit.name)
       setShortName(unitToEdit.shortName)
-      setLogo(unitToEdit.logo)
+      setLogoUrl(unitToEdit.logo_url || '')
+      setLogoVersao(unitToEdit.logo_versao || '')
       setColor(unitToEdit.color)
     } else {
       setName('')
       setShortName('')
-      setLogo('')
+      setLogoUrl('')
+      setLogoVersao('')
       setColor('bg-orange-500')
     }
+    setSelectedFile(null)
+    setPreviewUrl('')
   }, [unitToEdit, open])
 
   const handleSave = async () => {
     setIsSaving(true)
     try {
+      let finalUrl = logoUrl
+      let finalVersao = logoVersao
+
+      if (selectedFile) {
+        finalUrl = await uploadFileToCloud(selectedFile, name)
+        finalVersao = new Date().toISOString()
+      } else if (!logoUrl && unitToEdit?.logo_url) {
+        finalVersao = new Date().toISOString()
+      }
+
+      const unitData = {
+        name,
+        shortName,
+        color,
+        logo_url: finalUrl,
+        logo_versao: finalVersao || new Date().toISOString(),
+      }
+
       if (unitToEdit) {
-        await updateUnit(unitToEdit.id, { name, shortName, logo, color })
+        await updateUnit(unitToEdit.id, unitData)
       } else {
-        await addUnit({ name, shortName, logo, color })
+        await addUnit(unitData)
       }
       onOpenChange(false)
     } finally {
@@ -88,10 +115,22 @@ export function CompanyDialog({
           const ctx = canvas.getContext('2d')
           if (ctx) {
             ctx.drawImage(img, 0, 0, width, height)
-            const optimizedBase64 = canvas.toDataURL('image/webp', 0.8)
-            setLogo(optimizedBase64)
+            canvas.toBlob(
+              (blob) => {
+                if (blob) {
+                  const newFile = new File([blob], file.name.replace(/\.[^/.]+$/, '.webp'), {
+                    type: 'image/webp',
+                  })
+                  setSelectedFile(newFile)
+                  setPreviewUrl(URL.createObjectURL(blob))
+                }
+              },
+              'image/webp',
+              0.8,
+            )
           } else {
-            setLogo(reader.result as string)
+            setSelectedFile(file)
+            setPreviewUrl(URL.createObjectURL(file))
           }
         }
         img.src = reader.result as string
@@ -101,7 +140,10 @@ export function CompanyDialog({
   }
 
   const handleRemoveLogo = () => {
-    setLogo('')
+    setLogoUrl('')
+    setLogoVersao(new Date().toISOString())
+    setSelectedFile(null)
+    setPreviewUrl('')
     if (fileInputRef.current) fileInputRef.current.value = ''
   }
 
@@ -131,11 +173,24 @@ export function CompanyDialog({
             />
           </div>
           <div className="space-y-2">
-            <Label>Logomarca</Label>
+            <Label>Logomarca na Nuvem</Label>
             <div className="flex items-center gap-4">
-              {logo ? (
+              {previewUrl || logoUrl ? (
                 <div className="w-16 h-16 rounded-md border border-slate-200 overflow-hidden bg-white flex-shrink-0 relative group">
-                  <img src={logo} alt="Preview" className="w-full h-full object-contain p-1" />
+                  {previewUrl ? (
+                    <img
+                      src={previewUrl}
+                      alt="Preview"
+                      className="w-full h-full object-contain p-1"
+                    />
+                  ) : (
+                    <CloudImage
+                      src={logoUrl}
+                      version={logoVersao}
+                      fallbackText={shortName}
+                      className="w-full h-full object-contain p-1"
+                    />
+                  )}
                   <button
                     type="button"
                     onClick={handleRemoveLogo}
@@ -159,7 +214,7 @@ export function CompanyDialog({
                   className="cursor-pointer file:cursor-pointer file:bg-orange-50 file:text-orange-600 file:border-0 file:rounded-md file:px-3 file:py-1 file:mr-3 file:font-medium hover:file:bg-orange-100 dark:file:bg-orange-950/30 dark:file:text-orange-400 dark:hover:file:bg-orange-900/50"
                 />
                 <p className="text-xs text-muted-foreground mt-1.5">
-                  Formatos: PNG, JPG, WEBP. Tamanho máx: 5MB. Sincronizado na nuvem.
+                  Formatos: PNG, JPG, WEBP. Tamanho máx: 5MB. Sincronizado automaticamente.
                 </p>
               </div>
             </div>

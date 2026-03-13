@@ -4,6 +4,7 @@ import { Wallet } from 'lucide-react'
 import useFinanceStore from '@/stores/useFinanceStore'
 import useSettingsStore from '@/stores/useSettingsStore'
 import { formatCurrency } from '@/lib/format'
+import { CloudImage } from '@/components/ui/cloud-image'
 
 export function AppHeader() {
   const location = useLocation()
@@ -28,11 +29,15 @@ export function AppHeader() {
 
         <div className="hidden sm:flex items-center gap-3 border-r pr-4 mr-1 dark:border-zinc-800">
           {appLogo ? (
-            <div className="w-8 h-8 rounded-md overflow-hidden flex items-center justify-center border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-sm">
-              <img src={appLogo} alt="Logo" className="w-full h-full object-contain p-1" />
+            <div className="w-8 h-8 rounded-md overflow-hidden flex items-center justify-center border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-sm shrink-0">
+              <CloudImage
+                src={appLogo}
+                fallbackText="J"
+                className="w-full h-full object-contain p-1"
+              />
             </div>
           ) : (
-            <div className="w-8 h-8 rounded-md bg-black flex items-center justify-center text-orange-500 border border-orange-500 font-bold">
+            <div className="w-8 h-8 rounded-md bg-black flex items-center justify-center text-orange-500 border border-orange-500 font-bold shrink-0">
               J
             </div>
           )}

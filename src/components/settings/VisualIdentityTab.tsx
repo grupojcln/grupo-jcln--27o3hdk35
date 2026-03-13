@@ -3,8 +3,10 @@ import { Button } from '@/components/ui/button'
 import { Upload, Trash2, Image as ImageIcon } from 'lucide-react'
 import useSettingsStore from '@/stores/useSettingsStore'
 import { Label } from '@/components/ui/label'
+import { uploadFileToCloud } from '@/lib/cloudStorage'
+import { CloudImage } from '@/components/ui/cloud-image'
 
-const resizeImage = (file: File, maxWidth: number, maxHeight: number): Promise<string> => {
+const resizeImageToBlob = (file: File, maxWidth: number, maxHeight: number): Promise<Blob> => {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
     reader.readAsDataURL(file)
@@ -33,7 +35,15 @@ const resizeImage = (file: File, maxWidth: number, maxHeight: number): Promise<s
 
         const ctx = canvas.getContext('2d')
         ctx?.drawImage(img, 0, 0, width, height)
-        resolve(canvas.toDataURL('image/webp', 0.8))
+
+        canvas.toBlob(
+          (blob) => {
+            if (blob) resolve(blob)
+            else reject(new Error('Canvas to Blob failed'))
+          },
+          'image/webp',
+          0.8,
+        )
       }
       img.onerror = (error) => reject(error)
     }
@@ -51,10 +61,13 @@ export function VisualIdentityTab() {
     if (file) {
       try {
         setIsUploading(true)
-        const resized = await resizeImage(file, 512, 512)
-        await setAppLogo(resized)
+        const resizedBlob = await resizeImageToBlob(file, 512, 512)
+        const url = await uploadFileToCloud(resizedBlob, 'app_logo')
+
+        // Save the stable cloud url with cache bust parameter directly
+        await setAppLogo(`${url}?v=${Date.now()}`)
       } catch (error) {
-        console.error('Error resizing image', error)
+        console.error('Error uploading image', error)
       } finally {
         setIsUploading(false)
       }
@@ -80,15 +93,15 @@ export function VisualIdentityTab() {
             <Label>Logo do Sistema na Nuvem</Label>
             <p className="text-sm text-muted-foreground">
               Faça o upload da logomarca que será exibida para todos os usuários em todos os
-              dispositivos.
+              dispositivos através do armazenamento nuvem.
             </p>
 
             <div className="flex items-center gap-6 mt-2">
               <div className="w-24 h-24 rounded-lg border-2 border-dashed border-slate-300 dark:border-zinc-700 flex items-center justify-center bg-slate-50 dark:bg-zinc-800/50 overflow-hidden relative group shrink-0">
                 {appLogo ? (
-                  <img
+                  <CloudImage
                     src={appLogo}
-                    alt="Logo do Sistema"
+                    fallbackText="J"
                     className="w-full h-full object-contain p-2"
                   />
                 ) : (

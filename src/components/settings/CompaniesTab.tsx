@@ -12,6 +12,7 @@ import { Edit2, Trash2, Plus, Building2, ArrowUp, ArrowDown } from 'lucide-react
 import useSettingsStore from '@/stores/useSettingsStore'
 import { CompanyDialog } from './CompanyDialog'
 import { Unit } from '@/types'
+import { CloudImage } from '@/components/ui/cloud-image'
 
 export function CompaniesTab() {
   const { units, deleteUnit, reorderUnits } = useSettingsStore()
@@ -108,17 +109,12 @@ export function CompaniesTab() {
                 >
                   <TableCell>
                     <div className="w-10 h-10 rounded-md bg-white border border-slate-200 flex items-center justify-center p-1 shadow-sm overflow-hidden">
-                      {unit.logo ? (
-                        <img
-                          src={unit.logo}
-                          alt={unit.name}
-                          className="w-full h-full object-contain"
-                        />
-                      ) : (
-                        <span className="font-bold text-slate-400 text-lg">
-                          {unit.shortName.charAt(0)}
-                        </span>
-                      )}
+                      <CloudImage
+                        src={unit.logo_url}
+                        version={unit.logo_versao}
+                        fallbackText={unit.shortName}
+                        className="w-full h-full object-contain"
+                      />
                     </div>
                   </TableCell>
                   <TableCell className="font-medium text-slate-900 dark:text-slate-100">

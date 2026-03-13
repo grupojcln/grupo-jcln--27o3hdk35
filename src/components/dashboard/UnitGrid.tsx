@@ -6,6 +6,7 @@ import useFinanceStore from '@/stores/useFinanceStore'
 import useSettingsStore from '@/stores/useSettingsStore'
 import { formatCurrency, cnStatus } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import { CloudImage } from '@/components/ui/cloud-image'
 
 export function UnitGrid() {
   const { getUnitStats } = useFinanceStore()
@@ -42,13 +43,12 @@ export function UnitGrid() {
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-base font-bold flex items-center gap-3">
                 <div className="w-10 h-10 rounded-md bg-white border border-slate-200 dark:border-zinc-700 flex items-center justify-center p-1 shadow-sm overflow-hidden pointer-events-none shrink-0">
-                  {unit.logo ? (
-                    <img src={unit.logo} alt={unit.name} className="w-full h-full object-contain" />
-                  ) : (
-                    <span className="font-bold text-slate-400 text-lg">
-                      {unit.shortName.charAt(0)}
-                    </span>
-                  )}
+                  <CloudImage
+                    src={unit.logo_url}
+                    version={unit.logo_versao}
+                    fallbackText={unit.shortName}
+                    className="w-full h-full object-contain"
+                  />
                 </div>
                 <span className="truncate">{unit.name}</span>
               </CardTitle>
