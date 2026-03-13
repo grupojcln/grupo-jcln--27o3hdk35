@@ -19241,6 +19241,27 @@ var FileText = createLucideIcon("file-text", [
 		key: "z1uh3a"
 	}]
 ]);
+var Image = createLucideIcon("image", [
+	["rect", {
+		width: "18",
+		height: "18",
+		x: "3",
+		y: "3",
+		rx: "2",
+		ry: "2",
+		key: "1m3agn"
+	}],
+	["circle", {
+		cx: "9",
+		cy: "9",
+		r: "2",
+		key: "af1f0g"
+	}],
+	["path", {
+		d: "m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21",
+		key: "1xmnt7"
+	}]
+]);
 var LayoutDashboard = createLucideIcon("layout-dashboard", [
 	["rect", {
 		width: "7",
@@ -66642,6 +66663,7 @@ function CompanyDialog({ open, onOpenChange, unitToEdit }) {
 	const [shortName, setShortName] = (0, import_react.useState)("");
 	const [logo, setLogo] = (0, import_react.useState)("");
 	const [color, setColor] = (0, import_react.useState)("bg-orange-500");
+	const fileInputRef = (0, import_react.useRef)(null);
 	(0, import_react.useEffect)(() => {
 		if (unitToEdit) {
 			setName(unitToEdit.name);
@@ -66670,39 +66692,58 @@ function CompanyDialog({ open, onOpenChange, unitToEdit }) {
 		});
 		onOpenChange(false);
 	};
+	const handleFileChange = (e) => {
+		const file = e.target.files?.[0];
+		if (file) {
+			if (file.size > 2 * 1024 * 1024) {
+				alert("O arquivo deve ter no máximo 2MB.");
+				if (fileInputRef.current) fileInputRef.current.value = "";
+				return;
+			}
+			const reader = new FileReader();
+			reader.onloadend = () => {
+				setLogo(reader.result);
+			};
+			reader.readAsDataURL(file);
+		}
+	};
+	const handleRemoveLogo = () => {
+		setLogo("");
+		if (fileInputRef.current) fileInputRef.current.value = "";
+	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, {
-		"data-uid": "src/components/settings/CompanyDialog.tsx:48:5",
+		"data-uid": "src/components/settings/CompanyDialog.tsx:71:5",
 		"data-prohibitions": "[editContent]",
 		open,
 		onOpenChange,
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogContent, {
-			"data-uid": "src/components/settings/CompanyDialog.tsx:49:7",
+			"data-uid": "src/components/settings/CompanyDialog.tsx:72:7",
 			"data-prohibitions": "[editContent]",
 			className: "border-t-4 border-t-orange-500",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogHeader, {
-				"data-uid": "src/components/settings/CompanyDialog.tsx:50:9",
+				"data-uid": "src/components/settings/CompanyDialog.tsx:73:9",
 				"data-prohibitions": "[editContent]",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogTitle, {
-					"data-uid": "src/components/settings/CompanyDialog.tsx:51:11",
+					"data-uid": "src/components/settings/CompanyDialog.tsx:74:11",
 					"data-prohibitions": "[editContent]",
 					className: "text-xl font-bold text-black dark:text-white",
 					children: unitToEdit ? "Editar Empresa" : "Nova Empresa"
 				})
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				"data-uid": "src/components/settings/CompanyDialog.tsx:55:9",
-				"data-prohibitions": "[]",
+				"data-uid": "src/components/settings/CompanyDialog.tsx:78:9",
+				"data-prohibitions": "[editContent]",
 				className: "space-y-4 py-4",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						"data-uid": "src/components/settings/CompanyDialog.tsx:56:11",
+						"data-uid": "src/components/settings/CompanyDialog.tsx:79:11",
 						"data-prohibitions": "[]",
 						className: "space-y-2",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
-							"data-uid": "src/components/settings/CompanyDialog.tsx:57:13",
+							"data-uid": "src/components/settings/CompanyDialog.tsx:80:13",
 							"data-prohibitions": "[]",
 							children: "Nome da Empresa"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-							"data-uid": "src/components/settings/CompanyDialog.tsx:58:13",
+							"data-uid": "src/components/settings/CompanyDialog.tsx:81:13",
 							"data-prohibitions": "[editContent]",
 							value: name,
 							onChange: (e) => setName(e.target.value),
@@ -66710,15 +66751,15 @@ function CompanyDialog({ open, onOpenChange, unitToEdit }) {
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						"data-uid": "src/components/settings/CompanyDialog.tsx:64:11",
+						"data-uid": "src/components/settings/CompanyDialog.tsx:87:11",
 						"data-prohibitions": "[]",
 						className: "space-y-2",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
-							"data-uid": "src/components/settings/CompanyDialog.tsx:65:13",
+							"data-uid": "src/components/settings/CompanyDialog.tsx:88:13",
 							"data-prohibitions": "[]",
 							children: "Sigla / Nome Curto"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-							"data-uid": "src/components/settings/CompanyDialog.tsx:66:13",
+							"data-uid": "src/components/settings/CompanyDialog.tsx:89:13",
 							"data-prohibitions": "[editContent]",
 							value: shortName,
 							onChange: (e) => setShortName(e.target.value),
@@ -66726,26 +66767,76 @@ function CompanyDialog({ open, onOpenChange, unitToEdit }) {
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						"data-uid": "src/components/settings/CompanyDialog.tsx:72:11",
-						"data-prohibitions": "[]",
+						"data-uid": "src/components/settings/CompanyDialog.tsx:95:11",
+						"data-prohibitions": "[editContent]",
 						className: "space-y-2",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
-							"data-uid": "src/components/settings/CompanyDialog.tsx:73:13",
+							"data-uid": "src/components/settings/CompanyDialog.tsx:96:13",
 							"data-prohibitions": "[]",
-							children: "URL da Logomarca"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-							"data-uid": "src/components/settings/CompanyDialog.tsx:74:13",
+							children: "Logomarca"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							"data-uid": "src/components/settings/CompanyDialog.tsx:97:13",
 							"data-prohibitions": "[editContent]",
-							value: logo,
-							onChange: (e) => setLogo(e.target.value),
-							placeholder: "https://..."
+							className: "flex items-center gap-4",
+							children: [logo ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								"data-uid": "src/components/settings/CompanyDialog.tsx:99:17",
+								"data-prohibitions": "[]",
+								className: "w-16 h-16 rounded-md border border-slate-200 overflow-hidden bg-white flex-shrink-0 relative group",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+									"data-uid": "src/components/settings/CompanyDialog.tsx:100:19",
+									"data-prohibitions": "[editContent]",
+									src: logo,
+									alt: "Preview",
+									className: "w-full h-full object-contain p-1"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									"data-uid": "src/components/settings/CompanyDialog.tsx:101:19",
+									"data-prohibitions": "[]",
+									type: "button",
+									onClick: handleRemoveLogo,
+									className: "absolute inset-0 bg-black/50 text-white opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity",
+									title: "Remover logo",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, {
+										"data-uid": "src/components/settings/CompanyDialog.tsx:107:21",
+										"data-prohibitions": "[editContent]",
+										className: "w-5 h-5"
+									})
+								})]
+							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								"data-uid": "src/components/settings/CompanyDialog.tsx:111:17",
+								"data-prohibitions": "[]",
+								className: "w-16 h-16 rounded-md border border-dashed border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 flex items-center justify-center flex-shrink-0",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Image, {
+									"data-uid": "src/components/settings/CompanyDialog.tsx:112:19",
+									"data-prohibitions": "[editContent]",
+									className: "w-6 h-6 text-slate-400 dark:text-zinc-500"
+								})
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								"data-uid": "src/components/settings/CompanyDialog.tsx:115:15",
+								"data-prohibitions": "[]",
+								className: "flex-1",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
+									"data-uid": "src/components/settings/CompanyDialog.tsx:116:17",
+									"data-prohibitions": "[editContent]",
+									ref: fileInputRef,
+									type: "file",
+									accept: "image/png, image/jpeg, image/jpg, image/webp",
+									onChange: handleFileChange,
+									className: "cursor-pointer file:cursor-pointer file:bg-orange-50 file:text-orange-600 file:border-0 file:rounded-md file:px-3 file:py-1 file:mr-3 file:font-medium hover:file:bg-orange-100 dark:file:bg-orange-950/30 dark:file:text-orange-400 dark:hover:file:bg-orange-900/50"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									"data-uid": "src/components/settings/CompanyDialog.tsx:123:17",
+									"data-prohibitions": "[]",
+									className: "text-xs text-muted-foreground mt-1.5",
+									children: "Formatos aceitos: PNG, JPG, WEBP. Tamanho máximo: 2MB."
+								})]
+							})]
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
-						"data-uid": "src/components/settings/CompanyDialog.tsx:80:11",
+						"data-uid": "src/components/settings/CompanyDialog.tsx:129:11",
 						"data-prohibitions": "[]",
 						onClick: handleSave,
-						className: "w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold mt-4",
+						disabled: !name || !shortName || !logo,
+						className: "w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold mt-4 disabled:bg-orange-300 dark:disabled:bg-orange-800",
 						children: "Salvar Empresa"
 					})
 				]
@@ -68732,4 +68823,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowserRouter, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-DQYJliH1.js.map
+//# sourceMappingURL=index-DfUc6j0s.js.map

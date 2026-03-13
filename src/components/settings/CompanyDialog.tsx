@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import useSettingsStore from '@/stores/useSettingsStore'
 import { Unit } from '@/types'
+import { Image as ImageIcon, X } from 'lucide-react'
 
 export function CompanyDialog({
   open,
@@ -20,6 +21,7 @@ export function CompanyDialog({
   const [shortName, setShortName] = useState('')
   const [logo, setLogo] = useState('')
   const [color, setColor] = useState('bg-orange-500')
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     if (unitToEdit) {
@@ -42,6 +44,27 @@ export function CompanyDialog({
       addUnit({ name, shortName, logo, color })
     }
     onOpenChange(false)
+  }
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (file) {
+      if (file.size > 2 * 1024 * 1024) {
+        alert('O arquivo deve ter no máximo 2MB.')
+        if (fileInputRef.current) fileInputRef.current.value = ''
+        return
+      }
+      const reader = new FileReader()
+      reader.onloadend = () => {
+        setLogo(reader.result as string)
+      }
+      reader.readAsDataURL(file)
+    }
+  }
+
+  const handleRemoveLogo = () => {
+    setLogo('')
+    if (fileInputRef.current) fileInputRef.current.value = ''
   }
 
   return (
@@ -70,16 +93,43 @@ export function CompanyDialog({
             />
           </div>
           <div className="space-y-2">
-            <Label>URL da Logomarca</Label>
-            <Input
-              value={logo}
-              onChange={(e) => setLogo(e.target.value)}
-              placeholder="https://..."
-            />
+            <Label>Logomarca</Label>
+            <div className="flex items-center gap-4">
+              {logo ? (
+                <div className="w-16 h-16 rounded-md border border-slate-200 overflow-hidden bg-white flex-shrink-0 relative group">
+                  <img src={logo} alt="Preview" className="w-full h-full object-contain p-1" />
+                  <button
+                    type="button"
+                    onClick={handleRemoveLogo}
+                    className="absolute inset-0 bg-black/50 text-white opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity"
+                    title="Remover logo"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+              ) : (
+                <div className="w-16 h-16 rounded-md border border-dashed border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 flex items-center justify-center flex-shrink-0">
+                  <ImageIcon className="w-6 h-6 text-slate-400 dark:text-zinc-500" />
+                </div>
+              )}
+              <div className="flex-1">
+                <Input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/png, image/jpeg, image/jpg, image/webp"
+                  onChange={handleFileChange}
+                  className="cursor-pointer file:cursor-pointer file:bg-orange-50 file:text-orange-600 file:border-0 file:rounded-md file:px-3 file:py-1 file:mr-3 file:font-medium hover:file:bg-orange-100 dark:file:bg-orange-950/30 dark:file:text-orange-400 dark:hover:file:bg-orange-900/50"
+                />
+                <p className="text-xs text-muted-foreground mt-1.5">
+                  Formatos aceitos: PNG, JPG, WEBP. Tamanho máximo: 2MB.
+                </p>
+              </div>
+            </div>
           </div>
           <Button
             onClick={handleSave}
-            className="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold mt-4"
+            disabled={!name || !shortName || !logo}
+            className="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold mt-4 disabled:bg-orange-300 dark:disabled:bg-orange-800"
           >
             Salvar Empresa
           </Button>
