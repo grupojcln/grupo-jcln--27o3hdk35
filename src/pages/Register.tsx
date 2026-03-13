@@ -76,7 +76,7 @@ export default function Register() {
           error.code === 'over_email_send_rate_limit'
         ) {
           errorMessage =
-            'Muitas tentativas de cadastro. Por favor, aguarde alguns minutos antes de tentar novamente.'
+            'Limite de tentativas excedido. Por favor, aguarde alguns minutos antes de tentar novamente ou verifique se já recebeu o e-mail de confirmação.'
         } else if (
           lowerCaseError.includes('already registered') ||
           lowerCaseError.includes('user already exists') ||

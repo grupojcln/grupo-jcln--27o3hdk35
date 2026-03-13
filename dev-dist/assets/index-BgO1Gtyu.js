@@ -83290,7 +83290,7 @@ function Register() {
 			if (error) {
 				let errorMessage = "Ocorreu um erro ao realizar o cadastro. Tente novamente mais tarde.";
 				const lowerCaseError = error.message?.toLowerCase() || "";
-				if (lowerCaseError.includes("rate limit") || lowerCaseError.includes("too many requests") || error.status === 429 || error.code === "too_many_requests" || error.code === "email_rate_limit_exceeded" || error.code === "over_email_send_rate_limit") errorMessage = "Muitas tentativas de cadastro. Por favor, aguarde alguns minutos antes de tentar novamente.";
+				if (lowerCaseError.includes("rate limit") || lowerCaseError.includes("too many requests") || error.status === 429 || error.code === "too_many_requests" || error.code === "email_rate_limit_exceeded" || error.code === "over_email_send_rate_limit") errorMessage = "Limite de tentativas excedido. Por favor, aguarde alguns minutos antes de tentar novamente ou verifique se já recebeu o e-mail de confirmação.";
 				else if (lowerCaseError.includes("already registered") || lowerCaseError.includes("user already exists") || error.code === "user_already_exists") errorMessage = "Este e-mail já está cadastrado no sistema.";
 				toast({
 					title: "Erro de Cadastro",
@@ -84827,4 +84827,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowserRouter, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-CZCC-Y1M.js.map
+//# sourceMappingURL=index-BgO1Gtyu.js.map
