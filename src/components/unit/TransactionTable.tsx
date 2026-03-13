@@ -10,7 +10,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { Button } from '@/components/ui/button'
-import { Trash2, Edit } from 'lucide-react'
+import { Trash2, Edit, ShieldAlert, Lock } from 'lucide-react'
 import useFinanceStore from '@/stores/useFinanceStore'
 import useLogStore from '@/stores/useLogStore'
 import useAuthStore from '@/stores/useAuthStore'
@@ -46,6 +46,7 @@ export function TransactionTable({
   const [term, setTerm] = useState('')
   const [selIds, setSelIds] = useState<Set<string>>(new Set())
   const [editingTx, setEditingTx] = useState<Transaction | null>(null)
+  const [restrictedModalOpen, setRestrictedModalOpen] = useState(false)
 
   const filtered = transactions.filter(
     (t) =>
@@ -57,6 +58,10 @@ export function TransactionTable({
 
   const handleDel = (id: string) => {
     const tx = transactions.find((t) => t.id === id)
+    if (tx?.parentId) {
+      setRestrictedModalOpen(true)
+      return
+    }
     if (confirm('Deseja excluir este registro?')) {
       deleteTransaction(id)
       if (user && tx)
@@ -75,6 +80,14 @@ export function TransactionTable({
     }
   }
 
+  const handleEdit = (tx: Transaction) => {
+    if (tx.parentId) {
+      setRestrictedModalOpen(true)
+      return
+    }
+    setEditingTx(tx)
+  }
+
   const handleBulk = () => {
     deleteTransactions(Array.from(selIds))
     if (user)
@@ -88,16 +101,31 @@ export function TransactionTable({
     toast({ title: 'Excluídos', description: 'Registros removidos.' })
   }
 
-  const toggleAll = (c: boolean | 'indeterminate') =>
-    setSelIds(c === true ? new Set(filtered.map((t) => t.id)) : new Set())
-  const toggleOne = (id: string, c: boolean) =>
+  const toggleAll = (c: boolean | 'indeterminate') => {
+    if (c === true) {
+      const selectable = filtered.filter((t) => !t.parentId)
+      setSelIds(new Set(selectable.map((t) => t.id)))
+    } else {
+      setSelIds(new Set())
+    }
+  }
+
+  const toggleOne = (id: string, c: boolean) => {
+    const tx = transactions.find((t) => t.id === id)
+    if (tx?.parentId && c) {
+      setRestrictedModalOpen(true)
+      return
+    }
     setSelIds((p) => {
       const n = new Set(p)
       if (c) n.add(id)
       else n.delete(id)
       return n
     })
-  const allSel = filtered.length > 0 && selIds.size === filtered.length
+  }
+
+  const selectableCount = filtered.filter((t) => !t.parentId).length
+  const allSel = selectableCount > 0 && selIds.size === selectableCount
   const sum = Array.from(selIds).reduce(
     (a, id) => a + (transactions.find((t) => t.id === id)?.amount || 0),
     0,
@@ -172,7 +200,12 @@ export function TransactionTable({
                   />
                 </TableCell>
                 <TableCell>{formatDate(tx.date)}</TableCell>
-                <TableCell>{tx.description}</TableCell>
+                <TableCell>
+                  <div className="flex items-center gap-2">
+                    {tx.parentId && <Lock className="h-3.5 w-3.5 text-rose-500 shrink-0" />}
+                    {tx.description}
+                  </div>
+                </TableCell>
                 {type === 'expense' && (
                   <TableCell>
                     <div className="flex flex-wrap gap-1">
@@ -198,7 +231,7 @@ export function TransactionTable({
                 </TableCell>
                 <TableCell>
                   <div className="flex justify-end gap-1">
-                    <Button variant="ghost" size="icon" onClick={() => setEditingTx(tx)}>
+                    <Button variant="ghost" size="icon" onClick={() => handleEdit(tx)}>
                       <Edit className="h-4 w-4 text-slate-400" />
                     </Button>
                     <Button variant="ghost" size="icon" onClick={() => handleDel(tx.id)}>
@@ -231,7 +264,10 @@ export function TransactionTable({
                 onCheckedChange={(c) => toggleOne(tx.id, !!c)}
               />
               <div className="flex-1 min-w-0 pr-2">
-                <p className="font-medium text-sm truncate">{tx.description}</p>
+                <div className="flex items-center gap-1.5">
+                  {tx.parentId && <Lock className="h-3 w-3 text-rose-500 shrink-0" />}
+                  <p className="font-medium text-sm truncate">{tx.description}</p>
+                </div>
                 <div className="flex flex-wrap gap-2 mt-1">
                   <span className="text-xs text-slate-500">{formatDate(tx.date)}</span>
                   {type === 'expense' && tx.supplier && (
@@ -263,7 +299,7 @@ export function TransactionTable({
                 <Button
                   variant="ghost"
                   size="icon"
-                  onClick={() => setEditingTx(tx)}
+                  onClick={() => handleEdit(tx)}
                   className="h-6 w-6"
                 >
                   <Edit className="h-3 w-3" />
@@ -299,6 +335,25 @@ export function TransactionTable({
           )}
         </DialogContent>
       </Dialog>
+
+      <AlertDialog open={restrictedModalOpen} onOpenChange={setRestrictedModalOpen}>
+        <AlertDialogContent className="border-rose-500 max-w-md bg-rose-50/50 dark:bg-rose-950/20">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-rose-600 dark:text-rose-500 flex items-center gap-2">
+              <ShieldAlert className="h-5 w-5" />
+              Ação Bloqueada
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-slate-700 dark:text-slate-300 font-medium text-base mt-2">
+              Essa transação só pode ser modificada na tela do escritório
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="bg-rose-600 text-white hover:bg-rose-700 hover:text-white border-0 shadow-sm transition-colors">
+              Entendi
+            </AlertDialogCancel>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }

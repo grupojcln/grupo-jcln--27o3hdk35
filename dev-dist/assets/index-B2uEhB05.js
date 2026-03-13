@@ -19360,6 +19360,18 @@ var LayoutDashboard = createLucideIcon("layout-dashboard", [
 		key: "ldoo1y"
 	}]
 ]);
+var Lock = createLucideIcon("lock", [["rect", {
+	width: "18",
+	height: "11",
+	x: "3",
+	y: "11",
+	rx: "2",
+	ry: "2",
+	key: "1w4ew1"
+}], ["path", {
+	d: "M7 11V7a5 5 0 0 1 10 0v4",
+	key: "fwvmzm"
+}]]);
 var LogOut = createLucideIcon("log-out", [
 	["path", {
 		d: "m16 17 5-5-5-5",
@@ -19405,6 +19417,20 @@ var Settings = createLucideIcon("settings", [["path", {
 	r: "3",
 	key: "1v7zrd"
 }]]);
+var ShieldAlert = createLucideIcon("shield-alert", [
+	["path", {
+		d: "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z",
+		key: "oel41y"
+	}],
+	["path", {
+		d: "M12 8v4",
+		key: "1got3b"
+	}],
+	["path", {
+		d: "M12 16h.01",
+		key: "1drbdi"
+	}]
+]);
 var SquarePen = createLucideIcon("square-pen", [["path", {
 	d: "M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7",
 	key: "1m0v6g"
@@ -63557,9 +63583,14 @@ function TransactionTable({ transactions, type }) {
 	const [term, setTerm] = (0, import_react.useState)("");
 	const [selIds, setSelIds] = (0, import_react.useState)(/* @__PURE__ */ new Set());
 	const [editingTx, setEditingTx] = (0, import_react.useState)(null);
+	const [restrictedModalOpen, setRestrictedModalOpen] = (0, import_react.useState)(false);
 	const filtered = transactions.filter((t) => t.description.toLowerCase().includes(term.toLowerCase()) || t.supplier?.toLowerCase().includes(term.toLowerCase()) || t.origin?.toLowerCase().includes(term.toLowerCase()) || t.amount.toString().includes(term));
 	const handleDel = (id) => {
 		const tx = transactions.find((t) => t.id === id);
+		if (tx?.parentId) {
+			setRestrictedModalOpen(true);
+			return;
+		}
 		if (confirm("Deseja excluir este registro?")) {
 			deleteTransaction(id);
 			if (user && tx) addLog({
@@ -63579,6 +63610,13 @@ function TransactionTable({ transactions, type }) {
 			});
 		}
 	};
+	const handleEdit = (tx) => {
+		if (tx.parentId) {
+			setRestrictedModalOpen(true);
+			return;
+		}
+		setEditingTx(tx);
+	};
 	const handleBulk = () => {
 		deleteTransactions(Array.from(selIds));
 		if (user) addLog({
@@ -63593,74 +63631,86 @@ function TransactionTable({ transactions, type }) {
 			description: "Registros removidos."
 		});
 	};
-	const toggleAll = (c) => setSelIds(c === true ? new Set(filtered.map((t) => t.id)) : /* @__PURE__ */ new Set());
-	const toggleOne = (id, c) => setSelIds((p) => {
-		const n = new Set(p);
-		if (c) n.add(id);
-		else n.delete(id);
-		return n;
-	});
-	const allSel = filtered.length > 0 && selIds.size === filtered.length;
+	const toggleAll = (c) => {
+		if (c === true) {
+			const selectable = filtered.filter((t) => !t.parentId);
+			setSelIds(new Set(selectable.map((t) => t.id)));
+		} else setSelIds(/* @__PURE__ */ new Set());
+	};
+	const toggleOne = (id, c) => {
+		if (transactions.find((t) => t.id === id)?.parentId && c) {
+			setRestrictedModalOpen(true);
+			return;
+		}
+		setSelIds((p) => {
+			const n = new Set(p);
+			if (c) n.add(id);
+			else n.delete(id);
+			return n;
+		});
+	};
+	const selectableCount = filtered.filter((t) => !t.parentId).length;
+	const allSel = selectableCount > 0 && selIds.size === selectableCount;
 	const sum = Array.from(selIds).reduce((a, id) => a + (transactions.find((t) => t.id === id)?.amount || 0), 0);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		"data-uid": "src/components/unit/TransactionTable.tsx:107:5",
+		"data-uid": "src/components/unit/TransactionTable.tsx:135:5",
 		"data-prohibitions": "[editContent]",
 		className: "space-y-4 animate-in fade-in duration-300",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				"data-uid": "src/components/unit/TransactionTable.tsx:108:7",
+				"data-uid": "src/components/unit/TransactionTable.tsx:136:7",
 				"data-prohibitions": "[editContent]",
 				className: "flex flex-col sm:flex-row justify-between gap-4",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-					"data-uid": "src/components/unit/TransactionTable.tsx:109:9",
+					"data-uid": "src/components/unit/TransactionTable.tsx:137:9",
 					"data-prohibitions": "[editContent]",
 					placeholder: "Buscar registro...",
 					value: term,
 					onChange: (e) => setTerm(e.target.value),
 					className: "max-w-xs bg-white dark:bg-slate-900"
 				}), selIds.size > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					"data-uid": "src/components/unit/TransactionTable.tsx:116:11",
+					"data-uid": "src/components/unit/TransactionTable.tsx:144:11",
 					"data-prohibitions": "[editContent]",
 					className: "flex items-center gap-4 bg-slate-50 dark:bg-slate-800 p-2 px-3 rounded-md border w-full sm:w-auto",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-							"data-uid": "src/components/unit/TransactionTable.tsx:117:13",
+							"data-uid": "src/components/unit/TransactionTable.tsx:145:13",
 							"data-prohibitions": "[editContent]",
 							className: "text-sm font-medium",
 							children: [selIds.size, " selecionados"]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-							"data-uid": "src/components/unit/TransactionTable.tsx:118:13",
+							"data-uid": "src/components/unit/TransactionTable.tsx:146:13",
 							"data-prohibitions": "[editContent]",
 							className: `font-bold ${type === "revenue" ? "text-emerald-600" : "text-rose-600"}`,
 							children: [type === "revenue" ? "+" : "-", formatCurrency(sum)]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(AlertDialog, {
-							"data-uid": "src/components/unit/TransactionTable.tsx:124:13",
+							"data-uid": "src/components/unit/TransactionTable.tsx:152:13",
 							"data-prohibitions": "[editContent]",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlertDialogTrigger, {
-								"data-uid": "src/components/unit/TransactionTable.tsx:125:15",
+								"data-uid": "src/components/unit/TransactionTable.tsx:153:15",
 								"data-prohibitions": "[]",
 								asChild: true,
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
-									"data-uid": "src/components/unit/TransactionTable.tsx:126:17",
+									"data-uid": "src/components/unit/TransactionTable.tsx:154:17",
 									"data-prohibitions": "[]",
 									variant: "destructive",
 									size: "sm",
 									children: "Excluir"
 								})
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(AlertDialogContent, {
-								"data-uid": "src/components/unit/TransactionTable.tsx:130:15",
+								"data-uid": "src/components/unit/TransactionTable.tsx:158:15",
 								"data-prohibitions": "[editContent]",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(AlertDialogHeader, {
-									"data-uid": "src/components/unit/TransactionTable.tsx:131:17",
+									"data-uid": "src/components/unit/TransactionTable.tsx:159:17",
 									"data-prohibitions": "[editContent]",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlertDialogTitle, {
-										"data-uid": "src/components/unit/TransactionTable.tsx:132:19",
+										"data-uid": "src/components/unit/TransactionTable.tsx:160:19",
 										"data-prohibitions": "[]",
 										children: "Confirmar"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(AlertDialogDescription, {
-										"data-uid": "src/components/unit/TransactionTable.tsx:133:19",
+										"data-uid": "src/components/unit/TransactionTable.tsx:161:19",
 										"data-prohibitions": "[editContent]",
 										children: [
 											"Excluir ",
@@ -63669,14 +63719,14 @@ function TransactionTable({ transactions, type }) {
 										]
 									})]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(AlertDialogFooter, {
-									"data-uid": "src/components/unit/TransactionTable.tsx:135:17",
+									"data-uid": "src/components/unit/TransactionTable.tsx:163:17",
 									"data-prohibitions": "[]",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlertDialogCancel, {
-										"data-uid": "src/components/unit/TransactionTable.tsx:136:19",
+										"data-uid": "src/components/unit/TransactionTable.tsx:164:19",
 										"data-prohibitions": "[]",
 										children: "Cancelar"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlertDialogAction, {
-										"data-uid": "src/components/unit/TransactionTable.tsx:137:19",
+										"data-uid": "src/components/unit/TransactionTable.tsx:165:19",
 										"data-prohibitions": "[]",
 										onClick: handleBulk,
 										className: "bg-rose-600",
@@ -63689,107 +63739,116 @@ function TransactionTable({ transactions, type }) {
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				"data-uid": "src/components/unit/TransactionTable.tsx:147:7",
+				"data-uid": "src/components/unit/TransactionTable.tsx:175:7",
 				"data-prohibitions": "[editContent]",
 				className: "hidden md:block rounded-md border bg-white dark:bg-slate-900 shadow-sm",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Table, {
-					"data-uid": "src/components/unit/TransactionTable.tsx:148:9",
+					"data-uid": "src/components/unit/TransactionTable.tsx:176:9",
 					"data-prohibitions": "[editContent]",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHeader, {
-						"data-uid": "src/components/unit/TransactionTable.tsx:149:11",
+						"data-uid": "src/components/unit/TransactionTable.tsx:177:11",
 						"data-prohibitions": "[editContent]",
 						className: "bg-slate-50 dark:bg-slate-800/50",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableRow, {
-							"data-uid": "src/components/unit/TransactionTable.tsx:150:13",
+							"data-uid": "src/components/unit/TransactionTable.tsx:178:13",
 							"data-prohibitions": "[editContent]",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-									"data-uid": "src/components/unit/TransactionTable.tsx:151:15",
+									"data-uid": "src/components/unit/TransactionTable.tsx:179:15",
 									"data-prohibitions": "[]",
 									className: "w-[40px] px-4",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Checkbox, {
-										"data-uid": "src/components/unit/TransactionTable.tsx:152:17",
+										"data-uid": "src/components/unit/TransactionTable.tsx:180:17",
 										"data-prohibitions": "[editContent]",
 										checked: allSel ? true : selIds.size > 0 ? "indeterminate" : false,
 										onCheckedChange: toggleAll
 									})
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-									"data-uid": "src/components/unit/TransactionTable.tsx:157:15",
+									"data-uid": "src/components/unit/TransactionTable.tsx:185:15",
 									"data-prohibitions": "[]",
 									children: "Data"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-									"data-uid": "src/components/unit/TransactionTable.tsx:158:15",
+									"data-uid": "src/components/unit/TransactionTable.tsx:186:15",
 									"data-prohibitions": "[]",
 									children: "Descrição"
 								}),
 								type === "expense" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-									"data-uid": "src/components/unit/TransactionTable.tsx:159:38",
+									"data-uid": "src/components/unit/TransactionTable.tsx:187:38",
 									"data-prohibitions": "[]",
 									children: "Fornecedor / Pagto"
 								}),
 								type === "revenue" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-									"data-uid": "src/components/unit/TransactionTable.tsx:160:38",
+									"data-uid": "src/components/unit/TransactionTable.tsx:188:38",
 									"data-prohibitions": "[]",
 									children: "Origem"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-									"data-uid": "src/components/unit/TransactionTable.tsx:161:15",
+									"data-uid": "src/components/unit/TransactionTable.tsx:189:15",
 									"data-prohibitions": "[]",
 									className: "text-right",
 									children: "Valor"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-									"data-uid": "src/components/unit/TransactionTable.tsx:162:15",
+									"data-uid": "src/components/unit/TransactionTable.tsx:190:15",
 									"data-prohibitions": "[editContent]",
 									className: "text-right w-[100px]"
 								})
 							]
 						})
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableBody, {
-						"data-uid": "src/components/unit/TransactionTable.tsx:165:11",
+						"data-uid": "src/components/unit/TransactionTable.tsx:193:11",
 						"data-prohibitions": "[editContent]",
 						children: [filtered.map((tx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableRow, {
-							"data-uid": "src/components/unit/TransactionTable.tsx:167:15",
+							"data-uid": "src/components/unit/TransactionTable.tsx:195:15",
 							"data-prohibitions": "[editContent]",
 							className: selIds.has(tx.id) ? "bg-primary/5" : "",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-									"data-uid": "src/components/unit/TransactionTable.tsx:168:17",
+									"data-uid": "src/components/unit/TransactionTable.tsx:196:17",
 									"data-prohibitions": "[]",
 									className: "px-4",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Checkbox, {
-										"data-uid": "src/components/unit/TransactionTable.tsx:169:19",
+										"data-uid": "src/components/unit/TransactionTable.tsx:197:19",
 										"data-prohibitions": "[editContent]",
 										checked: selIds.has(tx.id),
 										onCheckedChange: (c) => toggleOne(tx.id, !!c)
 									})
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-									"data-uid": "src/components/unit/TransactionTable.tsx:174:17",
+									"data-uid": "src/components/unit/TransactionTable.tsx:202:17",
 									"data-prohibitions": "[editContent]",
 									children: formatDate(tx.date)
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-									"data-uid": "src/components/unit/TransactionTable.tsx:175:17",
-									"data-prohibitions": "[editContent]",
-									children: tx.description
-								}),
-								type === "expense" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-									"data-uid": "src/components/unit/TransactionTable.tsx:177:19",
+									"data-uid": "src/components/unit/TransactionTable.tsx:203:17",
 									"data-prohibitions": "[editContent]",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										"data-uid": "src/components/unit/TransactionTable.tsx:178:21",
+										"data-uid": "src/components/unit/TransactionTable.tsx:204:19",
+										"data-prohibitions": "[editContent]",
+										className: "flex items-center gap-2",
+										children: [tx.parentId && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, {
+											"data-uid": "src/components/unit/TransactionTable.tsx:205:37",
+											"data-prohibitions": "[editContent]",
+											className: "h-3.5 w-3.5 text-rose-500 shrink-0"
+										}), tx.description]
+									})
+								}),
+								type === "expense" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
+									"data-uid": "src/components/unit/TransactionTable.tsx:210:19",
+									"data-prohibitions": "[editContent]",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										"data-uid": "src/components/unit/TransactionTable.tsx:211:21",
 										"data-prohibitions": "[editContent]",
 										className: "flex flex-wrap gap-1",
 										children: [tx.supplier ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Badge, {
-											"data-uid": "src/components/unit/TransactionTable.tsx:179:38",
+											"data-uid": "src/components/unit/TransactionTable.tsx:212:38",
 											"data-prohibitions": "[editContent]",
 											variant: "outline",
 											children: tx.supplier
 										}) : "-", tx.origin && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Badge, {
-											"data-uid": "src/components/unit/TransactionTable.tsx:181:25",
+											"data-uid": "src/components/unit/TransactionTable.tsx:214:25",
 											"data-prohibitions": "[editContent]",
 											variant: "secondary",
 											className: "text-[10px]",
@@ -63798,47 +63857,47 @@ function TransactionTable({ transactions, type }) {
 									})
 								}),
 								type === "revenue" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-									"data-uid": "src/components/unit/TransactionTable.tsx:189:19",
+									"data-uid": "src/components/unit/TransactionTable.tsx:222:19",
 									"data-prohibitions": "[editContent]",
 									children: tx.origin ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Badge, {
-										"data-uid": "src/components/unit/TransactionTable.tsx:190:34",
+										"data-uid": "src/components/unit/TransactionTable.tsx:223:34",
 										"data-prohibitions": "[editContent]",
 										variant: "outline",
 										children: tx.origin
 									}) : "-"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableCell, {
-									"data-uid": "src/components/unit/TransactionTable.tsx:193:17",
+									"data-uid": "src/components/unit/TransactionTable.tsx:226:17",
 									"data-prohibitions": "[editContent]",
 									className: `text-right font-semibold ${tx.type === "revenue" ? "text-emerald-600" : "text-rose-600"}`,
 									children: [tx.type === "revenue" ? "+" : "-", formatCurrency(tx.amount)]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-									"data-uid": "src/components/unit/TransactionTable.tsx:199:17",
+									"data-uid": "src/components/unit/TransactionTable.tsx:232:17",
 									"data-prohibitions": "[]",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										"data-uid": "src/components/unit/TransactionTable.tsx:200:19",
+										"data-uid": "src/components/unit/TransactionTable.tsx:233:19",
 										"data-prohibitions": "[]",
 										className: "flex justify-end gap-1",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
-											"data-uid": "src/components/unit/TransactionTable.tsx:201:21",
+											"data-uid": "src/components/unit/TransactionTable.tsx:234:21",
 											"data-prohibitions": "[]",
 											variant: "ghost",
 											size: "icon",
-											onClick: () => setEditingTx(tx),
+											onClick: () => handleEdit(tx),
 											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SquarePen, {
-												"data-uid": "src/components/unit/TransactionTable.tsx:202:23",
+												"data-uid": "src/components/unit/TransactionTable.tsx:235:23",
 												"data-prohibitions": "[editContent]",
 												className: "h-4 w-4 text-slate-400"
 											})
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
-											"data-uid": "src/components/unit/TransactionTable.tsx:204:21",
+											"data-uid": "src/components/unit/TransactionTable.tsx:237:21",
 											"data-prohibitions": "[]",
 											variant: "ghost",
 											size: "icon",
 											onClick: () => handleDel(tx.id),
 											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, {
-												"data-uid": "src/components/unit/TransactionTable.tsx:205:23",
+												"data-uid": "src/components/unit/TransactionTable.tsx:238:23",
 												"data-prohibitions": "[editContent]",
 												className: "h-4 w-4 text-slate-400"
 											})
@@ -63847,10 +63906,10 @@ function TransactionTable({ transactions, type }) {
 								})
 							]
 						}, tx.id)), filtered.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableRow, {
-							"data-uid": "src/components/unit/TransactionTable.tsx:212:15",
+							"data-uid": "src/components/unit/TransactionTable.tsx:245:15",
 							"data-prohibitions": "[]",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-								"data-uid": "src/components/unit/TransactionTable.tsx:213:17",
+								"data-uid": "src/components/unit/TransactionTable.tsx:246:17",
 								"data-prohibitions": "[]",
 								colSpan: 7,
 								className: "text-center py-8",
@@ -63861,58 +63920,67 @@ function TransactionTable({ transactions, type }) {
 				})
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				"data-uid": "src/components/unit/TransactionTable.tsx:222:7",
+				"data-uid": "src/components/unit/TransactionTable.tsx:255:7",
 				"data-prohibitions": "[editContent]",
 				className: "grid gap-3 md:hidden",
 				children: [filtered.map((tx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					"data-uid": "src/components/unit/TransactionTable.tsx:224:11",
+					"data-uid": "src/components/unit/TransactionTable.tsx:257:11",
 					"data-prohibitions": "[editContent]",
 					className: `bg-white dark:bg-slate-900 p-4 rounded-lg border shadow-sm flex items-center justify-between ${selIds.has(tx.id) ? "border-primary ring-1" : ""}`,
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						"data-uid": "src/components/unit/TransactionTable.tsx:228:13",
+						"data-uid": "src/components/unit/TransactionTable.tsx:261:13",
 						"data-prohibitions": "[editContent]",
 						className: "flex items-start gap-3 w-full",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Checkbox, {
-							"data-uid": "src/components/unit/TransactionTable.tsx:229:15",
+							"data-uid": "src/components/unit/TransactionTable.tsx:262:15",
 							"data-prohibitions": "[editContent]",
 							checked: selIds.has(tx.id),
 							onCheckedChange: (c) => toggleOne(tx.id, !!c)
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/components/unit/TransactionTable.tsx:233:15",
+							"data-uid": "src/components/unit/TransactionTable.tsx:266:15",
 							"data-prohibitions": "[editContent]",
 							className: "flex-1 min-w-0 pr-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								"data-uid": "src/components/unit/TransactionTable.tsx:234:17",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								"data-uid": "src/components/unit/TransactionTable.tsx:267:17",
 								"data-prohibitions": "[editContent]",
-								className: "font-medium text-sm truncate",
-								children: tx.description
+								className: "flex items-center gap-1.5",
+								children: [tx.parentId && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, {
+									"data-uid": "src/components/unit/TransactionTable.tsx:268:35",
+									"data-prohibitions": "[editContent]",
+									className: "h-3 w-3 text-rose-500 shrink-0"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									"data-uid": "src/components/unit/TransactionTable.tsx:269:19",
+									"data-prohibitions": "[editContent]",
+									className: "font-medium text-sm truncate",
+									children: tx.description
+								})]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								"data-uid": "src/components/unit/TransactionTable.tsx:235:17",
+								"data-uid": "src/components/unit/TransactionTable.tsx:271:17",
 								"data-prohibitions": "[editContent]",
 								className: "flex flex-wrap gap-2 mt-1",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										"data-uid": "src/components/unit/TransactionTable.tsx:236:19",
+										"data-uid": "src/components/unit/TransactionTable.tsx:272:19",
 										"data-prohibitions": "[editContent]",
 										className: "text-xs text-slate-500",
 										children: formatDate(tx.date)
 									}),
 									type === "expense" && tx.supplier && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Badge, {
-										"data-uid": "src/components/unit/TransactionTable.tsx:238:21",
+										"data-uid": "src/components/unit/TransactionTable.tsx:274:21",
 										"data-prohibitions": "[editContent]",
 										variant: "outline",
 										className: "text-[10px] h-4",
 										children: tx.supplier
 									}),
 									type === "expense" && tx.origin && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Badge, {
-										"data-uid": "src/components/unit/TransactionTable.tsx:243:21",
+										"data-uid": "src/components/unit/TransactionTable.tsx:279:21",
 										"data-prohibitions": "[editContent]",
 										variant: "secondary",
 										className: "text-[10px] h-4",
 										children: tx.origin
 									}),
 									type === "revenue" && tx.origin && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Badge, {
-										"data-uid": "src/components/unit/TransactionTable.tsx:248:21",
+										"data-uid": "src/components/unit/TransactionTable.tsx:284:21",
 										"data-prohibitions": "[editContent]",
 										variant: "outline",
 										className: "text-[10px] h-4",
@@ -63922,39 +63990,39 @@ function TransactionTable({ transactions, type }) {
 							})]
 						})]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						"data-uid": "src/components/unit/TransactionTable.tsx:255:13",
+						"data-uid": "src/components/unit/TransactionTable.tsx:291:13",
 						"data-prohibitions": "[editContent]",
 						className: "flex flex-col items-end gap-2 flex-shrink-0",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-							"data-uid": "src/components/unit/TransactionTable.tsx:256:15",
+							"data-uid": "src/components/unit/TransactionTable.tsx:292:15",
 							"data-prohibitions": "[editContent]",
 							className: `font-bold ${tx.type === "revenue" ? "text-emerald-600" : "text-rose-600"}`,
 							children: [tx.type === "revenue" ? "+" : "-", formatCurrency(tx.amount)]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/components/unit/TransactionTable.tsx:262:15",
+							"data-uid": "src/components/unit/TransactionTable.tsx:298:15",
 							"data-prohibitions": "[]",
 							className: "flex gap-1",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
-								"data-uid": "src/components/unit/TransactionTable.tsx:263:17",
+								"data-uid": "src/components/unit/TransactionTable.tsx:299:17",
 								"data-prohibitions": "[]",
 								variant: "ghost",
 								size: "icon",
-								onClick: () => setEditingTx(tx),
+								onClick: () => handleEdit(tx),
 								className: "h-6 w-6",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SquarePen, {
-									"data-uid": "src/components/unit/TransactionTable.tsx:269:19",
+									"data-uid": "src/components/unit/TransactionTable.tsx:305:19",
 									"data-prohibitions": "[editContent]",
 									className: "h-3 w-3"
 								})
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
-								"data-uid": "src/components/unit/TransactionTable.tsx:271:17",
+								"data-uid": "src/components/unit/TransactionTable.tsx:307:17",
 								"data-prohibitions": "[]",
 								variant: "ghost",
 								size: "icon",
 								onClick: () => handleDel(tx.id),
 								className: "h-6 w-6",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, {
-									"data-uid": "src/components/unit/TransactionTable.tsx:277:19",
+									"data-uid": "src/components/unit/TransactionTable.tsx:313:19",
 									"data-prohibitions": "[editContent]",
 									className: "h-3 w-3"
 								})
@@ -63962,35 +64030,74 @@ function TransactionTable({ transactions, type }) {
 						})]
 					})]
 				}, tx.id)), filtered.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					"data-uid": "src/components/unit/TransactionTable.tsx:284:11",
+					"data-uid": "src/components/unit/TransactionTable.tsx:320:11",
 					"data-prohibitions": "[]",
 					className: "text-center py-8 text-sm border border-dashed rounded-lg bg-slate-50/50 dark:bg-slate-900/30",
 					children: "Nenhum registro encontrado."
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, {
-				"data-uid": "src/components/unit/TransactionTable.tsx:290:7",
+				"data-uid": "src/components/unit/TransactionTable.tsx:326:7",
 				"data-prohibitions": "[editContent]",
 				open: !!editingTx,
 				onOpenChange: (o) => !o && setEditingTx(null),
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogContent, {
-					"data-uid": "src/components/unit/TransactionTable.tsx:291:9",
+					"data-uid": "src/components/unit/TransactionTable.tsx:327:9",
 					"data-prohibitions": "[editContent]",
 					className: "sm:max-w-[425px]",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogHeader, {
-						"data-uid": "src/components/unit/TransactionTable.tsx:292:11",
+						"data-uid": "src/components/unit/TransactionTable.tsx:328:11",
 						"data-prohibitions": "[editContent]",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogTitle, {
-							"data-uid": "src/components/unit/TransactionTable.tsx:293:13",
+							"data-uid": "src/components/unit/TransactionTable.tsx:329:13",
 							"data-prohibitions": "[editContent]",
 							className: type === "revenue" ? "text-emerald-700" : "text-rose-700",
 							children: ["Editar ", type === "revenue" ? "Recebimento" : "Despesa"]
 						})
 					}), editingTx && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EditTransactionForm, {
-						"data-uid": "src/components/unit/TransactionTable.tsx:298:13",
+						"data-uid": "src/components/unit/TransactionTable.tsx:334:13",
 						"data-prohibitions": "[editContent]",
 						transaction: editingTx,
 						onSuccess: () => setEditingTx(null)
+					})]
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlertDialog, {
+				"data-uid": "src/components/unit/TransactionTable.tsx:339:7",
+				"data-prohibitions": "[]",
+				open: restrictedModalOpen,
+				onOpenChange: setRestrictedModalOpen,
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(AlertDialogContent, {
+					"data-uid": "src/components/unit/TransactionTable.tsx:340:9",
+					"data-prohibitions": "[]",
+					className: "border-rose-500 max-w-md bg-rose-50/50 dark:bg-rose-950/20",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(AlertDialogHeader, {
+						"data-uid": "src/components/unit/TransactionTable.tsx:341:11",
+						"data-prohibitions": "[]",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(AlertDialogTitle, {
+							"data-uid": "src/components/unit/TransactionTable.tsx:342:13",
+							"data-prohibitions": "[]",
+							className: "text-rose-600 dark:text-rose-500 flex items-center gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldAlert, {
+								"data-uid": "src/components/unit/TransactionTable.tsx:343:15",
+								"data-prohibitions": "[editContent]",
+								className: "h-5 w-5"
+							}), "Ação Bloqueada"]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlertDialogDescription, {
+							"data-uid": "src/components/unit/TransactionTable.tsx:346:13",
+							"data-prohibitions": "[]",
+							className: "text-slate-700 dark:text-slate-300 font-medium text-base mt-2",
+							children: "Essa transação só pode ser modificada na tela do escritório"
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlertDialogFooter, {
+						"data-uid": "src/components/unit/TransactionTable.tsx:350:11",
+						"data-prohibitions": "[]",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlertDialogCancel, {
+							"data-uid": "src/components/unit/TransactionTable.tsx:351:13",
+							"data-prohibitions": "[]",
+							className: "bg-rose-600 text-white hover:bg-rose-700 hover:text-white border-0 shadow-sm transition-colors",
+							children: "Entendi"
+						})
 					})]
 				})
 			})
@@ -71638,4 +71745,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowserRouter, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-CJQRLBLN.js.map
+//# sourceMappingURL=index-B2uEhB05.js.map
