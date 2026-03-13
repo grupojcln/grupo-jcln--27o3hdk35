@@ -19333,7 +19333,7 @@ var FileText = createLucideIcon("file-text", [
 		key: "z1uh3a"
 	}]
 ]);
-var Image = createLucideIcon("image", [
+var Image$1 = createLucideIcon("image", [
 	["rect", {
 		width: "18",
 		height: "18",
@@ -25215,82 +25215,88 @@ function UnitGrid() {
 							className: "text-base font-bold flex items-center gap-3",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 								"data-uid": "src/components/dashboard/UnitGrid.tsx:44:17",
-								"data-prohibitions": "[]",
-								className: "w-10 h-10 rounded-md bg-white border border-slate-200 dark:border-zinc-700 flex items-center justify-center p-1 shadow-sm overflow-hidden pointer-events-none",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-									"data-uid": "src/components/dashboard/UnitGrid.tsx:45:19",
+								"data-prohibitions": "[editContent]",
+								className: "w-10 h-10 rounded-md bg-white border border-slate-200 dark:border-zinc-700 flex items-center justify-center p-1 shadow-sm overflow-hidden pointer-events-none shrink-0",
+								children: unit.logo ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+									"data-uid": "src/components/dashboard/UnitGrid.tsx:46:21",
 									"data-prohibitions": "[editContent]",
 									src: unit.logo,
 									alt: unit.name,
 									className: "w-full h-full object-contain"
+								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									"data-uid": "src/components/dashboard/UnitGrid.tsx:48:21",
+									"data-prohibitions": "[editContent]",
+									className: "font-bold text-slate-400 text-lg",
+									children: unit.shortName.charAt(0)
 								})
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								"data-uid": "src/components/dashboard/UnitGrid.tsx:47:17",
+								"data-uid": "src/components/dashboard/UnitGrid.tsx:53:17",
 								"data-prohibitions": "[editContent]",
+								className: "truncate",
 								children: unit.name
 							})]
 						})
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardContent, {
-						"data-uid": "src/components/dashboard/UnitGrid.tsx:50:13",
+						"data-uid": "src/components/dashboard/UnitGrid.tsx:56:13",
 						"data-prohibitions": "[editContent]",
 						className: "pb-2",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/components/dashboard/UnitGrid.tsx:51:15",
+							"data-uid": "src/components/dashboard/UnitGrid.tsx:57:15",
 							"data-prohibitions": "[editContent]",
 							className: "mt-2 space-y-2",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									"data-uid": "src/components/dashboard/UnitGrid.tsx:52:17",
+									"data-uid": "src/components/dashboard/UnitGrid.tsx:58:17",
 									"data-prohibitions": "[editContent]",
 									className: "flex justify-between items-center text-sm",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										"data-uid": "src/components/dashboard/UnitGrid.tsx:53:19",
+										"data-uid": "src/components/dashboard/UnitGrid.tsx:59:19",
 										"data-prohibitions": "[]",
 										className: "text-slate-500",
 										children: "Hoje (Entradas)"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										"data-uid": "src/components/dashboard/UnitGrid.tsx:54:19",
+										"data-uid": "src/components/dashboard/UnitGrid.tsx:60:19",
 										"data-prohibitions": "[editContent]",
 										className: "font-medium text-emerald-600 flex items-center gap-1",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TrendingUp, {
-											"data-uid": "src/components/dashboard/UnitGrid.tsx:55:21",
+											"data-uid": "src/components/dashboard/UnitGrid.tsx:61:21",
 											"data-prohibitions": "[editContent]",
 											className: "w-3 h-3"
 										}), formatCurrency(stats.revenueToday)]
 									})]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									"data-uid": "src/components/dashboard/UnitGrid.tsx:59:17",
+									"data-uid": "src/components/dashboard/UnitGrid.tsx:65:17",
 									"data-prohibitions": "[editContent]",
 									className: "flex justify-between items-center text-sm",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										"data-uid": "src/components/dashboard/UnitGrid.tsx:60:19",
+										"data-uid": "src/components/dashboard/UnitGrid.tsx:66:19",
 										"data-prohibitions": "[]",
 										className: "text-slate-500",
 										children: "Hoje (Saídas)"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										"data-uid": "src/components/dashboard/UnitGrid.tsx:61:19",
+										"data-uid": "src/components/dashboard/UnitGrid.tsx:67:19",
 										"data-prohibitions": "[editContent]",
 										className: "font-medium text-rose-600 flex items-center gap-1",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TrendingDown, {
-											"data-uid": "src/components/dashboard/UnitGrid.tsx:62:21",
+											"data-uid": "src/components/dashboard/UnitGrid.tsx:68:21",
 											"data-prohibitions": "[editContent]",
 											className: "w-3 h-3"
 										}), formatCurrency(stats.expensesToday)]
 									})]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									"data-uid": "src/components/dashboard/UnitGrid.tsx:66:17",
+									"data-uid": "src/components/dashboard/UnitGrid.tsx:72:17",
 									"data-prohibitions": "[editContent]",
 									className: "pt-3 border-t mt-3 flex justify-between items-center",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										"data-uid": "src/components/dashboard/UnitGrid.tsx:67:19",
+										"data-uid": "src/components/dashboard/UnitGrid.tsx:73:19",
 										"data-prohibitions": "[]",
 										className: "font-medium text-sm",
 										children: "Saldo da Unidade"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										"data-uid": "src/components/dashboard/UnitGrid.tsx:68:19",
+										"data-uid": "src/components/dashboard/UnitGrid.tsx:74:19",
 										"data-prohibitions": "[editContent]",
 										className: cn$1("font-bold text-lg", cnStatus(stats.balance, "balance")),
 										children: formatCurrency(stats.balance)
@@ -25300,21 +25306,21 @@ function UnitGrid() {
 						})
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardFooter, {
-						"data-uid": "src/components/dashboard/UnitGrid.tsx:74:13",
+						"data-uid": "src/components/dashboard/UnitGrid.tsx:80:13",
 						"data-prohibitions": "[]",
 						className: "pt-2",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
-							"data-uid": "src/components/dashboard/UnitGrid.tsx:75:15",
+							"data-uid": "src/components/dashboard/UnitGrid.tsx:81:15",
 							"data-prohibitions": "[]",
 							variant: "ghost",
 							className: "w-full text-xs text-slate-500 hover:text-slate-900 group-hover:bg-slate-100 dark:hover:text-white dark:group-hover:bg-slate-800",
 							asChild: true,
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Link, {
-								"data-uid": "src/components/dashboard/UnitGrid.tsx:80:17",
+								"data-uid": "src/components/dashboard/UnitGrid.tsx:86:17",
 								"data-prohibitions": "[]",
 								to: `/unidade/${unit.id}`,
 								children: ["Ver Detalhes ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, {
-									"data-uid": "src/components/dashboard/UnitGrid.tsx:81:32",
+									"data-uid": "src/components/dashboard/UnitGrid.tsx:87:32",
 									"data-prohibitions": "[editContent]",
 									className: "w-3 h-3 ml-2"
 								})]
@@ -70067,110 +70073,155 @@ function UsersTab() {
 }
 //#endregion
 //#region src/components/settings/VisualIdentityTab.tsx
-function VisualIdentityTab() {
-	const { appLogo, setAppLogo } = useSettingsStore();
-	const fileInputRef = (0, import_react.useRef)(null);
-	const handleFileChange = (e) => {
-		const file = e.target.files?.[0];
-		if (file) {
-			const reader = new FileReader();
-			reader.onloadend = () => {
-				setAppLogo(reader.result);
+var resizeImage = (file, maxWidth, maxHeight) => {
+	return new Promise((resolve, reject) => {
+		const reader = new FileReader();
+		reader.readAsDataURL(file);
+		reader.onload = (event) => {
+			const img = new Image();
+			img.src = event.target?.result;
+			img.onload = () => {
+				const canvas = document.createElement("canvas");
+				let width = img.width;
+				let height = img.height;
+				if (width > height) {
+					if (width > maxWidth) {
+						height = Math.round(height * maxWidth / width);
+						width = maxWidth;
+					}
+				} else if (height > maxHeight) {
+					width = Math.round(width * maxHeight / height);
+					height = maxHeight;
+				}
+				canvas.width = width;
+				canvas.height = height;
+				canvas.getContext("2d")?.drawImage(img, 0, 0, width, height);
+				resolve(canvas.toDataURL("image/webp", .8));
 			};
-			reader.readAsDataURL(file);
+			img.onerror = (error) => reject(error);
+		};
+		reader.onerror = (error) => reject(error);
+	});
+};
+function VisualIdentityTab() {
+	const { appLogo, setAppLogo, units, updateUnit } = useSettingsStore();
+	const fileInputRef = (0, import_react.useRef)(null);
+	const handleAppLogoChange = async (e) => {
+		const file = e.target.files?.[0];
+		if (file) try {
+			setAppLogo(await resizeImage(file, 512, 512));
+		} catch (error) {
+			console.error("Error resizing image", error);
 		}
 	};
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		"data-uid": "src/components/settings/VisualIdentityTab.tsx:23:5",
+	const handleUnitLogoChange = async (id, file) => {
+		try {
+			updateUnit(id, { logo: await resizeImage(file, 256, 256) });
+		} catch (error) {
+			console.error("Error resizing image", error);
+		}
+	};
+	const targetUnitNames = [
+		"Rits Burgueria e Restô",
+		"Açaí Com Chocolate",
+		"Broiler Forno e Brasa",
+		"Tocantto Restaurante e Café",
+		"Boteco Broiler"
+	];
+	const displayUnits = units.filter((u) => targetUnitNames.includes(u.name));
+	const otherUnits = units.filter((u) => !targetUnitNames.includes(u.name));
+	const allUnitsToDisplay = [...displayUnits, ...otherUnits];
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		"data-uid": "src/components/settings/VisualIdentityTab.tsx:83:5",
 		"data-prohibitions": "[editContent]",
-		className: "space-y-4 animate-fade-in-up",
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			"data-uid": "src/components/settings/VisualIdentityTab.tsx:24:7",
+		className: "space-y-6 animate-fade-in-up",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			"data-uid": "src/components/settings/VisualIdentityTab.tsx:84:7",
 			"data-prohibitions": "[editContent]",
 			className: "bg-white dark:bg-zinc-900 p-6 rounded-lg border border-slate-200 dark:border-zinc-800 shadow-sm",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
-				"data-uid": "src/components/settings/VisualIdentityTab.tsx:25:9",
+				"data-uid": "src/components/settings/VisualIdentityTab.tsx:85:9",
 				"data-prohibitions": "[]",
 				className: "text-lg font-bold text-black dark:text-white flex items-center gap-2 mb-4",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Image, {
-					"data-uid": "src/components/settings/VisualIdentityTab.tsx:26:11",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Image$1, {
+					"data-uid": "src/components/settings/VisualIdentityTab.tsx:86:11",
 					"data-prohibitions": "[editContent]",
 					className: "w-5 h-5 text-orange-500"
 				}), "Identidade Visual"]
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				"data-uid": "src/components/settings/VisualIdentityTab.tsx:30:9",
+				"data-uid": "src/components/settings/VisualIdentityTab.tsx:90:9",
 				"data-prohibitions": "[editContent]",
 				className: "space-y-6",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					"data-uid": "src/components/settings/VisualIdentityTab.tsx:31:11",
+					"data-uid": "src/components/settings/VisualIdentityTab.tsx:91:11",
 					"data-prohibitions": "[editContent]",
 					className: "flex flex-col gap-3",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
-							"data-uid": "src/components/settings/VisualIdentityTab.tsx:32:13",
+							"data-uid": "src/components/settings/VisualIdentityTab.tsx:92:13",
 							"data-prohibitions": "[]",
 							children: "Logo do Sistema"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							"data-uid": "src/components/settings/VisualIdentityTab.tsx:33:13",
+							"data-uid": "src/components/settings/VisualIdentityTab.tsx:93:13",
 							"data-prohibitions": "[]",
 							className: "text-sm text-muted-foreground",
-							children: "Faça o upload da logomarca que será exibida no menu lateral. Recomendamos imagens quadradas no formato PNG, JPG ou SVG."
+							children: "Faça o upload da logomarca que será exibida no menu lateral e login. Recomendamos imagens quadradas no formato PNG, JPG ou WEBP."
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/components/settings/VisualIdentityTab.tsx:38:13",
+							"data-uid": "src/components/settings/VisualIdentityTab.tsx:98:13",
 							"data-prohibitions": "[editContent]",
 							className: "flex items-center gap-6 mt-2",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								"data-uid": "src/components/settings/VisualIdentityTab.tsx:39:15",
+								"data-uid": "src/components/settings/VisualIdentityTab.tsx:99:15",
 								"data-prohibitions": "[editContent]",
-								className: "w-24 h-24 rounded-lg border-2 border-dashed border-slate-300 dark:border-zinc-700 flex items-center justify-center bg-slate-50 dark:bg-zinc-800/50 overflow-hidden relative group",
+								className: "w-24 h-24 rounded-lg border-2 border-dashed border-slate-300 dark:border-zinc-700 flex items-center justify-center bg-slate-50 dark:bg-zinc-800/50 overflow-hidden relative group shrink-0",
 								children: appLogo ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-									"data-uid": "src/components/settings/VisualIdentityTab.tsx:41:19",
+									"data-uid": "src/components/settings/VisualIdentityTab.tsx:101:19",
 									"data-prohibitions": "[editContent]",
 									src: appLogo,
 									alt: "Logo do Sistema",
 									className: "w-full h-full object-contain p-2"
 								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									"data-uid": "src/components/settings/VisualIdentityTab.tsx:47:19",
+									"data-uid": "src/components/settings/VisualIdentityTab.tsx:107:19",
 									"data-prohibitions": "[]",
 									className: "w-12 h-12 rounded-full bg-black flex items-center justify-center text-orange-500 border-2 border-orange-500 text-xl font-bold",
 									children: "J"
 								})
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								"data-uid": "src/components/settings/VisualIdentityTab.tsx:53:15",
+								"data-uid": "src/components/settings/VisualIdentityTab.tsx:113:15",
 								"data-prohibitions": "[editContent]",
 								className: "flex flex-col gap-2",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										"data-uid": "src/components/settings/VisualIdentityTab.tsx:54:17",
+										"data-uid": "src/components/settings/VisualIdentityTab.tsx:114:17",
 										"data-prohibitions": "[editContent]",
 										type: "file",
-										accept: "image/png, image/jpeg, image/svg+xml",
+										accept: "image/png, image/jpeg, image/webp",
 										className: "hidden",
 										ref: fileInputRef,
-										onChange: handleFileChange
+										onChange: handleAppLogoChange
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
-										"data-uid": "src/components/settings/VisualIdentityTab.tsx:61:17",
+										"data-uid": "src/components/settings/VisualIdentityTab.tsx:121:17",
 										"data-prohibitions": "[]",
 										onClick: () => fileInputRef.current?.click(),
 										variant: "outline",
 										className: "bg-white dark:bg-zinc-900",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, {
-											"data-uid": "src/components/settings/VisualIdentityTab.tsx:66:19",
+											"data-uid": "src/components/settings/VisualIdentityTab.tsx:126:19",
 											"data-prohibitions": "[editContent]",
 											className: "w-4 h-4 mr-2"
 										}), "Carregar Nova Logo"]
 									}),
 									appLogo && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
-										"data-uid": "src/components/settings/VisualIdentityTab.tsx:71:19",
+										"data-uid": "src/components/settings/VisualIdentityTab.tsx:131:19",
 										"data-prohibitions": "[]",
 										onClick: () => setAppLogo(null),
 										variant: "ghost",
 										className: "text-rose-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, {
-											"data-uid": "src/components/settings/VisualIdentityTab.tsx:76:21",
+											"data-uid": "src/components/settings/VisualIdentityTab.tsx:136:21",
 											"data-prohibitions": "[editContent]",
 											className: "w-4 h-4 mr-2"
 										}), "Remover Logo"]
@@ -70181,7 +70232,124 @@ function VisualIdentityTab() {
 					]
 				})
 			})]
-		})
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			"data-uid": "src/components/settings/VisualIdentityTab.tsx:146:7",
+			"data-prohibitions": "[editContent]",
+			className: "bg-white dark:bg-zinc-900 p-6 rounded-lg border border-slate-200 dark:border-zinc-800 shadow-sm",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
+					"data-uid": "src/components/settings/VisualIdentityTab.tsx:147:9",
+					"data-prohibitions": "[]",
+					className: "text-lg font-bold text-black dark:text-white flex items-center gap-2 mb-4",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Building2, {
+						"data-uid": "src/components/settings/VisualIdentityTab.tsx:148:11",
+						"data-prohibitions": "[editContent]",
+						className: "w-5 h-5 text-orange-500"
+					}), "Logos das Unidades"]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					"data-uid": "src/components/settings/VisualIdentityTab.tsx:151:9",
+					"data-prohibitions": "[]",
+					className: "text-sm text-muted-foreground mb-6",
+					children: "Gerencie as logomarcas individuais de cada restaurante. Elas serão exibidas no dashboard e na seleção de unidades."
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					"data-uid": "src/components/settings/VisualIdentityTab.tsx:156:9",
+					"data-prohibitions": "[editContent]",
+					className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4",
+					children: allUnitsToDisplay.map((unit) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(UnitLogoItem, {
+						"data-uid": "src/components/settings/VisualIdentityTab.tsx:158:13",
+						"data-prohibitions": "[editContent]",
+						unit,
+						onLogoChange: handleUnitLogoChange,
+						onLogoRemove: (id) => updateUnit(id, { logo: "" })
+					}, unit.id))
+				})
+			]
+		})]
+	});
+}
+function UnitLogoItem({ unit, onLogoChange, onLogoRemove }) {
+	const fileInputRef = (0, import_react.useRef)(null);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		"data-uid": "src/components/settings/VisualIdentityTab.tsx:183:5",
+		"data-prohibitions": "[editContent]",
+		className: "flex flex-col gap-3 p-4 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
+			"data-uid": "src/components/settings/VisualIdentityTab.tsx:184:7",
+			"data-prohibitions": "[editContent]",
+			className: "font-semibold text-sm truncate text-slate-800 dark:text-slate-200",
+			title: unit.name,
+			children: unit.name
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			"data-uid": "src/components/settings/VisualIdentityTab.tsx:191:7",
+			"data-prohibitions": "[editContent]",
+			className: "flex items-center gap-4 mt-1",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				"data-uid": "src/components/settings/VisualIdentityTab.tsx:192:9",
+				"data-prohibitions": "[editContent]",
+				className: "w-16 h-16 rounded-lg border border-slate-200 dark:border-zinc-700 flex items-center justify-center bg-white dark:bg-zinc-800 overflow-hidden shrink-0 shadow-sm",
+				children: unit.logo ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+					"data-uid": "src/components/settings/VisualIdentityTab.tsx:194:13",
+					"data-prohibitions": "[editContent]",
+					src: unit.logo,
+					alt: unit.name,
+					className: "w-full h-full object-contain p-1"
+				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					"data-uid": "src/components/settings/VisualIdentityTab.tsx:196:13",
+					"data-prohibitions": "[editContent]",
+					className: "w-8 h-8 rounded-full bg-slate-100 dark:bg-zinc-700 flex items-center justify-center text-slate-400 font-bold",
+					children: unit.shortName.charAt(0)
+				})
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				"data-uid": "src/components/settings/VisualIdentityTab.tsx:202:9",
+				"data-prohibitions": "[editContent]",
+				className: "flex flex-col gap-2 w-full",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						"data-uid": "src/components/settings/VisualIdentityTab.tsx:203:11",
+						"data-prohibitions": "[editContent]",
+						type: "file",
+						accept: "image/png, image/jpeg, image/webp",
+						className: "hidden",
+						ref: fileInputRef,
+						onChange: (e) => {
+							const file = e.target.files?.[0];
+							if (file) {
+								onLogoChange(unit.id, file);
+								if (fileInputRef.current) fileInputRef.current.value = "";
+							}
+						}
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
+						"data-uid": "src/components/settings/VisualIdentityTab.tsx:216:11",
+						"data-prohibitions": "[]",
+						onClick: () => fileInputRef.current?.click(),
+						variant: "outline",
+						size: "sm",
+						className: "w-full bg-white dark:bg-zinc-900 h-8 text-xs",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, {
+							"data-uid": "src/components/settings/VisualIdentityTab.tsx:222:13",
+							"data-prohibitions": "[editContent]",
+							className: "w-3 h-3 mr-2"
+						}), "Alterar"]
+					}),
+					unit.logo && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
+						"data-uid": "src/components/settings/VisualIdentityTab.tsx:227:13",
+						"data-prohibitions": "[]",
+						onClick: () => onLogoRemove(unit.id),
+						variant: "ghost",
+						size: "sm",
+						className: "w-full text-rose-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 h-8 text-xs",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, {
+							"data-uid": "src/components/settings/VisualIdentityTab.tsx:233:15",
+							"data-prohibitions": "[editContent]",
+							className: "w-3 h-3 mr-2"
+						}), "Remover"]
+					})
+				]
+			})]
+		})]
 	});
 }
 //#endregion
@@ -72073,4 +72241,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowserRouter, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-BlnD5l7k.js.map
+//# sourceMappingURL=index-D7GUlC7E.js.map
