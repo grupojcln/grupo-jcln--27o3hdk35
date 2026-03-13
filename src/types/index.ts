@@ -20,6 +20,7 @@ export interface Unit {
   color: string
   logo_url: string
   logo_versao: string
+  weight?: number
 }
 
 export interface UnitStats {

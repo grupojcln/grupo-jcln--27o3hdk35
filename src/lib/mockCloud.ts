@@ -10,6 +10,7 @@ const INITIAL_UNITS: Unit[] = [
     color: '#f97316',
     logo_url: 'https://img.usecurling.com/i?q=group&shape=fill&color=orange',
     logo_versao: new Date().toISOString(),
+    weight: 0,
   },
   {
     id: 'unit-3',
@@ -18,6 +19,7 @@ const INITIAL_UNITS: Unit[] = [
     color: '#f59e0b',
     logo_url: 'https://img.usecurling.com/i?q=burger&shape=fill&color=orange',
     logo_versao: new Date().toISOString(),
+    weight: 0.8,
   },
   {
     id: 'unit-1',
@@ -26,6 +28,7 @@ const INITIAL_UNITS: Unit[] = [
     color: '#8b5cf6',
     logo_url: 'https://img.usecurling.com/i?q=acai&shape=fill&color=violet',
     logo_versao: new Date().toISOString(),
+    weight: 1.5,
   },
   {
     id: 'unit-2',
@@ -34,6 +37,7 @@ const INITIAL_UNITS: Unit[] = [
     color: '#ef4444',
     logo_url: 'https://img.usecurling.com/i?q=fire&shape=fill&color=red',
     logo_versao: new Date().toISOString(),
+    weight: 1.5,
   },
   {
     id: 'unit-4',
@@ -42,6 +46,7 @@ const INITIAL_UNITS: Unit[] = [
     color: '#10b981',
     logo_url: 'https://img.usecurling.com/i?q=coffee&shape=fill&color=green',
     logo_versao: new Date().toISOString(),
+    weight: 0.6,
   },
   {
     id: 'unit-5',
@@ -50,6 +55,7 @@ const INITIAL_UNITS: Unit[] = [
     color: '#3b82f6',
     logo_url: 'https://img.usecurling.com/i?q=beer&shape=fill&color=blue',
     logo_versao: new Date().toISOString(),
+    weight: 0.6,
   },
   {
     id: 'unit-6',
@@ -58,6 +64,7 @@ const INITIAL_UNITS: Unit[] = [
     color: '#64748b',
     logo_url: 'https://img.usecurling.com/i?q=office&shape=fill&color=gray',
     logo_versao: new Date().toISOString(),
+    weight: 0,
   },
 ]
 

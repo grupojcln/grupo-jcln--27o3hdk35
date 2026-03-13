@@ -16,6 +16,9 @@ interface FinanceStore {
   isLoading: boolean
   fetchData: () => Promise<void>
   addTransaction: (tx: Omit<Transaction, 'id' | 'createdAt'>) => Promise<string>
+  addTransactions: (
+    txs: (Omit<Transaction, 'id' | 'createdAt'> & { id?: string })[],
+  ) => Promise<string[]>
   updateTransaction: (
     id: string,
     data: Partial<Omit<Transaction, 'id' | 'createdAt' | 'unitId' | 'type'>>,
@@ -69,6 +72,22 @@ export const FinanceProvider: React.FC<{ children: ReactNode }> = ({ children })
     setTransactions(next)
     await mockCloud.setTransactions(next)
     return id
+  }
+
+  const addTransactions = async (
+    txs: (Omit<Transaction, 'id' | 'createdAt'> & { id?: string })[],
+  ): Promise<string[]> => {
+    const newTxs = txs.map((tx) => ({
+      ...tx,
+      id: tx.id || Math.random().toString(36).substr(2, 9),
+      createdAt: new Date().toISOString(),
+    })) as Transaction[]
+
+    const next = [...newTxs, ...transactionsRef.current]
+    transactionsRef.current = next
+    setTransactions(next)
+    await mockCloud.setTransactions(next)
+    return newTxs.map((t) => t.id)
   }
 
   const updateTransaction = async (
@@ -169,6 +188,7 @@ export const FinanceProvider: React.FC<{ children: ReactNode }> = ({ children })
         isLoading,
         fetchData,
         addTransaction,
+        addTransactions,
         updateTransaction,
         deleteTransaction,
         deleteTransactions,

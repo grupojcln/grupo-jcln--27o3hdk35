@@ -40,14 +40,6 @@ const ORIGIN_OPTS = [
 ]
 const EXPENSE_PAYMENTS = ['Pix', 'Dinheiro', 'Boleto', 'Remanejo', 'Parcelamento']
 
-const DISTRIBUTION_WEIGHTS = [
-  { name: 'Açaí com Chocolate', weight: 1.5 },
-  { name: 'Bróiler', weight: 1.5 },
-  { name: 'Rits', weight: 0.8 },
-  { name: 'Tocantto', weight: 0.6 },
-  { name: 'Boteco', weight: 0.6 },
-]
-
 const getFormSchema = (type: 'revenue' | 'expense') => {
   const base = z.object({
     amount: z.coerce.number().min(0.01, 'Valor inválido'),
@@ -68,12 +60,12 @@ const getFormSchema = (type: 'revenue' | 'expense') => {
   }
   return base
     .refine((d) => !(d.paymentMethod === 'Remanejo' && !d.destinationUnitId), {
-      message: 'Selecione a unidade',
+      message: 'Selecione',
       path: ['destinationUnitId'],
     })
     .refine(
       (d) => !(d.paymentMethod === 'Parcelamento' && (!d.installments || d.installments < 2)),
-      { message: 'Mínimo de 2 parcelas', path: ['installments'] },
+      { message: 'Mínimo de 2', path: ['installments'] },
     )
 }
 
@@ -83,13 +75,15 @@ const normalizeName = (str: string) =>
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
 
-const findTargetUnit = (units: { id: string; name: string }[], weightName: string) => {
-  const normalizedW = normalizeName(weightName)
-  return units.find((u) => {
-    const normalizedU = normalizeName(u.name)
-    if (normalizedW === 'broiler' && normalizedU.includes('boteco')) return false
-    return normalizedU.includes(normalizedW)
-  })
+const getUnitWeight = (u: any) => {
+  if (typeof u.weight === 'number') return u.weight
+  const normalized = normalizeName(u.name)
+  if (normalized.includes('acai')) return 1.5
+  if (normalized.includes('broiler') && !normalized.includes('boteco')) return 1.5
+  if (normalized.includes('rits')) return 0.8
+  if (normalized.includes('tocantto')) return 0.6
+  if (normalized.includes('boteco')) return 0.6
+  return 0
 }
 
 export function AddTransactionForm({
@@ -101,7 +95,7 @@ export function AddTransactionForm({
   type: 'revenue' | 'expense'
   onSuccess: () => void
 }) {
-  const { addTransaction } = useFinanceStore()
+  const { addTransactions } = useFinanceStore()
   const { addLog } = useLogStore()
   const { user } = useAuthStore()
   const { units, addContact, contacts } = useSettingsStore()
@@ -132,19 +126,20 @@ export function AddTransactionForm({
       const currUnit = units.find((u) => u.id === unitId)?.name || 'Desconhecida'
       const isOffice = normalizeName(currUnit).includes('escritorio')
 
-      const createRateio = async (mainId: string, amount: number, tData: any) => {
-        if (!isOffice) return
-        for (const w of DISTRIBUTION_WEIGHTS) {
-          const destUnit = findTargetUnit(units, w.name)
-          if (destUnit) {
-            await addTransaction({
-              ...tData,
-              unitId: destUnit.id,
-              amount: (amount / 5.0) * w.weight,
-              parentId: mainId,
-            })
-          }
-        }
+      const rateioUnits = units
+        .map((u) => ({ ...u, calcWeight: getUnitWeight(u) }))
+        .filter((u) => u.calcWeight > 0)
+      const totalWeight = rateioUnits.reduce((acc, u) => acc + u.calcWeight, 0)
+      const generateId = () => Math.random().toString(36).substr(2, 9)
+
+      const buildRateioTxs = (mainId: string, amount: number, tData: any) => {
+        if (!isOffice || totalWeight === 0) return []
+        return rateioUnits.map((destUnit) => ({
+          ...tData,
+          unitId: destUnit.id,
+          amount: (amount / totalWeight) * destUnit.calcWeight,
+          parentId: mainId,
+        }))
       }
 
       if (
@@ -155,10 +150,15 @@ export function AddTransactionForm({
         await addContact({ name: v.supplier })
       }
 
+      const txsToSave: any[] = []
+      let logDesc = ''
+
       if (type === 'revenue') {
         if (v.origin === 'Remanejo' && v.sourceUnitId) {
           const srcUnit = units.find((u) => u.id === v.sourceUnitId)?.name || 'Desconhecida'
-          const mainId = await addTransaction({
+          const mainId = generateId()
+          txsToSave.push({
+            id: mainId,
             unitId,
             type: 'revenue',
             amount: v.amount,
@@ -166,7 +166,7 @@ export function AddTransactionForm({
             description: v.description,
             origin: v.origin,
           })
-          await addTransaction({
+          txsToSave.push({
             unitId: v.sourceUnitId,
             type: 'expense',
             amount: v.amount,
@@ -174,23 +174,19 @@ export function AddTransactionForm({
             description: `Remanejo para ${currUnit} - ${v.description}`,
             supplier: 'Remanejo Interno',
           })
-
-          await createRateio(mainId, v.amount, {
-            type: 'revenue',
-            date: v.date,
-            description: v.description,
-            origin: v.origin,
-          })
-
-          if (user)
-            await addLog({
-              userId: user.id,
-              userName: user.name,
-              action: 'create',
-              description: `Recebimento Remanejo: ${formatCurrency(v.amount)} em ${currUnit} de ${srcUnit}.`,
-            })
+          txsToSave.push(
+            ...buildRateioTxs(mainId, v.amount, {
+              type: 'revenue',
+              date: v.date,
+              description: v.description,
+              origin: v.origin,
+            }),
+          )
+          logDesc = `Recebimento Remanejo: ${formatCurrency(v.amount)} em ${currUnit} de ${srcUnit}.`
         } else {
-          const mainId = await addTransaction({
+          const mainId = generateId()
+          txsToSave.push({
+            id: mainId,
             unitId,
             type,
             amount: v.amount,
@@ -198,26 +194,22 @@ export function AddTransactionForm({
             description: v.description,
             origin: v.origin,
           })
-
-          await createRateio(mainId, v.amount, {
-            type: 'revenue',
-            date: v.date,
-            description: v.description,
-            origin: v.origin,
-          })
-
-          if (user)
-            await addLog({
-              userId: user.id,
-              userName: user.name,
-              action: 'create',
-              description: `Receita: ${v.description} (${formatCurrency(v.amount)})`,
-            })
+          txsToSave.push(
+            ...buildRateioTxs(mainId, v.amount, {
+              type: 'revenue',
+              date: v.date,
+              description: v.description,
+              origin: v.origin,
+            }),
+          )
+          logDesc = `Receita: ${v.description} (${formatCurrency(v.amount)})`
         }
       } else {
         if (v.paymentMethod === 'Remanejo' && v.destinationUnitId) {
           const destUnit = units.find((u) => u.id === v.destinationUnitId)?.name || 'Desconhecida'
-          const mainId = await addTransaction({
+          const mainId = generateId()
+          txsToSave.push({
+            id: mainId,
             unitId,
             type: 'expense',
             amount: v.amount,
@@ -226,7 +218,7 @@ export function AddTransactionForm({
             supplier: `Remanejo para ${destUnit}`,
             origin: v.paymentMethod,
           })
-          await addTransaction({
+          txsToSave.push({
             unitId: v.destinationUnitId,
             type: 'revenue',
             amount: v.amount,
@@ -234,32 +226,25 @@ export function AddTransactionForm({
             description: `Remanejo de ${currUnit} - ${v.description}`,
             origin: 'Remanejo Interno',
           })
-
-          await createRateio(mainId, v.amount, {
-            type: 'expense',
-            date: v.date,
-            description: v.description,
-            supplier: `Remanejo para ${destUnit}`,
-            origin: v.paymentMethod,
-          })
-
-          if (user)
-            await addLog({
-              userId: user.id,
-              userName: user.name,
-              action: 'create',
-              description: `Despesa Remanejo: ${formatCurrency(v.amount)} de ${currUnit} para ${destUnit}.`,
-            })
+          txsToSave.push(
+            ...buildRateioTxs(mainId, v.amount, {
+              type: 'expense',
+              date: v.date,
+              description: v.description,
+              supplier: `Remanejo para ${destUnit}`,
+              origin: v.paymentMethod,
+            }),
+          )
+          logDesc = `Despesa Remanejo: ${formatCurrency(v.amount)} de ${currUnit} para ${destUnit}.`
         } else if (v.paymentMethod === 'Parcelamento' && v.installments && v.installments > 1) {
           const instVal = v.amount / v.installments
           const baseDate = parseISO(v.date)
-
           for (let i = 1; i <= v.installments; i++) {
-            const dDate = addMonths(baseDate, i - 1)
-            const dateStr = format(dDate, 'yyyy-MM-dd')
+            const dateStr = format(addMonths(baseDate, i - 1), 'yyyy-MM-dd')
             const desc = `${v.description} - Parcela ${i}/${v.installments}`
-
-            const mainId = await addTransaction({
+            const mainId = generateId()
+            txsToSave.push({
+              id: mainId,
               unitId,
               type: 'expense',
               amount: instVal,
@@ -268,24 +253,21 @@ export function AddTransactionForm({
               supplier: v.supplier,
               origin: v.paymentMethod,
             })
-
-            await createRateio(mainId, instVal, {
-              type: 'expense',
-              date: dateStr,
-              description: desc,
-              supplier: v.supplier,
-              origin: v.paymentMethod,
-            })
+            txsToSave.push(
+              ...buildRateioTxs(mainId, instVal, {
+                type: 'expense',
+                date: dateStr,
+                description: desc,
+                supplier: v.supplier,
+                origin: v.paymentMethod,
+              }),
+            )
           }
-          if (user)
-            await addLog({
-              userId: user.id,
-              userName: user.name,
-              action: 'create',
-              description: `Despesa Parcelada: ${v.description} total ${formatCurrency(v.amount)} em ${v.installments}x.`,
-            })
+          logDesc = `Despesa Parcelada: ${v.description} total ${formatCurrency(v.amount)} em ${v.installments}x.`
         } else {
-          const mainId = await addTransaction({
+          const mainId = generateId()
+          txsToSave.push({
+            id: mainId,
             unitId,
             type: 'expense',
             amount: v.amount,
@@ -294,37 +276,35 @@ export function AddTransactionForm({
             supplier: v.supplier,
             origin: v.paymentMethod,
           })
-
-          await createRateio(mainId, v.amount, {
-            type: 'expense',
-            date: v.date,
-            description: v.description,
-            supplier: v.supplier,
-            origin: v.paymentMethod,
-          })
-
-          if (isOffice) {
-            if (user)
-              await addLog({
-                userId: user.id,
-                userName: user.name,
-                action: 'create',
-                description: `Despesa Rateada: ${v.description} no valor de ${formatCurrency(v.amount)}.`,
-              })
-          } else {
-            if (user)
-              await addLog({
-                userId: user.id,
-                userName: user.name,
-                action: 'create',
-                description: `Despesa: ${v.description} no valor de ${formatCurrency(v.amount)}.`,
-              })
-          }
+          txsToSave.push(
+            ...buildRateioTxs(mainId, v.amount, {
+              type: 'expense',
+              date: v.date,
+              description: v.description,
+              supplier: v.supplier,
+              origin: v.paymentMethod,
+            }),
+          )
+          logDesc = isOffice
+            ? `Despesa Rateada: ${v.description} no valor de ${formatCurrency(v.amount)}.`
+            : `Despesa: ${v.description} no valor de ${formatCurrency(v.amount)}.`
         }
       }
+
+      await addTransactions(txsToSave)
+
+      if (user && logDesc) {
+        await addLog({
+          userId: user.id,
+          userName: user.name,
+          action: 'create',
+          description: logDesc,
+        })
+      }
+
       toast({
         title: 'Sucesso',
-        description: 'Registrado na nuvem com sucesso!',
+        description: 'Transação salva e distribuída.',
         className: type === 'revenue' ? 'border-emerald-500' : 'border-rose-500',
       })
       onSuccess()
@@ -346,7 +326,7 @@ export function AddTransactionForm({
                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                   <FormControl>
                     <SelectTrigger>
-                      <SelectValue placeholder="Selecione a origem" />
+                      <SelectValue placeholder="Selecione" />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
@@ -372,7 +352,7 @@ export function AddTransactionForm({
                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                   <FormControl>
                     <SelectTrigger>
-                      <SelectValue placeholder="Selecione a unidade" />
+                      <SelectValue placeholder="Selecione" />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
@@ -400,7 +380,7 @@ export function AddTransactionForm({
                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                   <FormControl>
                     <SelectTrigger>
-                      <SelectValue placeholder="Selecione a forma" />
+                      <SelectValue placeholder="Selecione" />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
@@ -426,7 +406,7 @@ export function AddTransactionForm({
                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                   <FormControl>
                     <SelectTrigger>
-                      <SelectValue placeholder="Selecione a unidade" />
+                      <SelectValue placeholder="Selecione" />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
@@ -455,7 +435,7 @@ export function AddTransactionForm({
                   <ContactAutocomplete
                     value={field.value || ''}
                     onChange={field.onChange}
-                    placeholder="Ex: João ou Mercado"
+                    placeholder="Ex: João"
                   />
                 </FormControl>
                 <FormMessage />
@@ -517,7 +497,7 @@ export function AddTransactionForm({
             name="installments"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Quantidade de Parcelas</FormLabel>
+                <FormLabel>Parcelas</FormLabel>
                 <FormControl>
                   <Input type="number" min="2" {...field} />
                 </FormControl>
