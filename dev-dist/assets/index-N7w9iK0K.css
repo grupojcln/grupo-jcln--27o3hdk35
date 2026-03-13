@@ -2294,6 +2294,10 @@ section[aria-label='Notifications alt+T'] {
   line-height: 1;
 }
 
+.leading-tight{
+  line-height: 1.25;
+}
+
 .tracking-tight{
   letter-spacing: -0.025em;
 }
@@ -3168,6 +3172,10 @@ section[aria-label='Notifications alt+T'] {
   opacity: 0.5;
 }
 
+.disabled\:opacity-70:disabled{
+  opacity: 0.7;
+}
+
 .group\/menu-item:focus-within .group-focus-within\/menu-item\:opacity-100{
   opacity: 1;
 }
@@ -3937,6 +3945,11 @@ section[aria-label='Notifications alt+T'] {
 
 .dark\:border-destructive:is(.dark *){
   border-color: hsl(var(--destructive));
+}
+
+.dark\:border-emerald-800:is(.dark *){
+  --tw-border-opacity: 1;
+  border-color: rgb(6 95 70 / var(--tw-border-opacity, 1));
 }
 
 .dark\:border-emerald-900:is(.dark *){

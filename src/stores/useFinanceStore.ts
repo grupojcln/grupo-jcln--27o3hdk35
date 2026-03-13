@@ -34,6 +34,20 @@ export const FinanceProvider: React.FC<{ children: ReactNode }> = ({ children })
     localStorage.setItem('jcln_transactions', JSON.stringify(transactions))
   }, [transactions])
 
+  useEffect(() => {
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === 'jcln_transactions' && e.newValue) {
+        try {
+          setTransactions(JSON.parse(e.newValue))
+        } catch (err) {
+          // Silent catch
+        }
+      }
+    }
+    window.addEventListener('storage', handleStorage)
+    return () => window.removeEventListener('storage', handleStorage)
+  }, [])
+
   const addTransaction = (tx: Omit<Transaction, 'id' | 'createdAt'>): string => {
     const id = Math.random().toString(36).substr(2, 9)
     const newTx: Transaction = {

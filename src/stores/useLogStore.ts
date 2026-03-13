@@ -25,6 +25,20 @@ export const LogProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     localStorage.setItem('jcln_logs', JSON.stringify(logs))
   }, [logs])
 
+  useEffect(() => {
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === 'jcln_logs' && e.newValue) {
+        try {
+          setLogs(JSON.parse(e.newValue))
+        } catch (err) {
+          // Silent catch
+        }
+      }
+    }
+    window.addEventListener('storage', handleStorage)
+    return () => window.removeEventListener('storage', handleStorage)
+  }, [])
+
   const addLog = (log: Omit<SystemLog, 'id' | 'createdAt'>) => {
     const newLog: SystemLog = {
       ...log,

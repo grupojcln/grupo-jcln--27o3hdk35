@@ -8,7 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { Edit2, Trash2, Plus, UserCircle, Check, X } from 'lucide-react'
+import { Edit2, Trash2, Plus, UserCircle, Check, X, ShieldAlert } from 'lucide-react'
 import useSettingsStore from '@/stores/useSettingsStore'
 import { UserDialog } from './UserDialog'
 import { AppUser } from '@/types'
@@ -35,7 +35,10 @@ export function UsersTab() {
             <UserCircle className="w-5 h-5 text-orange-500" />
             Gestão de Usuários
           </h3>
-          <p className="text-sm text-muted-foreground">Controle acessos e aprovações do sistema</p>
+          <p className="text-sm text-muted-foreground flex items-center gap-1.5 mt-1">
+            <ShieldAlert className="w-4 h-4 text-emerald-500" />
+            Todos os usuários aprovados recebem acesso administrativo total automaticamente
+          </p>
         </div>
         <Button
           onClick={() => {
@@ -78,7 +81,9 @@ export function UsersTab() {
                       <Button
                         size="sm"
                         className="bg-emerald-500 hover:bg-emerald-600 text-white h-8"
-                        onClick={() => updateUser(user.id, { status: 'active' })}
+                        onClick={() =>
+                          updateUser(user.id, { status: 'active', role: 'Administrador' })
+                        }
                       >
                         <Check className="w-4 h-4 mr-1" /> Aprovar
                       </Button>
@@ -116,8 +121,8 @@ export function UsersTab() {
                 <TableCell className="font-medium">{user.name}</TableCell>
                 <TableCell className="text-slate-600 dark:text-slate-400">{user.email}</TableCell>
                 <TableCell>
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-800 border border-slate-200 dark:bg-zinc-800 dark:text-slate-300 dark:border-zinc-700">
-                    {user.role}
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 border border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-400 dark:border-emerald-800">
+                    Administrador
                   </span>
                 </TableCell>
                 <TableCell>

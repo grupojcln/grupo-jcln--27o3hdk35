@@ -18,28 +18,25 @@ export function UserDialog({
   const { addUser, updateUser } = useSettingsStore()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
-  const [role, setRole] = useState('Operador')
   const [status, setStatus] = useState<UserStatus>('active')
 
   useEffect(() => {
     if (userToEdit) {
       setName(userToEdit.name)
       setEmail(userToEdit.email)
-      setRole(userToEdit.role)
       setStatus(userToEdit.status || 'active')
     } else {
       setName('')
       setEmail('')
-      setRole('Operador')
       setStatus('active')
     }
   }, [userToEdit, open])
 
   const handleSave = () => {
     if (userToEdit) {
-      updateUser(userToEdit.id, { name, email, role, status })
+      updateUser(userToEdit.id, { name, email, role: 'Administrador', status })
     } else {
-      addUser({ name, email, role, status, createdAt: new Date().toISOString() })
+      addUser({ name, email, role: 'Administrador', status, createdAt: new Date().toISOString() })
     }
     onOpenChange(false)
   }
@@ -74,14 +71,15 @@ export function UserDialog({
             <div className="space-y-2">
               <Label>Perfil de Acesso</Label>
               <select
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
-                value={role}
-                onChange={(e) => setRole(e.target.value)}
+                className="flex h-10 w-full rounded-md border border-input bg-slate-100 dark:bg-zinc-800 px-3 py-2 text-sm ring-offset-background disabled:opacity-70 disabled:cursor-not-allowed"
+                value="Administrador"
+                disabled
               >
                 <option value="Administrador">Administrador</option>
-                <option value="Gerente">Gerente</option>
-                <option value="Operador">Operador</option>
               </select>
+              <p className="text-[10px] text-muted-foreground mt-1 leading-tight">
+                Acesso administrativo total
+              </p>
             </div>
             <div className="space-y-2">
               <Label>Status da Conta</Label>

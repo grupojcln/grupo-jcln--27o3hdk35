@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react'
+import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react'
 import { Unit, AppUser, Contact } from '@/types'
 import { useToast } from '@/hooks/use-toast'
 
@@ -71,6 +71,21 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
       return null
     }
   })
+
+  useEffect(() => {
+    const handleStorage = (e: StorageEvent) => {
+      try {
+        if (e.key === 'jcln_units' && e.newValue) setUnits(JSON.parse(e.newValue))
+        if (e.key === 'jcln_users' && e.newValue) setUsers(JSON.parse(e.newValue))
+        if (e.key === 'jcln_contacts' && e.newValue) setContacts(JSON.parse(e.newValue))
+        if (e.key === 'jcln_app_logo') setAppLogoState(e.newValue ? JSON.parse(e.newValue) : null)
+      } catch (err) {
+        // Silent catch
+      }
+    }
+    window.addEventListener('storage', handleStorage)
+    return () => window.removeEventListener('storage', handleStorage)
+  }, [])
 
   const safeSetLocalStorage = (key: string, value: any, onSuccess: () => void) => {
     try {

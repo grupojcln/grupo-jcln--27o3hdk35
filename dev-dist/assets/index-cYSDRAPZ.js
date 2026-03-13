@@ -24585,6 +24585,15 @@ var FinanceProvider = ({ children }) => {
 	(0, import_react.useEffect)(() => {
 		localStorage.setItem("jcln_transactions", JSON.stringify(transactions));
 	}, [transactions]);
+	(0, import_react.useEffect)(() => {
+		const handleStorage = (e) => {
+			if (e.key === "jcln_transactions" && e.newValue) try {
+				setTransactions(JSON.parse(e.newValue));
+			} catch (err) {}
+		};
+		window.addEventListener("storage", handleStorage);
+		return () => window.removeEventListener("storage", handleStorage);
+	}, []);
 	const addTransaction = (tx) => {
 		const id = Math.random().toString(36).substr(2, 9);
 		const newTx = {
@@ -24997,6 +25006,18 @@ var SettingsProvider = ({ children }) => {
 			return null;
 		}
 	});
+	(0, import_react.useEffect)(() => {
+		const handleStorage = (e) => {
+			try {
+				if (e.key === "jcln_units" && e.newValue) setUnits(JSON.parse(e.newValue));
+				if (e.key === "jcln_users" && e.newValue) setUsers(JSON.parse(e.newValue));
+				if (e.key === "jcln_contacts" && e.newValue) setContacts(JSON.parse(e.newValue));
+				if (e.key === "jcln_app_logo") setAppLogoState(e.newValue ? JSON.parse(e.newValue) : null);
+			} catch (err) {}
+		};
+		window.addEventListener("storage", handleStorage);
+		return () => window.removeEventListener("storage", handleStorage);
+	}, []);
 	const safeSetLocalStorage = (key, value, onSuccess) => {
 		try {
 			localStorage.setItem(key, JSON.stringify(value));
@@ -62303,6 +62324,15 @@ var LogProvider = ({ children }) => {
 	(0, import_react.useEffect)(() => {
 		localStorage.setItem("jcln_logs", JSON.stringify(logs));
 	}, [logs]);
+	(0, import_react.useEffect)(() => {
+		const handleStorage = (e) => {
+			if (e.key === "jcln_logs" && e.newValue) try {
+				setLogs(JSON.parse(e.newValue));
+			} catch (err) {}
+		};
+		window.addEventListener("storage", handleStorage);
+		return () => window.removeEventListener("storage", handleStorage);
+	}, []);
 	const addLog = (log) => {
 		const newLog = {
 			...log,
@@ -62329,6 +62359,15 @@ var AuthProvider = ({ children }) => {
 		const saved = localStorage.getItem("jcln_user");
 		return saved ? JSON.parse(saved) : null;
 	});
+	(0, import_react.useEffect)(() => {
+		const handleStorage = (e) => {
+			if (e.key === "jcln_user") try {
+				setUser(e.newValue ? JSON.parse(e.newValue) : null);
+			} catch (err) {}
+		};
+		window.addEventListener("storage", handleStorage);
+		return () => window.removeEventListener("storage", handleStorage);
+	}, []);
 	const login = (newUser) => {
 		setUser(newUser);
 		localStorage.setItem("jcln_user", JSON.stringify(newUser));
@@ -69990,18 +70029,15 @@ function UserDialog({ open, onOpenChange, userToEdit }) {
 	const { addUser, updateUser } = useSettingsStore();
 	const [name, setName] = (0, import_react.useState)("");
 	const [email, setEmail] = (0, import_react.useState)("");
-	const [role, setRole] = (0, import_react.useState)("Operador");
 	const [status, setStatus] = (0, import_react.useState)("active");
 	(0, import_react.useEffect)(() => {
 		if (userToEdit) {
 			setName(userToEdit.name);
 			setEmail(userToEdit.email);
-			setRole(userToEdit.role);
 			setStatus(userToEdit.status || "active");
 		} else {
 			setName("");
 			setEmail("");
-			setRole("Operador");
 			setStatus("active");
 		}
 	}, [userToEdit, open]);
@@ -70009,51 +70045,51 @@ function UserDialog({ open, onOpenChange, userToEdit }) {
 		if (userToEdit) updateUser(userToEdit.id, {
 			name,
 			email,
-			role,
+			role: "Administrador",
 			status
 		});
 		else addUser({
 			name,
 			email,
-			role,
+			role: "Administrador",
 			status,
 			createdAt: (/* @__PURE__ */ new Date()).toISOString()
 		});
 		onOpenChange(false);
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, {
-		"data-uid": "src/components/settings/UserDialog.tsx:48:5",
+		"data-uid": "src/components/settings/UserDialog.tsx:45:5",
 		"data-prohibitions": "[editContent]",
 		open,
 		onOpenChange,
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogContent, {
-			"data-uid": "src/components/settings/UserDialog.tsx:49:7",
+			"data-uid": "src/components/settings/UserDialog.tsx:46:7",
 			"data-prohibitions": "[editContent]",
 			className: "border-t-4 border-t-orange-500",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogHeader, {
-				"data-uid": "src/components/settings/UserDialog.tsx:50:9",
+				"data-uid": "src/components/settings/UserDialog.tsx:47:9",
 				"data-prohibitions": "[editContent]",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogTitle, {
-					"data-uid": "src/components/settings/UserDialog.tsx:51:11",
+					"data-uid": "src/components/settings/UserDialog.tsx:48:11",
 					"data-prohibitions": "[editContent]",
 					className: "text-xl font-bold text-black dark:text-white",
 					children: userToEdit ? "Editar Usuário" : "Novo Usuário"
 				})
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				"data-uid": "src/components/settings/UserDialog.tsx:55:9",
+				"data-uid": "src/components/settings/UserDialog.tsx:52:9",
 				"data-prohibitions": "[]",
 				className: "space-y-4 py-4",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						"data-uid": "src/components/settings/UserDialog.tsx:56:11",
+						"data-uid": "src/components/settings/UserDialog.tsx:53:11",
 						"data-prohibitions": "[]",
 						className: "space-y-2",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
-							"data-uid": "src/components/settings/UserDialog.tsx:57:13",
+							"data-uid": "src/components/settings/UserDialog.tsx:54:13",
 							"data-prohibitions": "[]",
 							children: "Nome Completo"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-							"data-uid": "src/components/settings/UserDialog.tsx:58:13",
+							"data-uid": "src/components/settings/UserDialog.tsx:55:13",
 							"data-prohibitions": "[editContent]",
 							value: name,
 							onChange: (e) => setName(e.target.value),
@@ -70061,15 +70097,15 @@ function UserDialog({ open, onOpenChange, userToEdit }) {
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						"data-uid": "src/components/settings/UserDialog.tsx:64:11",
+						"data-uid": "src/components/settings/UserDialog.tsx:61:11",
 						"data-prohibitions": "[]",
 						className: "space-y-2",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
-							"data-uid": "src/components/settings/UserDialog.tsx:65:13",
+							"data-uid": "src/components/settings/UserDialog.tsx:62:13",
 							"data-prohibitions": "[]",
 							children: "E-mail"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-							"data-uid": "src/components/settings/UserDialog.tsx:66:13",
+							"data-uid": "src/components/settings/UserDialog.tsx:63:13",
 							"data-prohibitions": "[editContent]",
 							value: email,
 							type: "email",
@@ -70078,73 +70114,68 @@ function UserDialog({ open, onOpenChange, userToEdit }) {
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						"data-uid": "src/components/settings/UserDialog.tsx:73:11",
+						"data-uid": "src/components/settings/UserDialog.tsx:70:11",
 						"data-prohibitions": "[]",
 						className: "grid grid-cols-2 gap-4",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/components/settings/UserDialog.tsx:74:13",
+							"data-uid": "src/components/settings/UserDialog.tsx:71:13",
 							"data-prohibitions": "[]",
 							className: "space-y-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
-								"data-uid": "src/components/settings/UserDialog.tsx:75:15",
-								"data-prohibitions": "[]",
-								children: "Perfil de Acesso"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-								"data-uid": "src/components/settings/UserDialog.tsx:76:15",
-								"data-prohibitions": "[]",
-								className: "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500",
-								value: role,
-								onChange: (e) => setRole(e.target.value),
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-										"data-uid": "src/components/settings/UserDialog.tsx:81:17",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
+									"data-uid": "src/components/settings/UserDialog.tsx:72:15",
+									"data-prohibitions": "[]",
+									children: "Perfil de Acesso"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+									"data-uid": "src/components/settings/UserDialog.tsx:73:15",
+									"data-prohibitions": "[]",
+									className: "flex h-10 w-full rounded-md border border-input bg-slate-100 dark:bg-zinc-800 px-3 py-2 text-sm ring-offset-background disabled:opacity-70 disabled:cursor-not-allowed",
+									value: "Administrador",
+									disabled: true,
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+										"data-uid": "src/components/settings/UserDialog.tsx:78:17",
 										"data-prohibitions": "[]",
 										value: "Administrador",
 										children: "Administrador"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-										"data-uid": "src/components/settings/UserDialog.tsx:82:17",
-										"data-prohibitions": "[]",
-										value: "Gerente",
-										children: "Gerente"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-										"data-uid": "src/components/settings/UserDialog.tsx:83:17",
-										"data-prohibitions": "[]",
-										value: "Operador",
-										children: "Operador"
 									})
-								]
-							})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									"data-uid": "src/components/settings/UserDialog.tsx:80:15",
+									"data-prohibitions": "[]",
+									className: "text-[10px] text-muted-foreground mt-1 leading-tight",
+									children: "Acesso administrativo total"
+								})
+							]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/components/settings/UserDialog.tsx:86:13",
+							"data-uid": "src/components/settings/UserDialog.tsx:84:13",
 							"data-prohibitions": "[]",
 							className: "space-y-2",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
-								"data-uid": "src/components/settings/UserDialog.tsx:87:15",
+								"data-uid": "src/components/settings/UserDialog.tsx:85:15",
 								"data-prohibitions": "[]",
 								children: "Status da Conta"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-								"data-uid": "src/components/settings/UserDialog.tsx:88:15",
+								"data-uid": "src/components/settings/UserDialog.tsx:86:15",
 								"data-prohibitions": "[]",
 								className: "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500",
 								value: status,
 								onChange: (e) => setStatus(e.target.value),
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-										"data-uid": "src/components/settings/UserDialog.tsx:93:17",
+										"data-uid": "src/components/settings/UserDialog.tsx:91:17",
 										"data-prohibitions": "[]",
 										value: "active",
 										children: "Ativo"
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-										"data-uid": "src/components/settings/UserDialog.tsx:94:17",
+										"data-uid": "src/components/settings/UserDialog.tsx:92:17",
 										"data-prohibitions": "[]",
 										value: "pending",
 										children: "Pendente"
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-										"data-uid": "src/components/settings/UserDialog.tsx:95:17",
+										"data-uid": "src/components/settings/UserDialog.tsx:93:17",
 										"data-prohibitions": "[]",
 										value: "rejected",
 										children: "Recusado"
@@ -70154,7 +70185,7 @@ function UserDialog({ open, onOpenChange, userToEdit }) {
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
-						"data-uid": "src/components/settings/UserDialog.tsx:99:11",
+						"data-uid": "src/components/settings/UserDialog.tsx:97:11",
 						"data-prohibitions": "[]",
 						onClick: handleSave,
 						className: "w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold mt-4",
@@ -70198,14 +70229,18 @@ function UsersTab() {
 							"data-prohibitions": "[editContent]",
 							className: "w-5 h-5 text-orange-500"
 						}), "Gestão de Usuários"]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 						"data-uid": "src/components/settings/UsersTab.tsx:38:11",
 						"data-prohibitions": "[]",
-						className: "text-sm text-muted-foreground",
-						children: "Controle acessos e aprovações do sistema"
+						className: "text-sm text-muted-foreground flex items-center gap-1.5 mt-1",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldAlert, {
+							"data-uid": "src/components/settings/UsersTab.tsx:39:13",
+							"data-prohibitions": "[editContent]",
+							className: "w-4 h-4 text-emerald-500"
+						}), "Todos os usuários aprovados recebem acesso administrativo total automaticamente"]
 					})]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
-					"data-uid": "src/components/settings/UsersTab.tsx:40:9",
+					"data-uid": "src/components/settings/UsersTab.tsx:43:9",
 					"data-prohibitions": "[]",
 					onClick: () => {
 						setEditingUser(null);
@@ -70213,57 +70248,57 @@ function UsersTab() {
 					},
 					className: "bg-orange-500 hover:bg-orange-600 text-white",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, {
-						"data-uid": "src/components/settings/UsersTab.tsx:47:11",
+						"data-uid": "src/components/settings/UsersTab.tsx:50:11",
 						"data-prohibitions": "[editContent]",
 						className: "w-4 h-4 mr-2"
 					}), " Novo Usuário"]
 				})]
 			}),
 			pendingUsers.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				"data-uid": "src/components/settings/UsersTab.tsx:52:9",
+				"data-uid": "src/components/settings/UsersTab.tsx:55:9",
 				"data-prohibitions": "[editContent]",
 				className: "bg-white dark:bg-zinc-900 rounded-lg border border-orange-200 dark:border-orange-900/50 shadow-sm overflow-hidden",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					"data-uid": "src/components/settings/UsersTab.tsx:53:11",
+					"data-uid": "src/components/settings/UsersTab.tsx:56:11",
 					"data-prohibitions": "[]",
 					className: "bg-orange-50 dark:bg-orange-950/20 px-4 py-3 border-b border-orange-200 dark:border-orange-900/50 flex items-center gap-2",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						"data-uid": "src/components/settings/UsersTab.tsx:54:13",
+						"data-uid": "src/components/settings/UsersTab.tsx:57:13",
 						"data-prohibitions": "[editContent]",
 						className: "w-2 h-2 rounded-full bg-orange-500 animate-pulse"
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
-						"data-uid": "src/components/settings/UsersTab.tsx:55:13",
+						"data-uid": "src/components/settings/UsersTab.tsx:58:13",
 						"data-prohibitions": "[]",
 						className: "font-semibold text-orange-800 dark:text-orange-400",
 						children: "Aprovações Pendentes"
 					})]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Table, {
-					"data-uid": "src/components/settings/UsersTab.tsx:59:11",
+					"data-uid": "src/components/settings/UsersTab.tsx:62:11",
 					"data-prohibitions": "[editContent]",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHeader, {
-						"data-uid": "src/components/settings/UsersTab.tsx:60:13",
+						"data-uid": "src/components/settings/UsersTab.tsx:63:13",
 						"data-prohibitions": "[]",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableRow, {
-							"data-uid": "src/components/settings/UsersTab.tsx:61:15",
+							"data-uid": "src/components/settings/UsersTab.tsx:64:15",
 							"data-prohibitions": "[]",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-									"data-uid": "src/components/settings/UsersTab.tsx:62:17",
+									"data-uid": "src/components/settings/UsersTab.tsx:65:17",
 									"data-prohibitions": "[]",
 									children: "Nome"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-									"data-uid": "src/components/settings/UsersTab.tsx:63:17",
+									"data-uid": "src/components/settings/UsersTab.tsx:66:17",
 									"data-prohibitions": "[]",
 									children: "E-mail"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-									"data-uid": "src/components/settings/UsersTab.tsx:64:17",
+									"data-uid": "src/components/settings/UsersTab.tsx:67:17",
 									"data-prohibitions": "[]",
 									children: "Data de Registro"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-									"data-uid": "src/components/settings/UsersTab.tsx:65:17",
+									"data-uid": "src/components/settings/UsersTab.tsx:68:17",
 									"data-prohibitions": "[]",
 									className: "text-right",
 									children: "Ações"
@@ -70271,56 +70306,59 @@ function UsersTab() {
 							]
 						})
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableBody, {
-						"data-uid": "src/components/settings/UsersTab.tsx:68:13",
+						"data-uid": "src/components/settings/UsersTab.tsx:71:13",
 						"data-prohibitions": "[editContent]",
 						children: pendingUsers.map((user) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableRow, {
-							"data-uid": "src/components/settings/UsersTab.tsx:70:17",
+							"data-uid": "src/components/settings/UsersTab.tsx:73:17",
 							"data-prohibitions": "[editContent]",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-									"data-uid": "src/components/settings/UsersTab.tsx:71:19",
+									"data-uid": "src/components/settings/UsersTab.tsx:74:19",
 									"data-prohibitions": "[editContent]",
 									className: "font-medium",
 									children: user.name
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-									"data-uid": "src/components/settings/UsersTab.tsx:72:19",
+									"data-uid": "src/components/settings/UsersTab.tsx:75:19",
 									"data-prohibitions": "[editContent]",
 									children: user.email
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-									"data-uid": "src/components/settings/UsersTab.tsx:73:19",
+									"data-uid": "src/components/settings/UsersTab.tsx:76:19",
 									"data-prohibitions": "[editContent]",
 									children: new Date(user.createdAt || /* @__PURE__ */ new Date()).toLocaleDateString("pt-BR")
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-									"data-uid": "src/components/settings/UsersTab.tsx:76:19",
+									"data-uid": "src/components/settings/UsersTab.tsx:79:19",
 									"data-prohibitions": "[]",
 									className: "text-right",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										"data-uid": "src/components/settings/UsersTab.tsx:77:21",
+										"data-uid": "src/components/settings/UsersTab.tsx:80:21",
 										"data-prohibitions": "[]",
 										className: "flex justify-end gap-2",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
-											"data-uid": "src/components/settings/UsersTab.tsx:78:23",
+											"data-uid": "src/components/settings/UsersTab.tsx:81:23",
 											"data-prohibitions": "[]",
 											size: "sm",
 											className: "bg-emerald-500 hover:bg-emerald-600 text-white h-8",
-											onClick: () => updateUser(user.id, { status: "active" }),
+											onClick: () => updateUser(user.id, {
+												status: "active",
+												role: "Administrador"
+											}),
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, {
-												"data-uid": "src/components/settings/UsersTab.tsx:83:25",
+												"data-uid": "src/components/settings/UsersTab.tsx:88:25",
 												"data-prohibitions": "[editContent]",
 												className: "w-4 h-4 mr-1"
 											}), " Aprovar"]
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
-											"data-uid": "src/components/settings/UsersTab.tsx:85:23",
+											"data-uid": "src/components/settings/UsersTab.tsx:90:23",
 											"data-prohibitions": "[]",
 											size: "sm",
 											variant: "outline",
 											className: "text-rose-600 border-rose-200 hover:bg-rose-50 h-8",
 											onClick: () => updateUser(user.id, { status: "rejected" }),
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, {
-												"data-uid": "src/components/settings/UsersTab.tsx:91:25",
+												"data-uid": "src/components/settings/UsersTab.tsx:96:25",
 												"data-prohibitions": "[editContent]",
 												className: "w-4 h-4 mr-1"
 											}), " Recusar"]
@@ -70333,42 +70371,42 @@ function UsersTab() {
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				"data-uid": "src/components/settings/UsersTab.tsx:102:7",
+				"data-uid": "src/components/settings/UsersTab.tsx:107:7",
 				"data-prohibitions": "[editContent]",
 				className: "bg-white dark:bg-zinc-900 rounded-lg border border-slate-200 dark:border-zinc-800 shadow-sm overflow-hidden",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Table, {
-					"data-uid": "src/components/settings/UsersTab.tsx:103:9",
+					"data-uid": "src/components/settings/UsersTab.tsx:108:9",
 					"data-prohibitions": "[editContent]",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHeader, {
-						"data-uid": "src/components/settings/UsersTab.tsx:104:11",
+						"data-uid": "src/components/settings/UsersTab.tsx:109:11",
 						"data-prohibitions": "[]",
 						className: "bg-slate-50 dark:bg-zinc-950",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableRow, {
-							"data-uid": "src/components/settings/UsersTab.tsx:105:13",
+							"data-uid": "src/components/settings/UsersTab.tsx:110:13",
 							"data-prohibitions": "[]",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-									"data-uid": "src/components/settings/UsersTab.tsx:106:15",
+									"data-uid": "src/components/settings/UsersTab.tsx:111:15",
 									"data-prohibitions": "[]",
 									children: "Nome"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-									"data-uid": "src/components/settings/UsersTab.tsx:107:15",
+									"data-uid": "src/components/settings/UsersTab.tsx:112:15",
 									"data-prohibitions": "[]",
 									children: "E-mail"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-									"data-uid": "src/components/settings/UsersTab.tsx:108:15",
+									"data-uid": "src/components/settings/UsersTab.tsx:113:15",
 									"data-prohibitions": "[]",
 									children: "Perfil"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-									"data-uid": "src/components/settings/UsersTab.tsx:109:15",
+									"data-uid": "src/components/settings/UsersTab.tsx:114:15",
 									"data-prohibitions": "[]",
 									children: "Status"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-									"data-uid": "src/components/settings/UsersTab.tsx:110:15",
+									"data-uid": "src/components/settings/UsersTab.tsx:115:15",
 									"data-prohibitions": "[]",
 									className: "text-right",
 									children: "Ações"
@@ -70376,69 +70414,69 @@ function UsersTab() {
 							]
 						})
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableBody, {
-						"data-uid": "src/components/settings/UsersTab.tsx:113:11",
+						"data-uid": "src/components/settings/UsersTab.tsx:118:11",
 						"data-prohibitions": "[editContent]",
 						children: [activeUsers.map((user) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableRow, {
-							"data-uid": "src/components/settings/UsersTab.tsx:115:15",
+							"data-uid": "src/components/settings/UsersTab.tsx:120:15",
 							"data-prohibitions": "[editContent]",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-									"data-uid": "src/components/settings/UsersTab.tsx:116:17",
+									"data-uid": "src/components/settings/UsersTab.tsx:121:17",
 									"data-prohibitions": "[editContent]",
 									className: "font-medium",
 									children: user.name
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-									"data-uid": "src/components/settings/UsersTab.tsx:117:17",
+									"data-uid": "src/components/settings/UsersTab.tsx:122:17",
 									"data-prohibitions": "[editContent]",
 									className: "text-slate-600 dark:text-slate-400",
 									children: user.email
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-									"data-uid": "src/components/settings/UsersTab.tsx:118:17",
-									"data-prohibitions": "[editContent]",
+									"data-uid": "src/components/settings/UsersTab.tsx:123:17",
+									"data-prohibitions": "[]",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										"data-uid": "src/components/settings/UsersTab.tsx:119:19",
-										"data-prohibitions": "[editContent]",
-										className: "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-800 border border-slate-200 dark:bg-zinc-800 dark:text-slate-300 dark:border-zinc-700",
-										children: user.role
+										"data-uid": "src/components/settings/UsersTab.tsx:124:19",
+										"data-prohibitions": "[]",
+										className: "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 border border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-400 dark:border-emerald-800",
+										children: "Administrador"
 									})
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-									"data-uid": "src/components/settings/UsersTab.tsx:123:17",
+									"data-uid": "src/components/settings/UsersTab.tsx:128:17",
 									"data-prohibitions": "[editContent]",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										"data-uid": "src/components/settings/UsersTab.tsx:124:19",
+										"data-uid": "src/components/settings/UsersTab.tsx:129:19",
 										"data-prohibitions": "[editContent]",
 										className: cn$1("inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border", user.status === "rejected" ? "bg-rose-100 text-rose-800 border-rose-200" : "bg-emerald-100 text-emerald-800 border-emerald-200"),
 										children: user.status === "rejected" ? "Recusado" : "Ativo"
 									})
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableCell, {
-									"data-uid": "src/components/settings/UsersTab.tsx:135:17",
+									"data-uid": "src/components/settings/UsersTab.tsx:140:17",
 									"data-prohibitions": "[]",
 									className: "text-right",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
-										"data-uid": "src/components/settings/UsersTab.tsx:136:19",
+										"data-uid": "src/components/settings/UsersTab.tsx:141:19",
 										"data-prohibitions": "[]",
 										variant: "ghost",
 										size: "icon",
 										onClick: () => handleEdit(user),
 										className: "hover:text-orange-500",
 										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pen, {
-											"data-uid": "src/components/settings/UsersTab.tsx:142:21",
+											"data-uid": "src/components/settings/UsersTab.tsx:147:21",
 											"data-prohibitions": "[editContent]",
 											className: "w-4 h-4"
 										})
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
-										"data-uid": "src/components/settings/UsersTab.tsx:144:19",
+										"data-uid": "src/components/settings/UsersTab.tsx:149:19",
 										"data-prohibitions": "[]",
 										variant: "ghost",
 										size: "icon",
 										onClick: () => confirm("Excluir usuário?") && deleteUser(user.id),
 										className: "hover:text-rose-500",
 										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, {
-											"data-uid": "src/components/settings/UsersTab.tsx:150:21",
+											"data-uid": "src/components/settings/UsersTab.tsx:155:21",
 											"data-prohibitions": "[editContent]",
 											className: "w-4 h-4"
 										})
@@ -70446,10 +70484,10 @@ function UsersTab() {
 								})
 							]
 						}, user.id)), activeUsers.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableRow, {
-							"data-uid": "src/components/settings/UsersTab.tsx:156:15",
+							"data-uid": "src/components/settings/UsersTab.tsx:161:15",
 							"data-prohibitions": "[]",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-								"data-uid": "src/components/settings/UsersTab.tsx:157:17",
+								"data-uid": "src/components/settings/UsersTab.tsx:162:17",
 								"data-prohibitions": "[]",
 								colSpan: 5,
 								className: "text-center py-6 text-slate-500",
@@ -70460,7 +70498,7 @@ function UsersTab() {
 				})
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserDialog, {
-				"data-uid": "src/components/settings/UsersTab.tsx:165:7",
+				"data-uid": "src/components/settings/UsersTab.tsx:170:7",
 				"data-prohibitions": "[editContent]",
 				open: dialogOpen,
 				onOpenChange: setDialogOpen,
@@ -72457,4 +72495,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowserRouter, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-Dgo5oLX9.js.map
+//# sourceMappingURL=index-cYSDRAPZ.js.map

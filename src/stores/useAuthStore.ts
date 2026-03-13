@@ -20,6 +20,20 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     return saved ? JSON.parse(saved) : null
   })
 
+  useEffect(() => {
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === 'jcln_user') {
+        try {
+          setUser(e.newValue ? JSON.parse(e.newValue) : null)
+        } catch (err) {
+          // Silent catch
+        }
+      }
+    }
+    window.addEventListener('storage', handleStorage)
+    return () => window.removeEventListener('storage', handleStorage)
+  }, [])
+
   const login = (newUser: User) => {
     setUser(newUser)
     localStorage.setItem('jcln_user', JSON.stringify(newUser))
