@@ -764,6 +764,10 @@ section[aria-label='Notifications alt+T'] {
   top: 60%;
 }
 
+.top-\[calc\(100\%\+4px\)\]{
+  top: calc(100% + 4px);
+}
+
 .top-full{
   top: 100%;
 }
@@ -1042,6 +1046,10 @@ section[aria-label='Notifications alt+T'] {
 
 .h-svh{
   height: 100svh;
+}
+
+.max-h-60{
+  max-height: 15rem;
 }
 
 .max-h-\[--radix-context-menu-content-available-height\]{

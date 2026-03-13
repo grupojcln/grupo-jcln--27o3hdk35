@@ -25,6 +25,7 @@ import useLogStore from '@/stores/useLogStore'
 import useAuthStore from '@/stores/useAuthStore'
 import useSettingsStore from '@/stores/useSettingsStore'
 import { formatCurrency } from '@/lib/format'
+import { ContactAutocomplete } from './ContactAutocomplete'
 
 const ORIGIN_OPTS = [
   'PagBank',
@@ -105,7 +106,7 @@ export function AddTransactionForm({
   const { addTransaction } = useFinanceStore()
   const { addLog } = useLogStore()
   const { user } = useAuthStore()
-  const { units } = useSettingsStore()
+  const { units, addContact, contacts } = useSettingsStore()
   const { toast } = useToast()
 
   const formSchema = getFormSchema(type)
@@ -129,6 +130,12 @@ export function AddTransactionForm({
   function onSubmit(v: z.infer<typeof formSchema>) {
     const currUnit = units.find((u) => u.id === unitId)?.name || 'Desconhecida'
     const isOffice = normalizeName(currUnit).includes('escritorio')
+
+    if (type === 'expense' && v.supplier) {
+      if (!contacts.some((c) => c.name.toLowerCase() === v.supplier!.toLowerCase())) {
+        addContact({ name: v.supplier })
+      }
+    }
 
     if (type === 'revenue') {
       if (v.origin === 'Remanejo' && v.sourceUnitId) {
@@ -155,12 +162,6 @@ export function AddTransactionForm({
             userName: user.name,
             action: 'create',
             description: `Recebimento de Remanejo: ${formatCurrency(v.amount)} em ${currUnit} de ${srcUnit}.`,
-          })
-          addLog({
-            userId: user.id,
-            userName: user.name,
-            action: 'create',
-            description: `Despesa Automática de Remanejo: ${formatCurrency(v.amount)} de ${srcUnit} para ${currUnit}.`,
           })
         }
       } else {
@@ -206,12 +207,6 @@ export function AddTransactionForm({
             userName: user.name,
             action: 'create',
             description: `Despesa Remanejo: ${formatCurrency(v.amount)} de ${currUnit} para ${destUnit}.`,
-          })
-          addLog({
-            userId: user.id,
-            userName: user.name,
-            action: 'create',
-            description: `Recebimento Automático Remanejo: ${formatCurrency(v.amount)} em ${destUnit} de ${currUnit}.`,
           })
         }
       } else if (v.paymentMethod === 'Parcelamento' && v.installments && v.installments > 1) {
@@ -429,9 +424,13 @@ export function AddTransactionForm({
             name="supplier"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Fornecedor</FormLabel>
+                <FormLabel>Pago a:</FormLabel>
                 <FormControl>
-                  <Input placeholder="Ex: Mercado Atacadão" {...field} />
+                  <ContactAutocomplete
+                    value={field.value || ''}
+                    onChange={field.onChange}
+                    placeholder="Ex: João da Silva ou Mercado Atacadão"
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>

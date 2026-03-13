@@ -22,8 +22,10 @@ import { useToast } from '@/hooks/use-toast'
 import useFinanceStore from '@/stores/useFinanceStore'
 import useLogStore from '@/stores/useLogStore'
 import useAuthStore from '@/stores/useAuthStore'
+import useSettingsStore from '@/stores/useSettingsStore'
 import { Transaction } from '@/types'
 import { formatCurrency } from '@/lib/format'
+import { ContactAutocomplete } from './ContactAutocomplete'
 
 const ORIGIN_OPTS = [
   'PagBank',
@@ -58,6 +60,7 @@ export function EditTransactionForm({
   const { updateTransaction } = useFinanceStore()
   const { addLog } = useLogStore()
   const { user } = useAuthStore()
+  const { addContact, contacts } = useSettingsStore()
   const { toast } = useToast()
 
   const isRevenue = transaction.type === 'revenue'
@@ -74,6 +77,12 @@ export function EditTransactionForm({
   })
 
   function onSubmit(v: z.infer<typeof formSchema>) {
+    if (!isRevenue && v.supplier) {
+      if (!contacts.some((c) => c.name.toLowerCase() === v.supplier!.toLowerCase())) {
+        addContact({ name: v.supplier })
+      }
+    }
+
     updateTransaction(transaction.id, {
       amount: v.amount,
       date: v.date,
@@ -134,9 +143,13 @@ export function EditTransactionForm({
             name="supplier"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Fornecedor</FormLabel>
+                <FormLabel>Pago a:</FormLabel>
                 <FormControl>
-                  <Input placeholder="Ex: Mercado Atacadão" {...field} />
+                  <ContactAutocomplete
+                    value={field.value || ''}
+                    onChange={field.onChange}
+                    placeholder="Ex: João da Silva ou Mercado Atacadão"
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>

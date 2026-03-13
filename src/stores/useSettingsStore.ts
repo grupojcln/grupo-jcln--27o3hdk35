@@ -1,8 +1,7 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react'
-import { Unit, AppUser } from '@/types'
+import { Unit, AppUser, Contact } from '@/types'
 import { useToast } from '@/hooks/use-toast'
 
-// Start with a clean slate, only keeping the initial primary administrator
 const INITIAL_USERS: AppUser[] = [
   { id: '1', name: 'Administrador', email: 'admin@grupojcln.com', role: 'Administrador' },
 ]
@@ -10,6 +9,7 @@ const INITIAL_USERS: AppUser[] = [
 interface SettingsStore {
   units: Unit[]
   users: AppUser[]
+  contacts: Contact[]
   appLogo: string | null
   setAppLogo: (logo: string | null) => void
   addUnit: (unit: Omit<Unit, 'id'>) => void
@@ -18,6 +18,9 @@ interface SettingsStore {
   addUser: (user: Omit<AppUser, 'id'>) => void
   updateUser: (id: string, user: Partial<AppUser>) => void
   deleteUser: (id: string) => void
+  addContact: (contact: Omit<Contact, 'id'>) => void
+  updateContact: (id: string, contact: Partial<Contact>) => void
+  deleteContact: (id: string) => void
 }
 
 const SettingsContext = createContext<SettingsStore | undefined>(undefined)
@@ -43,6 +46,15 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
     }
   })
 
+  const [contacts, setContacts] = useState<Contact[]>(() => {
+    try {
+      const saved = localStorage.getItem('jcln_contacts')
+      return saved ? JSON.parse(saved) : []
+    } catch (e) {
+      return []
+    }
+  })
+
   const [appLogo, setAppLogoState] = useState<string | null>(() => {
     try {
       const saved = localStorage.getItem('jcln_app_logo')
@@ -63,8 +75,7 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
       ) {
         toast({
           title: 'Limite de Armazenamento Excedido',
-          description:
-            'Não foi possível salvar as alterações. O espaço do navegador está cheio. Tente usar logomarcas menores.',
+          description: 'O espaço do navegador está cheio. Tente usar logomarcas menores.',
           variant: 'destructive',
         })
       } else {
@@ -82,8 +93,7 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
   }
 
   const addUnit = (unit: Omit<Unit, 'id'>) => {
-    const newUnit = { ...unit, id: `unit-${Date.now()}` }
-    const nextUnits = [...units, newUnit]
+    const nextUnits = [...units, { ...unit, id: `unit-${Date.now()}` }]
     safeSetLocalStorage('jcln_units', nextUnits, () => setUnits(nextUnits))
   }
 
@@ -112,12 +122,28 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
     safeSetLocalStorage('jcln_users', nextUsers, () => setUsers(nextUsers))
   }
 
+  const addContact = (contact: Omit<Contact, 'id'>) => {
+    const nextContacts = [...contacts, { ...contact, id: Date.now().toString() }]
+    safeSetLocalStorage('jcln_contacts', nextContacts, () => setContacts(nextContacts))
+  }
+
+  const updateContact = (id: string, data: Partial<Contact>) => {
+    const nextContacts = contacts.map((c) => (c.id === id ? { ...c, ...data } : c))
+    safeSetLocalStorage('jcln_contacts', nextContacts, () => setContacts(nextContacts))
+  }
+
+  const deleteContact = (id: string) => {
+    const nextContacts = contacts.filter((c) => c.id !== id)
+    safeSetLocalStorage('jcln_contacts', nextContacts, () => setContacts(nextContacts))
+  }
+
   return React.createElement(
     SettingsContext.Provider,
     {
       value: {
         units,
         users,
+        contacts,
         appLogo,
         setAppLogo,
         addUnit,
@@ -126,6 +152,9 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
         addUser,
         updateUser,
         deleteUser,
+        addContact,
+        updateContact,
+        deleteContact,
       },
     },
     children,

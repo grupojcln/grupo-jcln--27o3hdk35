@@ -184,7 +184,7 @@ export function TransactionTable({
               </TableHead>
               <TableHead>Data</TableHead>
               <TableHead>Descrição</TableHead>
-              {type === 'expense' && <TableHead>Fornecedor / Pagto</TableHead>}
+              {type === 'expense' && <TableHead>Pago a: / Pagto</TableHead>}
               {type === 'revenue' && <TableHead>Origem</TableHead>}
               <TableHead className="text-right">Valor</TableHead>
               <TableHead className="text-right w-[100px]" />

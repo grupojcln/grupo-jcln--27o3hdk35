@@ -42,6 +42,11 @@ export interface AppUser {
   role: string
 }
 
+export interface Contact {
+  id: string
+  name: string
+}
+
 export type LogAction = 'create' | 'update' | 'delete'
 
 export interface SystemLog {
