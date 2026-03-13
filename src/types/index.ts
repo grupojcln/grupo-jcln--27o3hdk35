@@ -35,11 +35,15 @@ export interface GroupStats {
   totalExpenses: number
 }
 
+export type UserStatus = 'active' | 'pending' | 'rejected'
+
 export interface AppUser {
   id: string
   name: string
   email: string
   role: string
+  status?: UserStatus
+  createdAt?: string
 }
 
 export interface Contact {

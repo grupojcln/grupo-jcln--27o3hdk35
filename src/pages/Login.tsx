@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import useAuthStore from '@/stores/useAuthStore'
+import useSettingsStore from '@/stores/useSettingsStore'
+import { useToast } from '@/hooks/use-toast'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
@@ -10,11 +12,43 @@ export default function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const { login } = useAuthStore()
+  const { users, appLogo } = useSettingsStore()
+  const { toast } = useToast()
   const navigate = useNavigate()
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault()
-    login({ id: '1', name: 'Gestor JCLN', email })
+
+    const foundUser = users.find((u) => u.email === email)
+
+    if (!foundUser) {
+      toast({
+        title: 'Acesso Negado',
+        description: 'Usuário não encontrado. Verifique seu e-mail.',
+        variant: 'destructive',
+      })
+      return
+    }
+
+    if (foundUser.status === 'pending') {
+      toast({
+        title: 'Acesso Negado',
+        description: 'Sua conta está aguardando aprovação do administrador.',
+        variant: 'destructive',
+      })
+      return
+    }
+
+    if (foundUser.status === 'rejected') {
+      toast({
+        title: 'Acesso Negado',
+        description: 'Sua solicitação de acesso foi recusada.',
+        variant: 'destructive',
+      })
+      return
+    }
+
+    login({ id: foundUser.id, name: foundUser.name, email: foundUser.email })
     navigate('/')
   }
 
@@ -22,19 +56,29 @@ export default function Login() {
     <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-black p-4 animate-fade-in">
       <Card className="w-full max-w-md shadow-lg border-t-4 border-t-primary dark:bg-zinc-950">
         <CardHeader className="text-center space-y-2">
-          <div className="w-16 h-16 bg-black rounded-full flex items-center justify-center mx-auto mb-2 border-2 border-primary">
-            <span className="text-primary font-bold text-3xl">J</span>
-          </div>
-          <CardTitle className="text-2xl font-bold">Grupo JCLN</CardTitle>
+          {appLogo ? (
+            <div className="w-20 h-20 mx-auto mb-2 rounded-xl overflow-hidden border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm">
+              <img
+                src={appLogo}
+                alt="Grupo JCLN Logo"
+                className="w-full h-full object-contain p-2"
+              />
+            </div>
+          ) : (
+            <div className="w-16 h-16 bg-black rounded-full flex items-center justify-center mx-auto mb-2 border-2 border-primary">
+              <span className="text-primary font-bold text-3xl">J</span>
+            </div>
+          )}
+          <CardTitle className="text-2xl font-bold">GRUPO JCLN</CardTitle>
           <CardDescription>Acesse a plataforma de gestão financeira.</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleLogin} className="space-y-4">
             <div className="space-y-2 text-left">
-              <Label htmlFor="email">E-mail ou Usuário</Label>
+              <Label htmlFor="email">E-mail de Acesso</Label>
               <Input
                 id="email"
-                type="text"
+                type="email"
                 placeholder="exemplo@grupojcln.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}

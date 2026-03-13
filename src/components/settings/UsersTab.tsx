@@ -8,117 +8,156 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { Edit2, Trash2, Plus, UserCircle } from 'lucide-react'
+import { Edit2, Trash2, Plus, UserCircle, Check, X } from 'lucide-react'
 import useSettingsStore from '@/stores/useSettingsStore'
 import { UserDialog } from './UserDialog'
 import { AppUser } from '@/types'
+import { cn } from '@/lib/utils'
 
 export function UsersTab() {
-  const { users, deleteUser } = useSettingsStore()
+  const { users, deleteUser, updateUser } = useSettingsStore()
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editingUser, setEditingUser] = useState<AppUser | null>(null)
 
-  const handleAdd = () => {
-    setEditingUser(null)
-    setDialogOpen(true)
-  }
+  const pendingUsers = users.filter((u) => u.status === 'pending')
+  const activeUsers = users.filter((u) => u.status !== 'pending')
 
   const handleEdit = (user: AppUser) => {
     setEditingUser(user)
     setDialogOpen(true)
   }
 
-  const handleDelete = (id: string) => {
-    if (confirm('Tem certeza que deseja excluir este usuário?')) {
-      deleteUser(id)
-    }
-  }
-
   return (
-    <div className="space-y-4 animate-fade-in-up">
+    <div className="space-y-6 animate-fade-in-up">
       <div className="flex justify-between items-center bg-white dark:bg-zinc-900 p-4 rounded-lg border border-slate-200 dark:border-zinc-800 shadow-sm">
         <div>
           <h3 className="text-lg font-bold text-black dark:text-white flex items-center gap-2">
             <UserCircle className="w-5 h-5 text-orange-500" />
             Gestão de Usuários
           </h3>
-          <p className="text-sm text-muted-foreground">Controle quem tem acesso ao sistema</p>
+          <p className="text-sm text-muted-foreground">Controle acessos e aprovações do sistema</p>
         </div>
         <Button
-          onClick={handleAdd}
-          className="bg-orange-500 hover:bg-orange-600 text-white font-medium shadow-sm"
+          onClick={() => {
+            setEditingUser(null)
+            setDialogOpen(true)
+          }}
+          className="bg-orange-500 hover:bg-orange-600 text-white"
         >
           <Plus className="w-4 h-4 mr-2" /> Novo Usuário
         </Button>
       </div>
 
-      <div className="bg-white dark:bg-zinc-900 rounded-lg border border-slate-200 dark:border-zinc-800 overflow-hidden shadow-sm">
+      {pendingUsers.length > 0 && (
+        <div className="bg-white dark:bg-zinc-900 rounded-lg border border-orange-200 dark:border-orange-900/50 shadow-sm overflow-hidden">
+          <div className="bg-orange-50 dark:bg-orange-950/20 px-4 py-3 border-b border-orange-200 dark:border-orange-900/50 flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-orange-500 animate-pulse" />
+            <h4 className="font-semibold text-orange-800 dark:text-orange-400">
+              Aprovações Pendentes
+            </h4>
+          </div>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Nome</TableHead>
+                <TableHead>E-mail</TableHead>
+                <TableHead>Data de Registro</TableHead>
+                <TableHead className="text-right">Ações</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {pendingUsers.map((user) => (
+                <TableRow key={user.id}>
+                  <TableCell className="font-medium">{user.name}</TableCell>
+                  <TableCell>{user.email}</TableCell>
+                  <TableCell>
+                    {new Date(user.createdAt || new Date()).toLocaleDateString('pt-BR')}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <div className="flex justify-end gap-2">
+                      <Button
+                        size="sm"
+                        className="bg-emerald-500 hover:bg-emerald-600 text-white h-8"
+                        onClick={() => updateUser(user.id, { status: 'active' })}
+                      >
+                        <Check className="w-4 h-4 mr-1" /> Aprovar
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="text-rose-600 border-rose-200 hover:bg-rose-50 h-8"
+                        onClick={() => updateUser(user.id, { status: 'rejected' })}
+                      >
+                        <X className="w-4 h-4 mr-1" /> Recusar
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+
+      <div className="bg-white dark:bg-zinc-900 rounded-lg border border-slate-200 dark:border-zinc-800 shadow-sm overflow-hidden">
         <Table>
           <TableHeader className="bg-slate-50 dark:bg-zinc-950">
             <TableRow>
-              <TableHead className="font-semibold text-black dark:text-white">Nome</TableHead>
-              <TableHead className="font-semibold text-black dark:text-white">E-mail</TableHead>
-              <TableHead className="font-semibold text-black dark:text-white">Perfil</TableHead>
-              <TableHead className="text-right font-semibold text-black dark:text-white">
-                Ações
-              </TableHead>
+              <TableHead>Nome</TableHead>
+              <TableHead>E-mail</TableHead>
+              <TableHead>Perfil</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead className="text-right">Ações</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {users.length === 0 ? (
-              <TableRow>
-                <TableCell
-                  colSpan={4}
-                  className="text-center py-12 text-slate-500 bg-slate-50/50 dark:bg-zinc-900/50"
-                >
-                  <div className="flex flex-col items-center justify-center">
-                    <div className="w-12 h-12 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center mb-3">
-                      <UserCircle className="w-6 h-6 text-orange-500" />
-                    </div>
-                    <p className="font-medium text-slate-700 dark:text-slate-300">
-                      Nenhum usuário cadastrado
-                    </p>
-                    <p className="text-xs mt-1 text-slate-500">
-                      Clique em "Novo Usuário" para começar.
-                    </p>
-                  </div>
+            {activeUsers.map((user) => (
+              <TableRow key={user.id}>
+                <TableCell className="font-medium">{user.name}</TableCell>
+                <TableCell className="text-slate-600 dark:text-slate-400">{user.email}</TableCell>
+                <TableCell>
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-800 border border-slate-200 dark:bg-zinc-800 dark:text-slate-300 dark:border-zinc-700">
+                    {user.role}
+                  </span>
+                </TableCell>
+                <TableCell>
+                  <span
+                    className={cn(
+                      'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border',
+                      user.status === 'rejected'
+                        ? 'bg-rose-100 text-rose-800 border-rose-200'
+                        : 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                    )}
+                  >
+                    {user.status === 'rejected' ? 'Recusado' : 'Ativo'}
+                  </span>
+                </TableCell>
+                <TableCell className="text-right">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => handleEdit(user)}
+                    className="hover:text-orange-500"
+                  >
+                    <Edit2 className="w-4 h-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => confirm('Excluir usuário?') && deleteUser(user.id)}
+                    className="hover:text-rose-500"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
                 </TableCell>
               </TableRow>
-            ) : (
-              users.map((user) => (
-                <TableRow
-                  key={user.id}
-                  className="hover:bg-orange-50/50 dark:hover:bg-orange-950/20"
-                >
-                  <TableCell className="font-medium text-slate-900 dark:text-slate-100">
-                    {user.name}
-                  </TableCell>
-                  <TableCell className="text-slate-600 dark:text-slate-400">{user.email}</TableCell>
-                  <TableCell>
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800 dark:bg-orange-900/50 dark:text-orange-300 border border-orange-200 dark:border-orange-800">
-                      {user.role}
-                    </span>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => handleEdit(user)}
-                      className="hover:text-orange-500 hover:bg-orange-50 dark:hover:bg-orange-900/30"
-                    >
-                      <Edit2 className="w-4 h-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => handleDelete(user.id)}
-                      className="hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/30"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))
+            ))}
+            {activeUsers.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={5} className="text-center py-6 text-slate-500">
+                  Nenhum usuário cadastrado.
+                </TableCell>
+              </TableRow>
             )}
           </TableBody>
         </Table>

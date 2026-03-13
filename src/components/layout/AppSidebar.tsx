@@ -19,7 +19,9 @@ import useSettingsStore from '@/stores/useSettingsStore'
 export function AppSidebar() {
   const location = useLocation()
   const { logout, user } = useAuthStore()
-  const { units, appLogo } = useSettingsStore()
+  const { units, appLogo, users } = useSettingsStore()
+
+  const pendingUsersCount = users.filter((u) => u.status === 'pending').length
 
   return (
     <Sidebar
@@ -29,15 +31,15 @@ export function AppSidebar() {
       <SidebarHeader className="p-4 flex items-center justify-center border-b dark:border-zinc-800">
         <div className="flex items-center gap-2 font-bold text-xl text-slate-800 dark:text-white">
           {appLogo ? (
-            <div className="w-8 h-8 rounded-full overflow-hidden flex items-center justify-center border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900">
-              <img src={appLogo} alt="Logo" className="w-full h-full object-contain p-0.5" />
+            <div className="w-8 h-8 rounded-md overflow-hidden flex items-center justify-center border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-sm">
+              <img src={appLogo} alt="Logo" className="w-full h-full object-contain p-1" />
             </div>
           ) : (
-            <div className="w-8 h-8 rounded-full bg-black flex items-center justify-center text-orange-500 border-2 border-orange-500">
+            <div className="w-8 h-8 rounded-md bg-black flex items-center justify-center text-orange-500 border border-orange-500 shadow-sm">
               J
             </div>
           )}
-          Grupo JCLN
+          GRUPO JCLN
         </div>
       </SidebarHeader>
       <SidebarContent>
@@ -98,9 +100,14 @@ export function AppSidebar() {
               </SidebarMenuItem>
               <SidebarMenuItem>
                 <SidebarMenuButton asChild isActive={location.pathname === '/configuracoes'}>
-                  <Link to="/configuracoes">
-                    <Settings className="w-4 h-4" />
-                    <span>Configurações</span>
+                  <Link to="/configuracoes" className="flex w-full items-center">
+                    <Settings className="w-4 h-4 mr-2" />
+                    <span className="flex-1">Configurações</span>
+                    {pendingUsersCount > 0 && (
+                      <span className="ml-auto bg-rose-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[20px] text-center shrink-0">
+                        {pendingUsersCount}
+                      </span>
+                    )}
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>

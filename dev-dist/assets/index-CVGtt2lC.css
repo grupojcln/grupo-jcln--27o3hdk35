@@ -874,6 +874,10 @@ section[aria-label='Notifications alt+T'] {
   margin-left: auto;
 }
 
+.mr-1{
+  margin-right: 0.25rem;
+}
+
 .mr-2{
   margin-right: 0.5rem;
 }
@@ -974,6 +978,10 @@ section[aria-label='Notifications alt+T'] {
 
 .h-2\.5{
   height: 0.625rem;
+}
+
+.h-20{
+  height: 5rem;
 }
 
 .h-24{
@@ -1120,6 +1128,10 @@ section[aria-label='Notifications alt+T'] {
   width: 0.625rem;
 }
 
+.w-20{
+  width: 5rem;
+}
+
 .w-24{
   width: 6rem;
 }
@@ -1260,6 +1272,10 @@ section[aria-label='Notifications alt+T'] {
 
 .min-w-\[140px\]{
   min-width: 140px;
+}
+
+.min-w-\[20px\]{
+  min-width: 20px;
 }
 
 .min-w-\[8rem\]{
@@ -1620,6 +1636,10 @@ section[aria-label='Notifications alt+T'] {
   border-radius: calc(var(--radius) - 4px);
 }
 
+.rounded-xl{
+  border-radius: 0.75rem;
+}
+
 .rounded-l-md{
   border-top-left-radius: calc(var(--radius) - 2px);
   border-bottom-left-radius: calc(var(--radius) - 2px);
@@ -1707,6 +1727,11 @@ section[aria-label='Notifications alt+T'] {
 .border-emerald-100{
   --tw-border-opacity: 1;
   border-color: rgb(209 250 229 / var(--tw-border-opacity, 1));
+}
+
+.border-emerald-200{
+  --tw-border-opacity: 1;
+  border-color: rgb(167 243 208 / var(--tw-border-opacity, 1));
 }
 
 .border-emerald-500{
@@ -1828,6 +1853,11 @@ section[aria-label='Notifications alt+T'] {
   background-color: rgb(236 253 245 / 0.3);
 }
 
+.bg-emerald-500{
+  --tw-bg-opacity: 1;
+  background-color: rgb(16 185 129 / var(--tw-bg-opacity, 1));
+}
+
 .bg-emerald-600{
   --tw-bg-opacity: 1;
   background-color: rgb(5 150 105 / var(--tw-bg-opacity, 1));
@@ -1853,6 +1883,11 @@ section[aria-label='Notifications alt+T'] {
 .bg-orange-100{
   --tw-bg-opacity: 1;
   background-color: rgb(255 237 213 / var(--tw-bg-opacity, 1));
+}
+
+.bg-orange-50{
+  --tw-bg-opacity: 1;
+  background-color: rgb(255 247 237 / var(--tw-bg-opacity, 1));
 }
 
 .bg-orange-500{
@@ -1887,6 +1922,11 @@ section[aria-label='Notifications alt+T'] {
 
 .bg-rose-50\/50{
   background-color: rgb(255 241 242 / 0.5);
+}
+
+.bg-rose-500{
+  --tw-bg-opacity: 1;
+  background-color: rgb(244 63 94 / var(--tw-bg-opacity, 1));
 }
 
 .bg-rose-600{
@@ -1940,10 +1980,6 @@ section[aria-label='Notifications alt+T'] {
 
 .p-0{
   padding: 0px;
-}
-
-.p-0\.5{
-  padding: 0.125rem;
 }
 
 .p-1{
@@ -2103,6 +2139,10 @@ section[aria-label='Notifications alt+T'] {
 
 .pr-2\.5{
   padding-right: 0.625rem;
+}
+
+.pr-4{
+  padding-right: 1rem;
 }
 
 .pr-8{
@@ -2845,6 +2885,11 @@ section[aria-label='Notifications alt+T'] {
 
 .hover\:bg-destructive\/90:hover{
   background-color: hsl(var(--destructive) / 0.9);
+}
+
+.hover\:bg-emerald-600:hover{
+  --tw-bg-opacity: 1;
+  background-color: rgb(5 150 105 / var(--tw-bg-opacity, 1));
 }
 
 .hover\:bg-emerald-700:hover{
@@ -3859,9 +3904,8 @@ section[aria-label='Notifications alt+T'] {
   border-color: rgb(6 78 59 / var(--tw-border-opacity, 1));
 }
 
-.dark\:border-orange-800:is(.dark *){
-  --tw-border-opacity: 1;
-  border-color: rgb(154 52 18 / var(--tw-border-opacity, 1));
+.dark\:border-orange-900\/50:is(.dark *){
+  border-color: rgb(124 45 18 / 0.5);
 }
 
 .dark\:border-rose-900:is(.dark *){
@@ -3901,8 +3945,8 @@ section[aria-label='Notifications alt+T'] {
   background-color: rgb(124 45 18 / 0.3);
 }
 
-.dark\:bg-orange-900\/50:is(.dark *){
-  background-color: rgb(124 45 18 / 0.5);
+.dark\:bg-orange-950\/20:is(.dark *){
+  background-color: rgb(67 20 7 / 0.2);
 }
 
 .dark\:bg-rose-900\/30:is(.dark *){
@@ -3976,11 +4020,6 @@ section[aria-label='Notifications alt+T'] {
 .dark\:text-emerald-500:is(.dark *){
   --tw-text-opacity: 1;
   color: rgb(16 185 129 / var(--tw-text-opacity, 1));
-}
-
-.dark\:text-orange-300:is(.dark *){
-  --tw-text-opacity: 1;
-  color: rgb(253 186 116 / var(--tw-text-opacity, 1));
 }
 
 .dark\:text-orange-400:is(.dark *){

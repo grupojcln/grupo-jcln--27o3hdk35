@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import useAuthStore from '@/stores/useAuthStore'
+import useSettingsStore from '@/stores/useSettingsStore'
+import { useToast } from '@/hooks/use-toast'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
@@ -10,22 +11,57 @@ export default function Register() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const { login } = useAuthStore()
+
+  const { addUser, users, appLogo } = useSettingsStore()
+  const { toast } = useToast()
   const navigate = useNavigate()
 
   const handleRegister = (e: React.FormEvent) => {
     e.preventDefault()
-    login({ id: Date.now().toString(), name, email })
-    navigate('/')
+
+    if (users.some((u) => u.email === email)) {
+      toast({
+        title: 'Erro de Cadastro',
+        description: 'Este e-mail já está em uso em nosso sistema.',
+        variant: 'destructive',
+      })
+      return
+    }
+
+    addUser({
+      name,
+      email,
+      role: 'Operador',
+      status: 'pending',
+      createdAt: new Date().toISOString(),
+    })
+
+    toast({
+      title: 'Cadastro Realizado',
+      description:
+        'Seu cadastro foi realizado com sucesso e está aguardando aprovação do administrador.',
+    })
+
+    navigate('/login')
   }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-black p-4 animate-fade-in">
       <Card className="w-full max-w-md shadow-lg border-t-4 border-t-primary dark:bg-zinc-950">
         <CardHeader className="text-center space-y-2">
-          <div className="w-16 h-16 bg-black rounded-full flex items-center justify-center mx-auto mb-2 border-2 border-primary">
-            <span className="text-primary font-bold text-3xl">J</span>
-          </div>
+          {appLogo ? (
+            <div className="w-20 h-20 mx-auto mb-2 rounded-xl overflow-hidden border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm">
+              <img
+                src={appLogo}
+                alt="Grupo JCLN Logo"
+                className="w-full h-full object-contain p-2"
+              />
+            </div>
+          ) : (
+            <div className="w-16 h-16 bg-black rounded-full flex items-center justify-center mx-auto mb-2 border-2 border-primary">
+              <span className="text-primary font-bold text-3xl">J</span>
+            </div>
+          )}
           <CardTitle className="text-2xl font-bold">Registro de Colaborador</CardTitle>
           <CardDescription>Crie uma conta para acessar o sistema.</CardDescription>
         </CardHeader>
@@ -42,7 +78,7 @@ export default function Register() {
               />
             </div>
             <div className="space-y-2 text-left">
-              <Label htmlFor="email">E-mail</Label>
+              <Label htmlFor="email">E-mail Institucional</Label>
               <Input
                 id="email"
                 type="email"
@@ -64,7 +100,7 @@ export default function Register() {
               />
             </div>
             <Button type="submit" className="w-full font-semibold mt-4 text-white">
-              Criar Conta
+              Criar Solicitação de Acesso
             </Button>
             <div className="text-center text-sm text-slate-500 pt-4">
               Já possui conta?{' '}

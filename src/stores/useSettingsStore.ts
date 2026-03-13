@@ -3,7 +3,14 @@ import { Unit, AppUser, Contact } from '@/types'
 import { useToast } from '@/hooks/use-toast'
 
 const INITIAL_USERS: AppUser[] = [
-  { id: '1', name: 'Administrador', email: 'admin@grupojcln.com', role: 'Administrador' },
+  {
+    id: '1',
+    name: 'Administrador',
+    email: 'admin@grupojcln.com',
+    role: 'Administrador',
+    status: 'active',
+    createdAt: new Date().toISOString(),
+  },
 ]
 
 interface SettingsStore {
@@ -69,22 +76,12 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
       localStorage.setItem(key, JSON.stringify(value))
       onSuccess()
     } catch (error) {
-      if (
-        error instanceof DOMException &&
-        (error.name === 'QuotaExceededError' || error.name === 'NS_ERROR_DOM_QUOTA_REACHED')
-      ) {
-        toast({
-          title: 'Limite de Armazenamento Excedido',
-          description: 'O espaço do navegador está cheio. Tente usar logomarcas menores.',
-          variant: 'destructive',
-        })
-      } else {
-        toast({
-          title: 'Erro ao salvar',
-          description: 'Ocorreu um erro inesperado ao tentar salvar as configurações.',
-          variant: 'destructive',
-        })
-      }
+      toast({
+        title: 'Erro ao salvar',
+        description:
+          'Ocorreu um erro inesperado ao tentar salvar as configurações. O espaço pode estar cheio.',
+        variant: 'destructive',
+      })
     }
   }
 
@@ -108,7 +105,10 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
   }
 
   const addUser = (user: Omit<AppUser, 'id'>) => {
-    const nextUsers = [...users, { ...user, id: Date.now().toString() }]
+    const nextUsers = [
+      ...users,
+      { ...user, id: Date.now().toString(), createdAt: user.createdAt || new Date().toISOString() },
+    ]
     safeSetLocalStorage('jcln_users', nextUsers, () => setUsers(nextUsers))
   }
 
