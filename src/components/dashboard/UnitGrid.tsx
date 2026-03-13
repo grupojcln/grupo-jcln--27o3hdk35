@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { ArrowRight, TrendingUp, TrendingDown } from 'lucide-react'
+import { ArrowRight, TrendingUp, TrendingDown, Building2, Plus } from 'lucide-react'
 import useFinanceStore from '@/stores/useFinanceStore'
 import useSettingsStore from '@/stores/useSettingsStore'
 import { formatCurrency, cnStatus } from '@/lib/format'
@@ -9,6 +9,34 @@ import { formatCurrency, cnStatus } from '@/lib/format'
 export function UnitGrid() {
   const { getUnitStats } = useFinanceStore()
   const { units } = useSettingsStore()
+
+  if (units.length === 0) {
+    return (
+      <Card className="mb-8 border-dashed border-2 bg-slate-50/50 dark:bg-slate-900/20 shadow-sm">
+        <CardContent className="flex flex-col items-center justify-center py-12 text-center">
+          <div className="w-16 h-16 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center mb-4">
+            <Building2 className="w-8 h-8 text-orange-500" />
+          </div>
+          <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
+            Bem-vindo ao Sistema
+          </h3>
+          <p className="text-slate-500 max-w-md mb-6">
+            O ambiente está pronto para uso. Comece adicionando sua primeira empresa para gerenciar
+            as finanças e visualizar o dashboard.
+          </p>
+          <Button
+            asChild
+            className="bg-orange-500 hover:bg-orange-600 text-white font-medium shadow-sm"
+          >
+            <Link to="/configuracoes">
+              <Plus className="w-5 h-5 mr-2" />
+              Configurar Primeira Empresa
+            </Link>
+          </Button>
+        </CardContent>
+      </Card>
+    )
+  }
 
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mb-8">
@@ -50,7 +78,7 @@ export function UnitGrid() {
             <CardFooter className="pt-2">
               <Button
                 variant="ghost"
-                className="w-full text-xs text-slate-500 hover:text-slate-900 group-hover:bg-slate-100"
+                className="w-full text-xs text-slate-500 hover:text-slate-900 group-hover:bg-slate-100 dark:hover:text-white dark:group-hover:bg-slate-800"
                 asChild
               >
                 <Link to={`/unidade/${unit.id}`}>

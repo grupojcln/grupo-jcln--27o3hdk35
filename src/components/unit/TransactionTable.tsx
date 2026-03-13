@@ -68,9 +68,14 @@ export function TransactionTable({ transactions, type }: Props) {
               <TableRow>
                 <TableCell
                   colSpan={type === 'expense' ? 5 : 4}
-                  className="text-center py-8 text-slate-500"
+                  className="text-center py-12 text-slate-500 bg-slate-50/50 dark:bg-slate-800/20"
                 >
-                  Nenhum registro encontrado.
+                  <div className="flex flex-col items-center justify-center">
+                    <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                      Nenhum registro encontrado
+                    </p>
+                    <p className="text-xs mt-1">Nenhuma movimentação foi adicionada ainda.</p>
+                  </div>
                 </TableCell>
               </TableRow>
             ) : (
@@ -171,8 +176,11 @@ export function TransactionTable({ transactions, type }: Props) {
           </div>
         ))}
         {filtered.length === 0 && (
-          <div className="text-center py-8 text-slate-500 border rounded-lg bg-slate-50 dark:bg-slate-900/50 shadow-sm">
-            Nenhum registro encontrado.
+          <div className="flex flex-col items-center justify-center py-10 text-slate-500 border border-dashed rounded-lg bg-slate-50/50 dark:bg-slate-900/30">
+            <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
+              Nenhum registro encontrado
+            </p>
+            <p className="text-xs mt-1">Nenhuma movimentação foi adicionada.</p>
           </div>
         )}
       </div>

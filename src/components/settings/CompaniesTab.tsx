@@ -69,39 +69,67 @@ export function CompaniesTab() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {units.map((unit) => (
-              <TableRow key={unit.id} className="hover:bg-orange-50/50 dark:hover:bg-orange-950/20">
-                <TableCell>
-                  <div className="w-10 h-10 rounded-md bg-white border border-slate-200 flex items-center justify-center p-1 shadow-sm overflow-hidden">
-                    <img src={unit.logo} alt={unit.name} className="w-full h-full object-contain" />
+            {units.length === 0 ? (
+              <TableRow>
+                <TableCell
+                  colSpan={4}
+                  className="text-center py-12 text-slate-500 bg-slate-50/50 dark:bg-zinc-900/50"
+                >
+                  <div className="flex flex-col items-center justify-center">
+                    <div className="w-12 h-12 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center mb-3">
+                      <Building2 className="w-6 h-6 text-orange-500" />
+                    </div>
+                    <p className="font-medium text-slate-700 dark:text-slate-300">
+                      Nenhuma empresa cadastrada
+                    </p>
+                    <p className="text-xs mt-1 text-slate-500">
+                      Clique em "Nova Empresa" para adicionar a primeira.
+                    </p>
                   </div>
                 </TableCell>
-                <TableCell className="font-medium text-slate-900 dark:text-slate-100">
-                  {unit.name}
-                </TableCell>
-                <TableCell className="text-slate-600 dark:text-slate-400">
-                  {unit.shortName}
-                </TableCell>
-                <TableCell className="text-right">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => handleEdit(unit)}
-                    className="hover:text-orange-500 hover:bg-orange-50 dark:hover:bg-orange-900/30"
-                  >
-                    <Edit2 className="w-4 h-4" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => handleDelete(unit.id)}
-                    className="hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/30"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </Button>
-                </TableCell>
               </TableRow>
-            ))}
+            ) : (
+              units.map((unit) => (
+                <TableRow
+                  key={unit.id}
+                  className="hover:bg-orange-50/50 dark:hover:bg-orange-950/20"
+                >
+                  <TableCell>
+                    <div className="w-10 h-10 rounded-md bg-white border border-slate-200 flex items-center justify-center p-1 shadow-sm overflow-hidden">
+                      <img
+                        src={unit.logo}
+                        alt={unit.name}
+                        className="w-full h-full object-contain"
+                      />
+                    </div>
+                  </TableCell>
+                  <TableCell className="font-medium text-slate-900 dark:text-slate-100">
+                    {unit.name}
+                  </TableCell>
+                  <TableCell className="text-slate-600 dark:text-slate-400">
+                    {unit.shortName}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => handleEdit(unit)}
+                      className="hover:text-orange-500 hover:bg-orange-50 dark:hover:bg-orange-900/30"
+                    >
+                      <Edit2 className="w-4 h-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => handleDelete(unit.id)}
+                      className="hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/30"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
           </TableBody>
         </Table>
       </div>

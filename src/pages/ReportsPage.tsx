@@ -48,9 +48,9 @@ export default function ReportsPage() {
               <CardTitle>Balanço Geral por Unidade</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto rounded-md border">
                 <Table>
-                  <TableHeader>
+                  <TableHeader className="bg-slate-50 dark:bg-slate-800/50">
                     <TableRow>
                       <TableHead>Unidade</TableHead>
                       <TableHead className="text-right">Receitas Totais</TableHead>
@@ -59,49 +59,70 @@ export default function ReportsPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {units.map((unit) => {
-                      const stats = getUnitStats(unit.id)
-                      return (
-                        <TableRow key={unit.id}>
-                          <TableCell className="font-medium flex items-center gap-2">
-                            <img
-                              src={unit.logo}
-                              alt={unit.name}
-                              className="w-4 h-4 object-contain"
-                            />
-                            {unit.name}
-                          </TableCell>
-                          <TableCell className="text-right text-emerald-600">
-                            {formatCurrency(stats.revenue)}
-                          </TableCell>
-                          <TableCell className="text-right text-rose-600">
-                            {formatCurrency(stats.expenses)}
-                          </TableCell>
-                          <TableCell
-                            className={`text-right font-bold ${cnStatus(stats.balance, 'balance')}`}
+                    {units.length === 0 ? (
+                      <TableRow>
+                        <TableCell
+                          colSpan={4}
+                          className="text-center py-12 text-slate-500 bg-slate-50/50 dark:bg-slate-900/30"
+                        >
+                          <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                            Nenhuma unidade cadastrada
+                          </p>
+                          <p className="text-xs mt-1">
+                            Adicione uma unidade em Configurações para visualizar o balanço.
+                          </p>
+                        </TableCell>
+                      </TableRow>
+                    ) : (
+                      units.map((unit) => {
+                        const stats = getUnitStats(unit.id)
+                        return (
+                          <TableRow
+                            key={unit.id}
+                            className="hover:bg-slate-50 dark:hover:bg-slate-800/50"
                           >
-                            {formatCurrency(stats.balance)}
-                          </TableCell>
-                        </TableRow>
-                      )
-                    })}
+                            <TableCell className="font-medium flex items-center gap-2">
+                              <img
+                                src={unit.logo}
+                                alt={unit.name}
+                                className="w-5 h-5 object-contain"
+                              />
+                              {unit.name}
+                            </TableCell>
+                            <TableCell className="text-right text-emerald-600">
+                              {formatCurrency(stats.revenue)}
+                            </TableCell>
+                            <TableCell className="text-right text-rose-600">
+                              {formatCurrency(stats.expenses)}
+                            </TableCell>
+                            <TableCell
+                              className={`text-right font-bold ${cnStatus(stats.balance, 'balance')}`}
+                            >
+                              {formatCurrency(stats.balance)}
+                            </TableCell>
+                          </TableRow>
+                        )
+                      })
+                    )}
                   </TableBody>
-                  <tfoot className="bg-slate-50 dark:bg-slate-900 font-bold border-t-2">
-                    <TableRow>
-                      <TableCell>TOTAL GRUPO JCLN</TableCell>
-                      <TableCell className="text-right text-emerald-700">
-                        {formatCurrency(groupStats.totalRevenue)}
-                      </TableCell>
-                      <TableCell className="text-right text-rose-700">
-                        {formatCurrency(groupStats.totalExpenses)}
-                      </TableCell>
-                      <TableCell
-                        className={`text-right text-lg ${cnStatus(groupStats.totalBalance, 'balance')}`}
-                      >
-                        {formatCurrency(groupStats.totalBalance)}
-                      </TableCell>
-                    </TableRow>
-                  </tfoot>
+                  {units.length > 0 && (
+                    <tfoot className="bg-slate-50 dark:bg-slate-900 font-bold border-t-2">
+                      <TableRow>
+                        <TableCell>TOTAL GRUPO JCLN</TableCell>
+                        <TableCell className="text-right text-emerald-700 dark:text-emerald-500">
+                          {formatCurrency(groupStats.totalRevenue)}
+                        </TableCell>
+                        <TableCell className="text-right text-rose-700 dark:text-rose-500">
+                          {formatCurrency(groupStats.totalExpenses)}
+                        </TableCell>
+                        <TableCell
+                          className={`text-right text-lg ${cnStatus(groupStats.totalBalance, 'balance')}`}
+                        >
+                          {formatCurrency(groupStats.totalBalance)}
+                        </TableCell>
+                      </TableRow>
+                    </tfoot>
+                  )}
                 </Table>
               </div>
             </CardContent>

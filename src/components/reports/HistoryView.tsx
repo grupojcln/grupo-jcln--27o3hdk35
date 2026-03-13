@@ -19,8 +19,8 @@ import {
 } from '@/components/ui/table'
 import { CalendarIcon } from 'lucide-react'
 import useFinanceStore from '@/stores/useFinanceStore'
+import useSettingsStore from '@/stores/useSettingsStore'
 import { formatCurrency, formatDate } from '@/lib/format'
-import { UNITS } from '@/lib/constants'
 import { Badge } from '@/components/ui/badge'
 
 const MONTHS = [
@@ -41,6 +41,7 @@ const YEARS = ['2023', '2024', '2025', '2026']
 
 export function HistoryView() {
   const { transactions } = useFinanceStore()
+  const { units } = useSettingsStore()
   const [view, setView] = useState<'daily' | 'monthly' | 'yearly'>('daily')
   const [date, setDate] = useState<Date | undefined>(new Date())
   const [month, setMonth] = useState((new Date().getMonth() + 1).toString().padStart(2, '0'))
@@ -154,13 +155,21 @@ export function HistoryView() {
           <TableBody>
             {filtered.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={4} className="text-center py-8 text-slate-500">
-                  Nenhum registro encontrado para este período.
+                <TableCell
+                  colSpan={4}
+                  className="text-center py-12 text-slate-500 bg-slate-50/50 dark:bg-slate-900/30"
+                >
+                  <div className="flex flex-col items-center justify-center">
+                    <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                      Nenhum registro encontrado
+                    </p>
+                    <p className="text-xs mt-1">Não há movimentações para o período selecionado.</p>
+                  </div>
                 </TableCell>
               </TableRow>
             ) : (
               filtered.map((tx) => {
-                const unit = UNITS.find((u) => u.id === tx.unitId)
+                const unit = units.find((u) => u.id === tx.unitId)
                 const isRevenue = tx.type === 'revenue'
                 return (
                   <TableRow
@@ -173,7 +182,7 @@ export function HistoryView() {
                           <img src={unit.logo} alt={unit.name} className="w-5 h-5 object-contain" />
                         )}
                         <span className="font-medium text-slate-800 dark:text-slate-200">
-                          {unit?.shortName}
+                          {unit?.shortName || 'Unidade Excluída'}
                         </span>
                       </div>
                     </TableCell>

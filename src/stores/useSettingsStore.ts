@@ -1,11 +1,10 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react'
 import { Unit, AppUser } from '@/types'
-import { UNITS as INITIAL_UNITS } from '@/lib/constants'
 import { useToast } from '@/hooks/use-toast'
 
+// Start with a clean slate, only keeping the initial primary administrator
 const INITIAL_USERS: AppUser[] = [
-  { id: '1', name: 'Gestor JCLN', email: 'admin@grupojcln.com', role: 'Administrador' },
-  { id: '2', name: 'Operador Padrão', email: 'operador@grupojcln.com', role: 'Operador' },
+  { id: '1', name: 'Administrador', email: 'admin@grupojcln.com', role: 'Administrador' },
 ]
 
 interface SettingsStore {
@@ -27,9 +26,9 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
   const [units, setUnits] = useState<Unit[]>(() => {
     try {
       const saved = localStorage.getItem('jcln_units')
-      return saved ? JSON.parse(saved) : INITIAL_UNITS
+      return saved ? JSON.parse(saved) : []
     } catch (e) {
-      return INITIAL_UNITS
+      return []
     }
   })
 
