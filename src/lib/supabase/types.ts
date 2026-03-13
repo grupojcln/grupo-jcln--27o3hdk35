@@ -9,7 +9,39 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      units: {
+        Row: {
+          color: string | null
+          created_at: string
+          id: string
+          logo_url: string | null
+          logo_versao: string | null
+          name: string
+          short_name: string
+          weight: number | null
+        }
+        Insert: {
+          color?: string | null
+          created_at?: string
+          id: string
+          logo_url?: string | null
+          logo_versao?: string | null
+          name: string
+          short_name: string
+          weight?: number | null
+        }
+        Update: {
+          color?: string | null
+          created_at?: string
+          id?: string
+          logo_url?: string | null
+          logo_versao?: string | null
+          name?: string
+          short_name?: string
+          weight?: number | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -153,6 +185,29 @@ export const Constants = {
 // IMPORTANT: The TypeScript types above map UUID, TEXT, VARCHAR all to "string".
 // Use the COLUMN TYPES section below to know the real PostgreSQL type for each column.
 // Always use the correct PostgreSQL type when writing SQL migrations.
+
+// --- COLUMN TYPES (actual PostgreSQL types) ---
+// Use this to know the real database type when writing migrations.
+// "string" in TypeScript types above may be uuid, text, varchar, timestamptz, etc.
+// Table: units
+//   id: text (not null)
+//   name: text (not null)
+//   short_name: text (not null)
+//   color: text (nullable)
+//   logo_url: text (nullable)
+//   logo_versao: text (nullable)
+//   weight: numeric (nullable)
+//   created_at: timestamp with time zone (not null, default: now())
+
+// --- CONSTRAINTS ---
+// Table: units
+//   PRIMARY KEY units_pkey: PRIMARY KEY (id)
+
+// --- ROW LEVEL SECURITY POLICIES ---
+// Table: units
+//   Policy "Allow full access to units" (ALL, PERMISSIVE) roles={public}
+//     USING: true
+//     WITH CHECK: true
 
 // --- DATABASE FUNCTIONS ---
 // FUNCTION rls_auto_enable()
