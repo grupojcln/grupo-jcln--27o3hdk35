@@ -1,6 +1,7 @@
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import * as z from 'zod'
+import { addMonths, parseISO, format } from 'date-fns'
 import { Button } from '@/components/ui/button'
 import {
   Form,
@@ -191,14 +192,12 @@ export function AddTransactionForm({
         }
       } else if (v.paymentMethod === 'Parcelamento' && v.installments && v.installments > 1) {
         const instVal = v.amount / v.installments
-        const [y, m, d] = v.date.split('-').map(Number)
+        const baseDate = parseISO(v.date)
+
         for (let i = 1; i <= v.installments; i++) {
-          const dDate = new Date(y, m - 1 + (i - 1), d)
-          const dateStr = [
-            dDate.getFullYear(),
-            String(dDate.getMonth() + 1).padStart(2, '0'),
-            String(dDate.getDate()).padStart(2, '0'),
-          ].join('-')
+          const dDate = addMonths(baseDate, i - 1)
+          const dateStr = format(dDate, 'yyyy-MM-dd')
+
           addTransaction({
             unitId,
             type: 'expense',

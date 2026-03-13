@@ -1250,6 +1250,10 @@ section[aria-label='Notifications alt+T'] {
   min-width: 12rem;
 }
 
+.min-w-\[140px\]{
+  min-width: 140px;
+}
+
 .min-w-\[8rem\]{
   min-width: 8rem;
 }
@@ -2191,6 +2195,10 @@ section[aria-label='Notifications alt+T'] {
 
 .uppercase{
   text-transform: uppercase;
+}
+
+.capitalize{
+  text-transform: capitalize;
 }
 
 .tabular-nums{
@@ -4125,6 +4133,10 @@ section[aria-label='Notifications alt+T'] {
 
   .sm\:items-center{
     align-items: center;
+  }
+
+  .sm\:justify-start{
+    justify-content: flex-start;
   }
 
   .sm\:justify-end{

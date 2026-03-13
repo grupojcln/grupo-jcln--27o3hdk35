@@ -10,7 +10,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { Button } from '@/components/ui/button'
-import { Trash2 } from 'lucide-react'
+import { Trash2, Edit } from 'lucide-react'
 import useFinanceStore from '@/stores/useFinanceStore'
 import useLogStore from '@/stores/useLogStore'
 import useAuthStore from '@/stores/useAuthStore'
@@ -29,6 +29,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { EditTransactionForm } from './EditTransactionForm'
 
 export function TransactionTable({
   transactions,
@@ -43,6 +45,7 @@ export function TransactionTable({
   const { toast } = useToast()
   const [term, setTerm] = useState('')
   const [selIds, setSelIds] = useState<Set<string>>(new Set())
+  const [editingTx, setEditingTx] = useState<Transaction | null>(null)
 
   const filtered = transactions.filter(
     (t) =>
@@ -156,7 +159,7 @@ export function TransactionTable({
               {type === 'expense' && <TableHead>Fornecedor / Pagto</TableHead>}
               {type === 'revenue' && <TableHead>Origem</TableHead>}
               <TableHead className="text-right">Valor</TableHead>
-              <TableHead />
+              <TableHead className="text-right w-[100px]" />
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -194,15 +197,20 @@ export function TransactionTable({
                   {formatCurrency(tx.amount)}
                 </TableCell>
                 <TableCell>
-                  <Button variant="ghost" size="icon" onClick={() => handleDel(tx.id)}>
-                    <Trash2 className="h-4 w-4 text-slate-400" />
-                  </Button>
+                  <div className="flex justify-end gap-1">
+                    <Button variant="ghost" size="icon" onClick={() => setEditingTx(tx)}>
+                      <Edit className="h-4 w-4 text-slate-400" />
+                    </Button>
+                    <Button variant="ghost" size="icon" onClick={() => handleDel(tx.id)}>
+                      <Trash2 className="h-4 w-4 text-slate-400" />
+                    </Button>
+                  </div>
                 </TableCell>
               </TableRow>
             ))}
             {filtered.length === 0 && (
               <TableRow>
-                <TableCell colSpan={6} className="text-center py-8">
+                <TableCell colSpan={7} className="text-center py-8">
                   Nenhum registro.
                 </TableCell>
               </TableRow>
@@ -251,14 +259,24 @@ export function TransactionTable({
                 {tx.type === 'revenue' ? '+' : '-'}
                 {formatCurrency(tx.amount)}
               </span>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => handleDel(tx.id)}
-                className="h-6 w-6"
-              >
-                <Trash2 className="h-3 w-3" />
-              </Button>
+              <div className="flex gap-1">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setEditingTx(tx)}
+                  className="h-6 w-6"
+                >
+                  <Edit className="h-3 w-3" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => handleDel(tx.id)}
+                  className="h-6 w-6"
+                >
+                  <Trash2 className="h-3 w-3" />
+                </Button>
+              </div>
             </div>
           </div>
         ))}
@@ -268,6 +286,19 @@ export function TransactionTable({
           </div>
         )}
       </div>
+
+      <Dialog open={!!editingTx} onOpenChange={(o) => !o && setEditingTx(null)}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle className={type === 'revenue' ? 'text-emerald-700' : 'text-rose-700'}>
+              Editar {type === 'revenue' ? 'Recebimento' : 'Despesa'}
+            </DialogTitle>
+          </DialogHeader>
+          {editingTx && (
+            <EditTransactionForm transaction={editingTx} onSuccess={() => setEditingTx(null)} />
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

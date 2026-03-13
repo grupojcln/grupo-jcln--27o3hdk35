@@ -5,9 +5,13 @@ import { initialTransactions } from '@/lib/mockData'
 interface FinanceStore {
   transactions: Transaction[]
   addTransaction: (tx: Omit<Transaction, 'id' | 'createdAt'>) => void
+  updateTransaction: (
+    id: string,
+    data: Partial<Omit<Transaction, 'id' | 'createdAt' | 'unitId' | 'type'>>,
+  ) => void
   deleteTransaction: (id: string) => void
   deleteTransactions: (ids: string[]) => void
-  getUnitStats: (unitId: string) => UnitStats
+  getUnitStats: (unitId: string, monthYear?: string) => UnitStats
   groupStats: GroupStats
 }
 
@@ -39,6 +43,13 @@ export const FinanceProvider: React.FC<{ children: ReactNode }> = ({ children })
     setTransactions((prev) => [newTx, ...prev])
   }
 
+  const updateTransaction = (
+    id: string,
+    data: Partial<Omit<Transaction, 'id' | 'createdAt' | 'unitId' | 'type'>>,
+  ) => {
+    setTransactions((prev) => prev.map((t) => (t.id === id ? { ...t, ...data } : t)))
+  }
+
   const deleteTransaction = (id: string) => {
     setTransactions((prev) => prev.filter((t) => t.id !== id))
   }
@@ -47,21 +58,28 @@ export const FinanceProvider: React.FC<{ children: ReactNode }> = ({ children })
     setTransactions((prev) => prev.filter((t) => !ids.includes(t.id)))
   }
 
-  const getUnitStats = (unitId: string): UnitStats => {
+  const getUnitStats = (unitId: string, monthYear?: string): UnitStats => {
     const unitTxs = transactions.filter((t) => t.unitId === unitId)
     const today = new Date().toISOString().split('T')[0]
 
     return unitTxs.reduce(
       (acc, tx) => {
         const isToday = tx.date.startsWith(today)
-        if (tx.type === 'revenue') {
-          acc.revenue += tx.amount
-          acc.balance += tx.amount
-          if (isToday) acc.revenueToday += tx.amount
-        } else {
-          acc.expenses += tx.amount
-          acc.balance -= tx.amount
-          if (isToday) acc.expensesToday += tx.amount
+        const isInFilter = monthYear ? tx.date.startsWith(monthYear) : true
+
+        if (isInFilter) {
+          if (tx.type === 'revenue') {
+            acc.revenue += tx.amount
+            acc.balance += tx.amount
+          } else {
+            acc.expenses += tx.amount
+            acc.balance -= tx.amount
+          }
+        }
+
+        if (isToday) {
+          if (tx.type === 'revenue') acc.revenueToday += tx.amount
+          else acc.expensesToday += tx.amount
         }
         return acc
       },
@@ -91,6 +109,7 @@ export const FinanceProvider: React.FC<{ children: ReactNode }> = ({ children })
       value: {
         transactions,
         addTransaction,
+        updateTransaction,
         deleteTransaction,
         deleteTransactions,
         getUnitStats,
