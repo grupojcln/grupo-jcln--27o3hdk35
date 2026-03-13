@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useState, useEffect, useRef } from 'react'
+import { Link } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import * as z from 'zod'
@@ -17,7 +17,7 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form'
-import { Loader2 } from 'lucide-react'
+import { Loader2, CheckCircle } from 'lucide-react'
 
 const registerSchema = z.object({
   name: z.string().min(3, 'O nome deve ter pelo menos 3 caracteres'),
@@ -29,11 +29,19 @@ type RegisterFormValues = z.infer<typeof registerSchema>
 
 export default function Register() {
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isSuccess, setIsSuccess] = useState(false)
+  const isMounted = useRef(true)
 
   const { signUp } = useAuth()
   const { appLogo } = useSettingsStore()
   const { toast } = useToast()
-  const navigate = useNavigate()
+
+  useEffect(() => {
+    isMounted.current = true
+    return () => {
+      isMounted.current = false
+    }
+  }, [])
 
   const form = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
@@ -48,45 +56,78 @@ export default function Register() {
     if (isSubmitting) return
     setIsSubmitting(true)
 
-    const { error } = await signUp(data.email, data.password, data.name)
-    setIsSubmitting(false)
+    try {
+      const { error } = await signUp(data.email, data.password, data.name)
 
-    if (error) {
-      let errorMessage = 'Ocorreu um erro ao realizar o cadastro. Tente novamente mais tarde.'
-      const lowerCaseError = error.message?.toLowerCase() || ''
+      if (!isMounted.current) return
 
-      if (
-        lowerCaseError.includes('rate limit') ||
-        lowerCaseError.includes('too many requests') ||
-        error.status === 429 ||
-        error.code === 'too_many_requests' ||
-        error.code === 'email_rate_limit_exceeded'
-      ) {
-        errorMessage =
-          'Muitas tentativas de cadastro. Por favor, aguarde alguns minutos antes de tentar novamente'
-      } else if (
-        lowerCaseError.includes('already registered') ||
-        lowerCaseError.includes('user already exists') ||
-        error.code === 'user_already_exists'
-      ) {
-        errorMessage = 'Este e-mail já está cadastrado no sistema.'
+      if (error) {
+        let errorMessage = 'Ocorreu um erro ao realizar o cadastro. Tente novamente mais tarde.'
+        const lowerCaseError = error.message?.toLowerCase() || ''
+
+        if (
+          lowerCaseError.includes('rate limit') ||
+          lowerCaseError.includes('too many requests') ||
+          error.status === 429 ||
+          error.code === 'too_many_requests' ||
+          error.code === 'email_rate_limit_exceeded'
+        ) {
+          errorMessage =
+            'Muitas tentativas de cadastro. Por favor, aguarde alguns minutos antes de tentar novamente.'
+        } else if (
+          lowerCaseError.includes('already registered') ||
+          lowerCaseError.includes('user already exists') ||
+          error.code === 'user_already_exists'
+        ) {
+          errorMessage = 'Este e-mail já está cadastrado no sistema.'
+        }
+
+        toast({
+          title: 'Erro de Cadastro',
+          description: errorMessage,
+          variant: 'destructive',
+        })
+        setIsSubmitting(false)
+        return
       }
 
+      setIsSuccess(true)
+    } catch (err: any) {
+      if (!isMounted.current) return
       toast({
-        title: 'Erro de Cadastro',
-        description: errorMessage,
+        title: 'Erro Inesperado',
+        description: err?.message || 'Ocorreu um erro crítico ao tentar cadastrar.',
         variant: 'destructive',
       })
-      return
+    } finally {
+      if (isMounted.current) {
+        setIsSubmitting(false)
+      }
     }
+  }
 
-    toast({
-      title: 'Cadastro Realizado',
-      description:
-        'Seu cadastro foi realizado com sucesso e está aguardando aprovação do administrador.',
-    })
-
-    navigate('/login')
+  if (isSuccess) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-black p-4 animate-fade-in">
+        <Card className="w-full max-w-md shadow-lg border-t-4 border-t-primary dark:bg-zinc-950 text-center">
+          <CardHeader>
+            <div className="w-16 h-16 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-500 rounded-full flex items-center justify-center mx-auto mb-4">
+              <CheckCircle className="w-8 h-8" />
+            </div>
+            <CardTitle className="text-2xl font-bold">Cadastro Realizado</CardTitle>
+            <CardDescription className="text-base mt-2">
+              Sua conta foi criada com sucesso! Verifique seu e-mail para confirmar o cadastro e
+              aguarde a aprovação de acesso pelo administrador.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild className="w-full font-semibold">
+              <Link to="/login">Voltar para o Login</Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    )
   }
 
   return (
