@@ -1,17 +1,33 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import * as z from 'zod'
 import { useAuth } from '@/hooks/use-auth'
 import useSettingsStore from '@/stores/useSettingsStore'
 import { useToast } from '@/hooks/use-toast'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { Label } from '@/components/ui/label'
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form'
+import { Loader2 } from 'lucide-react'
+
+const registerSchema = z.object({
+  name: z.string().min(3, 'O nome deve ter pelo menos 3 caracteres'),
+  email: z.string().email('Digite um e-mail válido'),
+  password: z.string().min(6, 'A senha deve ter pelo menos 6 caracteres'),
+})
+
+type RegisterFormValues = z.infer<typeof registerSchema>
 
 export default function Register() {
-  const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const { signUp } = useAuth()
@@ -19,24 +35,39 @@ export default function Register() {
   const { toast } = useToast()
   const navigate = useNavigate()
 
-  const handleRegister = async (e: React.FormEvent) => {
-    e.preventDefault()
+  const form = useForm<RegisterFormValues>({
+    resolver: zodResolver(registerSchema),
+    defaultValues: {
+      name: '',
+      email: '',
+      password: '',
+    },
+  })
+
+  const onSubmit = async (data: RegisterFormValues) => {
     if (isSubmitting) return
     setIsSubmitting(true)
 
-    const { error } = await signUp(email, password, name)
+    const { error } = await signUp(data.email, data.password, data.name)
     setIsSubmitting(false)
 
     if (error) {
       let errorMessage = 'Ocorreu um erro ao realizar o cadastro. Tente novamente mais tarde.'
-      const lowerCaseError = error.message.toLowerCase()
+      const lowerCaseError = error.message?.toLowerCase() || ''
 
-      if (lowerCaseError.includes('rate limit')) {
+      if (
+        lowerCaseError.includes('rate limit') ||
+        lowerCaseError.includes('too many requests') ||
+        error.status === 429 ||
+        error.code === 'too_many_requests' ||
+        error.code === 'email_rate_limit_exceeded'
+      ) {
         errorMessage =
-          'Muitas tentativas de cadastro em curto período. Por favor, aguarde alguns minutos e tente novamente.'
+          'Muitas tentativas de cadastro. Por favor, aguarde alguns minutos antes de tentar novamente'
       } else if (
         lowerCaseError.includes('already registered') ||
-        lowerCaseError.includes('user already exists')
+        lowerCaseError.includes('user already exists') ||
+        error.code === 'user_already_exists'
       ) {
         errorMessage = 'Este e-mail já está cadastrado no sistema.'
       }
@@ -75,53 +106,74 @@ export default function Register() {
           <CardDescription>Crie uma conta para acessar o sistema.</CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleRegister} className="space-y-4">
-            <div className="space-y-2 text-left">
-              <Label htmlFor="name">Nome Completo</Label>
-              <Input
-                id="name"
-                placeholder="Ex: João da Silva"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem className="text-left">
+                    <FormLabel>Nome Completo</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Ex: João da Silva" disabled={isSubmitting} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
-            </div>
-            <div className="space-y-2 text-left">
-              <Label htmlFor="email">E-mail Institucional</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="exemplo@grupojcln.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem className="text-left">
+                    <FormLabel>E-mail Institucional</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="email"
+                        placeholder="exemplo@grupojcln.com"
+                        disabled={isSubmitting}
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
-            </div>
-            <div className="space-y-2 text-left">
-              <Label htmlFor="password">Senha</Label>
-              <Input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                minLength={6}
+              <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem className="text-left">
+                    <FormLabel>Senha</FormLabel>
+                    <FormControl>
+                      <Input type="password" disabled={isSubmitting} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
-            </div>
-            <Button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full font-semibold mt-4 text-white"
-            >
-              {isSubmitting ? 'Conectando...' : 'Criar Solicitação de Acesso'}
-            </Button>
-            <div className="text-center text-sm text-slate-500 pt-4">
-              Já possui conta?{' '}
-              <Link to="/login" className="text-primary hover:underline font-medium">
-                Fazer login
-              </Link>
-            </div>
-          </form>
+              <Button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full font-semibold mt-4 text-white"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Processando...
+                  </>
+                ) : (
+                  'Criar Solicitação de Acesso'
+                )}
+              </Button>
+              <div className="text-center text-sm text-slate-500 pt-4">
+                Já possui conta?{' '}
+                <Link to="/login" className="text-primary hover:underline font-medium">
+                  Fazer login
+                </Link>
+              </div>
+            </form>
+          </Form>
         </CardContent>
       </Card>
     </div>
