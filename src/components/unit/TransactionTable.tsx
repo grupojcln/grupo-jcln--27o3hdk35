@@ -1,6 +1,3 @@
-import { useState } from 'react'
-import { formatCurrency, formatDate } from '@/lib/format'
-import { Transaction } from '@/types'
 import {
   Table,
   TableBody,
@@ -10,282 +7,98 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { Button } from '@/components/ui/button'
-import { Trash2, Edit, ShieldAlert, Lock } from 'lucide-react'
+import { Trash2 } from 'lucide-react'
 import useFinanceStore from '@/stores/useFinanceStore'
+import { useAuth } from '@/hooks/use-auth'
 import useLogStore from '@/stores/useLogStore'
-import useAuthStore from '@/stores/useAuthStore'
 import { useToast } from '@/hooks/use-toast'
-import { Input } from '@/components/ui/input'
-import { Badge } from '@/components/ui/badge'
-import { Checkbox } from '@/components/ui/checkbox'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@/components/ui/alert-dialog'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { EditTransactionForm } from './EditTransactionForm'
+import { Transaction } from '@/types'
+import { formatCurrency } from '@/lib/format'
+import { format } from 'date-fns'
+import { ptBR } from 'date-fns/locale'
 
-export function TransactionTable({
-  transactions,
-  type,
-}: {
+interface TransactionTableProps {
   transactions: Transaction[]
   type: 'revenue' | 'expense'
-}) {
-  const { deleteTransaction, deleteTransactions } = useFinanceStore()
+}
+
+export function TransactionTable({ transactions, type }: TransactionTableProps) {
+  const { deleteTransaction } = useFinanceStore()
   const { addLog } = useLogStore()
-  const { user } = useAuthStore()
+  const { profile } = useAuth()
   const { toast } = useToast()
-  const [term, setTerm] = useState('')
-  const [selIds, setSelIds] = useState<Set<string>>(new Set())
-  const [editingTx, setEditingTx] = useState<Transaction | null>(null)
-  const [restrictedModalOpen, setRestrictedModalOpen] = useState(false)
-  const [isDeleting, setIsDeleting] = useState(false)
 
-  const filtered = transactions.filter(
-    (t) =>
-      t.description.toLowerCase().includes(term.toLowerCase()) ||
-      t.supplier?.toLowerCase().includes(term.toLowerCase()) ||
-      t.origin?.toLowerCase().includes(term.toLowerCase()) ||
-      t.amount.toString().includes(term),
-  )
+  const handleDelete = async (tx: Transaction) => {
+    if (!confirm('Deseja realmente excluir esta transação?')) return
 
-  const handleDel = async (id: string) => {
-    const tx = transactions.find((t) => t.id === id)
-    if (tx?.parentId) {
-      setRestrictedModalOpen(true)
-      return
-    }
-    if (confirm('Deseja excluir este registro da nuvem?')) {
-      await deleteTransaction(id)
-      if (user && tx)
-        await addLog({
-          userId: user.id,
-          userName: user.name,
-          action: 'delete',
-          description: `Deletado: ${tx.description}`,
-        })
-      setSelIds((p) => {
-        const n = new Set(p)
-        n.delete(id)
-        return n
-      })
-      toast({ title: 'Excluído', description: 'Registro removido da nuvem.' })
-    }
-  }
-
-  const handleEdit = (tx: Transaction) => {
-    if (tx.parentId) {
-      setRestrictedModalOpen(true)
-      return
-    }
-    setEditingTx(tx)
-  }
-
-  const handleBulk = async () => {
-    setIsDeleting(true)
     try {
-      await deleteTransactions(Array.from(selIds))
-      if (user)
-        await addLog({
-          userId: user.id,
-          userName: user.name,
-          action: 'delete',
-          description: `Lote: ${selIds.size} removidos.`,
-        })
-      setSelIds(new Set())
-      toast({ title: 'Excluídos', description: 'Registros removidos da nuvem.' })
-    } finally {
-      setIsDeleting(false)
+      await deleteTransaction(tx.id)
+      await addLog({
+        userId: profile?.id || 'unknown',
+        userName: profile?.name || 'Unknown',
+        action: `Excluiu ${type === 'revenue' ? 'recebimento' : 'despesa'} de ${formatCurrency(tx.amount)}`,
+        unitId: tx.unitId,
+      })
+      toast({
+        title: 'Sucesso',
+        description: 'Transação excluída com sucesso.',
+      })
+    } catch (e) {
+      toast({
+        title: 'Erro',
+        description: 'Falha ao excluir transação.',
+        variant: 'destructive',
+      })
     }
   }
-
-  const toggleAll = (c: boolean | 'indeterminate') => {
-    if (c === true) {
-      const selectable = filtered.filter((t) => !t.parentId)
-      setSelIds(new Set(selectable.map((t) => t.id)))
-    } else setSelIds(new Set())
-  }
-
-  const toggleOne = (id: string, c: boolean) => {
-    const tx = transactions.find((t) => t.id === id)
-    if (tx?.parentId && c) {
-      setRestrictedModalOpen(true)
-      return
-    }
-    setSelIds((p) => {
-      const n = new Set(p)
-      if (c) n.add(id)
-      else n.delete(id)
-      return n
-    })
-  }
-
-  const selectableCount = filtered.filter((t) => !t.parentId).length
-  const allSel = selectableCount > 0 && selIds.size === selectableCount
-  const sum = Array.from(selIds).reduce(
-    (a, id) => a + (transactions.find((t) => t.id === id)?.amount || 0),
-    0,
-  )
 
   return (
-    <div className="space-y-4 animate-in fade-in duration-300">
-      <div className="flex flex-col sm:flex-row justify-between gap-4">
-        <Input
-          placeholder="Buscar registro..."
-          value={term}
-          onChange={(e) => setTerm(e.target.value)}
-          className="max-w-xs bg-white dark:bg-slate-900"
-        />
-        {selIds.size > 0 && (
-          <div className="flex items-center gap-4 bg-slate-50 dark:bg-slate-800 p-2 px-3 rounded-md border w-full sm:w-auto">
-            <span className="text-sm font-medium">{selIds.size} selecionados</span>
-            <span
-              className={`font-bold ${type === 'revenue' ? 'text-emerald-600' : 'text-rose-600'}`}
-            >
-              {type === 'revenue' ? '+' : '-'}
-              {formatCurrency(sum)}
-            </span>
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button variant="destructive" size="sm" disabled={isDeleting}>
-                  {isDeleting ? 'Excluindo...' : 'Excluir'}
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Confirmar</AlertDialogTitle>
-                  <AlertDialogDescription>Excluir {selIds.size} registros?</AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                  <AlertDialogAction onClick={handleBulk} className="bg-rose-600">
-                    Sim
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-          </div>
-        )}
-      </div>
-
-      <div className="hidden md:block rounded-md border bg-white dark:bg-slate-900 shadow-sm">
-        <Table>
-          <TableHeader className="bg-slate-50 dark:bg-slate-800/50">
+    <div className="bg-white dark:bg-zinc-900 rounded-lg border border-slate-200 dark:border-zinc-800 shadow-sm overflow-hidden">
+      <Table>
+        <TableHeader className="bg-slate-50 dark:bg-zinc-950">
+          <TableRow>
+            <TableHead>Data</TableHead>
+            <TableHead>Descrição</TableHead>
+            <TableHead>Origem / Fornecedor</TableHead>
+            <TableHead className="text-right">Valor</TableHead>
+            <TableHead className="w-[80px]"></TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {transactions.length === 0 ? (
             <TableRow>
-              <TableHead className="w-[40px] px-4">
-                <Checkbox
-                  checked={allSel ? true : selIds.size > 0 ? 'indeterminate' : false}
-                  onCheckedChange={toggleAll}
-                />
-              </TableHead>
-              <TableHead>Data</TableHead>
-              <TableHead>Descrição</TableHead>
-              {type === 'expense' && <TableHead>Pago a: / Pagto</TableHead>}
-              {type === 'revenue' && <TableHead>Origem</TableHead>}
-              <TableHead className="text-right">Valor</TableHead>
-              <TableHead className="text-right w-[100px]" />
+              <TableCell colSpan={5} className="text-center py-6 text-slate-500">
+                Nenhuma transação encontrada.
+              </TableCell>
             </TableRow>
-          </TableHeader>
-          <TableBody>
-            {filtered.map((tx) => (
-              <TableRow key={tx.id} className={selIds.has(tx.id) ? 'bg-primary/5' : ''}>
-                <TableCell className="px-4">
-                  <Checkbox
-                    checked={selIds.has(tx.id)}
-                    onCheckedChange={(c) => toggleOne(tx.id, !!c)}
-                  />
+          ) : (
+            transactions.map((tx) => (
+              <TableRow key={tx.id} className="hover:bg-slate-50 dark:hover:bg-zinc-800/50">
+                <TableCell>{format(new Date(tx.date), "dd 'de' MMM", { locale: ptBR })}</TableCell>
+                <TableCell className="font-medium">{tx.description}</TableCell>
+                <TableCell className="text-slate-600 dark:text-slate-400">
+                  {type === 'revenue' ? tx.origin : tx.supplier || '-'}
                 </TableCell>
-                <TableCell>{formatDate(tx.date)}</TableCell>
-                <TableCell>
-                  <div className="flex items-center gap-2">
-                    {tx.parentId && <Lock className="h-3.5 w-3.5 text-rose-500 shrink-0" />}
-                    {tx.description}
-                  </div>
-                </TableCell>
-                {type === 'expense' && (
-                  <TableCell>
-                    <div className="flex flex-wrap gap-1">
-                      {tx.supplier ? <Badge variant="outline">{tx.supplier}</Badge> : '-'}
-                      {tx.origin && (
-                        <Badge variant="secondary" className="text-[10px]">
-                          {tx.origin}
-                        </Badge>
-                      )}
-                    </div>
-                  </TableCell>
-                )}
-                {type === 'revenue' && (
-                  <TableCell>
-                    {tx.origin ? <Badge variant="outline">{tx.origin}</Badge> : '-'}
-                  </TableCell>
-                )}
                 <TableCell
-                  className={`text-right font-semibold ${tx.type === 'revenue' ? 'text-emerald-600' : 'text-rose-600'}`}
+                  className={`text-right font-bold ${type === 'revenue' ? 'text-emerald-600' : 'text-rose-600'}`}
                 >
-                  {tx.type === 'revenue' ? '+' : '-'}
                   {formatCurrency(tx.amount)}
                 </TableCell>
                 <TableCell>
-                  <div className="flex justify-end gap-1">
-                    <Button variant="ghost" size="icon" onClick={() => handleEdit(tx)}>
-                      <Edit className="h-4 w-4 text-slate-400" />
-                    </Button>
-                    <Button variant="ghost" size="icon" onClick={() => handleDel(tx.id)}>
-                      <Trash2 className="h-4 w-4 text-slate-400" />
-                    </Button>
-                  </div>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="text-slate-400 hover:text-rose-600 hover:bg-rose-50"
+                    onClick={() => handleDelete(tx)}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
                 </TableCell>
               </TableRow>
-            ))}
-            {filtered.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={7} className="text-center py-8">
-                  Nenhum registro.
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
-
-      <Dialog open={!!editingTx} onOpenChange={(o) => !o && setEditingTx(null)}>
-        <DialogContent className="sm:max-w-[425px]">
-          <DialogHeader>
-            <DialogTitle className={type === 'revenue' ? 'text-emerald-700' : 'text-rose-700'}>
-              Editar {type === 'revenue' ? 'Recebimento' : 'Despesa'}
-            </DialogTitle>
-          </DialogHeader>
-          {editingTx && (
-            <EditTransactionForm transaction={editingTx} onSuccess={() => setEditingTx(null)} />
+            ))
           )}
-        </DialogContent>
-      </Dialog>
-      <AlertDialog open={restrictedModalOpen} onOpenChange={setRestrictedModalOpen}>
-        <AlertDialogContent className="border-rose-500 max-w-md bg-rose-50/50 dark:bg-rose-950/20">
-          <AlertDialogHeader>
-            <AlertDialogTitle className="text-rose-600 dark:text-rose-500 flex items-center gap-2">
-              <ShieldAlert className="h-5 w-5" />
-              Ação Bloqueada
-            </AlertDialogTitle>
-            <AlertDialogDescription className="text-slate-700 dark:text-slate-300 font-medium text-base mt-2">
-              Essa transação só pode ser modificada na tela do escritório
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel className="bg-rose-600 text-white hover:bg-rose-700 hover:text-white border-0 shadow-sm transition-colors">
-              Entendi
-            </AlertDialogCancel>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        </TableBody>
+      </Table>
     </div>
   )
 }
