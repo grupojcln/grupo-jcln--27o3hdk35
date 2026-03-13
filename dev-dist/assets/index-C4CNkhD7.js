@@ -24581,15 +24581,6 @@ CardFooter.displayName = "CardFooter";
 var CLOUD_DELAY = 400;
 var INITIAL_UNITS = [
 	{
-		id: "unit-7",
-		name: "Grupo JCLN",
-		shortName: "JCLN",
-		color: "#f97316",
-		logo_url: "https://img.usecurling.com/i?q=group&shape=fill&color=orange",
-		logo_versao: (/* @__PURE__ */ new Date()).toISOString(),
-		weight: 0
-	},
-	{
 		id: "unit-3",
 		name: "Rits Burgueria e Restô",
 		shortName: "Rits",
@@ -24772,7 +24763,7 @@ var MockCloud = class {
 		return this.writeData("transactions", txs);
 	}
 	async getUnits() {
-		return this.readData("units", INITIAL_UNITS);
+		return (await this.readData("units", INITIAL_UNITS)).filter((u) => u.id !== "unit-7" && u.name !== "Grupo JCLN");
 	}
 	async setUnits(units) {
 		return this.writeData("units", units);
@@ -72987,4 +72978,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowserRouter, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-C-h3f8hg.js.map
+//# sourceMappingURL=index-C4CNkhD7.js.map

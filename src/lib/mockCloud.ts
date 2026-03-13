@@ -4,15 +4,6 @@ const CLOUD_DELAY = 400
 
 const INITIAL_UNITS: Unit[] = [
   {
-    id: 'unit-7',
-    name: 'Grupo JCLN',
-    shortName: 'JCLN',
-    color: '#f97316',
-    logo_url: 'https://img.usecurling.com/i?q=group&shape=fill&color=orange',
-    logo_versao: new Date().toISOString(),
-    weight: 0,
-  },
-  {
     id: 'unit-3',
     name: 'Rits Burgueria e Restô',
     shortName: 'Rits',
@@ -223,7 +214,8 @@ class MockCloud {
   }
 
   async getUnits() {
-    return this.readData<Unit[]>('units', INITIAL_UNITS)
+    const units = await this.readData<Unit[]>('units', INITIAL_UNITS)
+    return units.filter((u) => u.id !== 'unit-7' && u.name !== 'Grupo JCLN')
   }
   async setUnits(units: Unit[]) {
     return this.writeData('units', units)
