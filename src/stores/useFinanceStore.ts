@@ -10,6 +10,7 @@ import React, {
 } from 'react'
 import { Transaction, UnitStats, GroupStats } from '@/types'
 import { mockCloud } from '@/lib/mockCloud'
+import { supabase } from '@/lib/supabase/client'
 
 interface FinanceStore {
   transactions: Transaction[]
@@ -38,9 +39,38 @@ export const FinanceProvider: React.FC<{ children: ReactNode }> = ({ children })
 
   const fetchData = useCallback(async () => {
     setIsLoading(true)
-    const data = await mockCloud.getTransactions()
-    transactionsRef.current = data
-    setTransactions(data)
+    try {
+      // Try to fetch from Supabase first
+      const { data, error } = await supabase
+        .from('transactions' as any)
+        .select('*')
+        .order('date', { ascending: false })
+      if (!error && data && data.length > 0) {
+        const mapped: Transaction[] = data.map((d) => ({
+          id: d.id,
+          unitId: d.unit_id,
+          type: d.type,
+          amount: Number(d.amount),
+          date: d.date,
+          description: d.description,
+          supplier: d.supplier,
+          origin: d.origin,
+          parentId: d.parent_id,
+          createdAt: d.created_at,
+        }))
+        transactionsRef.current = mapped
+        setTransactions(mapped)
+        setIsLoading(false)
+        return
+      }
+    } catch (e) {
+      console.error('Failed to fetch transactions from Supabase', e)
+    }
+
+    // Fallback to mock cloud
+    const mockData = await mockCloud.getTransactions()
+    transactionsRef.current = mockData
+    setTransactions(mockData)
     setIsLoading(false)
   }, [])
 
@@ -60,6 +90,26 @@ export const FinanceProvider: React.FC<{ children: ReactNode }> = ({ children })
     return unsub
   }, [])
 
+  const syncToSupabase = async (txs: Transaction[]) => {
+    try {
+      const payload = txs.map((tx) => ({
+        id: tx.id,
+        unit_id: tx.unitId,
+        type: tx.type,
+        amount: tx.amount,
+        date: tx.date,
+        description: tx.description,
+        supplier: tx.supplier || null,
+        origin: tx.origin || null,
+        parent_id: tx.parentId || null,
+        created_at: tx.createdAt,
+      }))
+      await supabase.from('transactions' as any).upsert(payload, { onConflict: 'id' })
+    } catch (e) {
+      console.error('Supabase sync error:', e)
+    }
+  }
+
   const addTransaction = async (tx: Omit<Transaction, 'id' | 'createdAt'>): Promise<string> => {
     const id = Math.random().toString(36).substr(2, 9)
     const newTx: Transaction = {
@@ -71,6 +121,7 @@ export const FinanceProvider: React.FC<{ children: ReactNode }> = ({ children })
     transactionsRef.current = next
     setTransactions(next)
     await mockCloud.setTransactions(next)
+    await syncToSupabase([newTx])
     return id
   }
 
@@ -87,6 +138,7 @@ export const FinanceProvider: React.FC<{ children: ReactNode }> = ({ children })
     transactionsRef.current = next
     setTransactions(next)
     await mockCloud.setTransactions(next)
+    await syncToSupabase(newTxs)
     return newTxs.map((t) => t.id)
   }
 
@@ -109,9 +161,16 @@ export const FinanceProvider: React.FC<{ children: ReactNode }> = ({ children })
       }
       return t
     })
+
+    // Find modified transactions to sync
+    const modifiedTxs = next.filter((t) => t.id === id || t.parentId === id)
+
     transactionsRef.current = next
     setTransactions(next)
     await mockCloud.setTransactions(next)
+    if (modifiedTxs.length > 0) {
+      await syncToSupabase(modifiedTxs)
+    }
   }
 
   const deleteTransaction = async (id: string) => {
@@ -119,6 +178,19 @@ export const FinanceProvider: React.FC<{ children: ReactNode }> = ({ children })
     transactionsRef.current = next
     setTransactions(next)
     await mockCloud.setTransactions(next)
+
+    try {
+      await supabase
+        .from('transactions' as any)
+        .delete()
+        .in('id', [id])
+      await supabase
+        .from('transactions' as any)
+        .delete()
+        .eq('parent_id', id)
+    } catch (e) {
+      console.error('Supabase delete error:', e)
+    }
   }
 
   const deleteTransactions = async (ids: string[]) => {
@@ -128,6 +200,19 @@ export const FinanceProvider: React.FC<{ children: ReactNode }> = ({ children })
     transactionsRef.current = next
     setTransactions(next)
     await mockCloud.setTransactions(next)
+
+    try {
+      await supabase
+        .from('transactions' as any)
+        .delete()
+        .in('id', ids)
+      await supabase
+        .from('transactions' as any)
+        .delete()
+        .in('parent_id', ids)
+    } catch (e) {
+      console.error('Supabase delete error:', e)
+    }
   }
 
   const getUnitStats = useCallback(

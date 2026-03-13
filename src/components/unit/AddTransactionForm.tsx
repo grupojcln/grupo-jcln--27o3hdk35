@@ -27,6 +27,7 @@ import useSettingsStore from '@/stores/useSettingsStore'
 import { formatCurrency } from '@/lib/format'
 import { ContactAutocomplete } from './ContactAutocomplete'
 import { useState } from 'react'
+import { Info } from 'lucide-react'
 
 const ORIGIN_OPTS = [
   'PagBank',
@@ -76,7 +77,7 @@ const normalizeName = (str: string) =>
     .toLowerCase()
 
 const getUnitWeight = (u: any) => {
-  if (typeof u.weight === 'number') return u.weight
+  if (typeof u.weight === 'number' && u.weight > 0 && u.weight <= 2) return u.weight
   const normalized = normalizeName(u.name)
   if (normalized.includes('acai')) return 1.5
   if (normalized.includes('broiler') && !normalized.includes('boteco')) return 1.5
@@ -119,13 +120,12 @@ export function AddTransactionForm({
   })
 
   const { origin: originVal, paymentMethod: pmVal } = form.watch()
+  const currUnitName = units.find((u) => u.id === unitId)?.name || 'Desconhecida'
+  const isOffice = normalizeName(currUnitName).includes('escritorio')
 
   async function onSubmit(v: z.infer<typeof formSchema>) {
     setIsSubmitting(true)
     try {
-      const currUnit = units.find((u) => u.id === unitId)?.name || 'Desconhecida'
-      const isOffice = normalizeName(currUnit).includes('escritorio')
-
       const rateioUnits = units
         .map((u) => ({ ...u, calcWeight: getUnitWeight(u) }))
         .filter((u) => u.calcWeight > 0)
@@ -171,7 +171,7 @@ export function AddTransactionForm({
             type: 'expense',
             amount: v.amount,
             date: v.date,
-            description: `Remanejo para ${currUnit} - ${v.description}`,
+            description: `Remanejo para ${currUnitName} - ${v.description}`,
             supplier: 'Remanejo Interno',
           })
           txsToSave.push(
@@ -182,7 +182,7 @@ export function AddTransactionForm({
               origin: v.origin,
             }),
           )
-          logDesc = `Recebimento Remanejo: ${formatCurrency(v.amount)} em ${currUnit} de ${srcUnit}.`
+          logDesc = `Recebimento Remanejo: ${formatCurrency(v.amount)} em ${currUnitName} de ${srcUnit}.`
         } else {
           const mainId = generateId()
           txsToSave.push({
@@ -223,7 +223,7 @@ export function AddTransactionForm({
             type: 'revenue',
             amount: v.amount,
             date: v.date,
-            description: `Remanejo de ${currUnit} - ${v.description}`,
+            description: `Remanejo de ${currUnitName} - ${v.description}`,
             origin: 'Remanejo Interno',
           })
           txsToSave.push(
@@ -235,7 +235,7 @@ export function AddTransactionForm({
               origin: v.paymentMethod,
             }),
           )
-          logDesc = `Despesa Remanejo: ${formatCurrency(v.amount)} de ${currUnit} para ${destUnit}.`
+          logDesc = `Despesa Remanejo: ${formatCurrency(v.amount)} de ${currUnitName} para ${destUnit}.`
         } else if (v.paymentMethod === 'Parcelamento' && v.installments && v.installments > 1) {
           const instVal = v.amount / v.installments
           const baseDate = parseISO(v.date)
@@ -316,6 +316,19 @@ export function AddTransactionForm({
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4">
+        {isOffice && type === 'expense' && (
+          <div className="bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 p-3 rounded-md text-sm mb-4 flex items-start gap-2 border border-blue-100 dark:border-blue-800">
+            <Info className="w-5 h-5 shrink-0 mt-0.5" />
+            <div>
+              <p className="font-medium">Distribuição Automática (Rateio)</p>
+              <p className="mt-1 opacity-90 leading-relaxed">
+                Esta despesa será rateada automaticamente entre os restaurantes: Açaí (30%), Broiler
+                (30%), Rits (16%), Boteco (12%) e Tocantto (12%).
+              </p>
+            </div>
+          </div>
+        )}
+
         {type === 'revenue' && (
           <FormField
             control={form.control}

@@ -19372,6 +19372,22 @@ var Image$1 = createLucideIcon("image", [
 		key: "1xmnt7"
 	}]
 ]);
+var Info = createLucideIcon("info", [
+	["circle", {
+		cx: "12",
+		cy: "12",
+		r: "10",
+		key: "1mglay"
+	}],
+	["path", {
+		d: "M12 16v-4",
+		key: "1dtifu"
+	}],
+	["path", {
+		d: "M12 8h.01",
+		key: "e9boi3"
+	}]
+]);
 var LayoutDashboard = createLucideIcon("layout-dashboard", [
 	["rect", {
 		width: "7",
@@ -24794,422 +24810,6 @@ var MockCloud = class {
 	}
 };
 var mockCloud = new MockCloud();
-//#endregion
-//#region src/stores/useFinanceStore.ts
-var FinanceContext = (0, import_react.createContext)(void 0);
-var FinanceProvider = ({ children }) => {
-	const [transactions, setTransactions] = (0, import_react.useState)([]);
-	const transactionsRef = (0, import_react.useRef)([]);
-	const [isLoading, setIsLoading] = (0, import_react.useState)(true);
-	const fetchData = (0, import_react.useCallback)(async () => {
-		setIsLoading(true);
-		const data = await mockCloud.getTransactions();
-		transactionsRef.current = data;
-		setTransactions(data);
-		setIsLoading(false);
-	}, []);
-	(0, import_react.useEffect)(() => {
-		fetchData();
-	}, [fetchData]);
-	(0, import_react.useEffect)(() => {
-		return mockCloud.subscribe((key) => {
-			if (key === "transactions") mockCloud.getTransactions().then((data) => {
-				transactionsRef.current = data;
-				setTransactions(data);
-			});
-		});
-	}, []);
-	const addTransaction = async (tx) => {
-		const id = Math.random().toString(36).substr(2, 9);
-		const next = [{
-			...tx,
-			id,
-			createdAt: (/* @__PURE__ */ new Date()).toISOString()
-		}, ...transactionsRef.current];
-		transactionsRef.current = next;
-		setTransactions(next);
-		await mockCloud.setTransactions(next);
-		return id;
-	};
-	const addTransactions = async (txs) => {
-		const newTxs = txs.map((tx) => ({
-			...tx,
-			id: tx.id || Math.random().toString(36).substr(2, 9),
-			createdAt: (/* @__PURE__ */ new Date()).toISOString()
-		}));
-		const next = [...newTxs, ...transactionsRef.current];
-		transactionsRef.current = next;
-		setTransactions(next);
-		await mockCloud.setTransactions(next);
-		return newTxs.map((t) => t.id);
-	};
-	const updateTransaction = async (id, data) => {
-		const mainTx = transactionsRef.current.find((mt) => mt.id === id);
-		const next = transactionsRef.current.map((t) => {
-			if (t.id === id) return {
-				...t,
-				...data
-			};
-			if (t.parentId === id) {
-				const childData = { ...data };
-				if (data.amount !== void 0 && mainTx && mainTx.amount > 0) {
-					const ratio = t.amount / mainTx.amount;
-					childData.amount = data.amount * ratio;
-				}
-				return {
-					...t,
-					...childData
-				};
-			}
-			return t;
-		});
-		transactionsRef.current = next;
-		setTransactions(next);
-		await mockCloud.setTransactions(next);
-	};
-	const deleteTransaction = async (id) => {
-		const next = transactionsRef.current.filter((t) => t.id !== id && t.parentId !== id);
-		transactionsRef.current = next;
-		setTransactions(next);
-		await mockCloud.setTransactions(next);
-	};
-	const deleteTransactions = async (ids) => {
-		const next = transactionsRef.current.filter((t) => !ids.includes(t.id) && (!t.parentId || !ids.includes(t.parentId)));
-		transactionsRef.current = next;
-		setTransactions(next);
-		await mockCloud.setTransactions(next);
-	};
-	const getUnitStats = (0, import_react.useCallback)((unitId, monthYear) => {
-		const unitTxs = transactions.filter((t) => t.unitId === unitId);
-		const today = (/* @__PURE__ */ new Date()).toISOString().split("T")[0];
-		return unitTxs.reduce((acc, tx) => {
-			const isToday = tx.date.startsWith(today);
-			if (monthYear ? tx.date.startsWith(monthYear) : true) if (tx.type === "revenue") {
-				acc.revenue += tx.amount;
-				acc.balance += tx.amount;
-			} else {
-				acc.expenses += tx.amount;
-				acc.balance -= tx.amount;
-			}
-			if (isToday) if (tx.type === "revenue") acc.revenueToday += tx.amount;
-			else acc.expensesToday += tx.amount;
-			return acc;
-		}, {
-			balance: 0,
-			revenue: 0,
-			expenses: 0,
-			revenueToday: 0,
-			expensesToday: 0
-		});
-	}, [transactions]);
-	const groupStats = (0, import_react.useMemo)(() => {
-		return transactions.reduce((acc, tx) => {
-			if (tx.parentId) return acc;
-			if (tx.type === "revenue") {
-				acc.totalRevenue += tx.amount;
-				acc.totalBalance += tx.amount;
-			} else {
-				acc.totalExpenses += tx.amount;
-				acc.totalBalance -= tx.amount;
-			}
-			return acc;
-		}, {
-			totalBalance: 0,
-			totalRevenue: 0,
-			totalExpenses: 0
-		});
-	}, [transactions]);
-	return import_react.createElement(FinanceContext.Provider, { value: {
-		transactions,
-		isLoading,
-		fetchData,
-		addTransaction,
-		addTransactions,
-		updateTransaction,
-		deleteTransaction,
-		deleteTransactions,
-		getUnitStats,
-		groupStats
-	} }, children);
-};
-function useFinanceStore() {
-	const context = (0, import_react.useContext)(FinanceContext);
-	if (!context) throw new Error("useFinanceStore must be used within FinanceProvider");
-	return context;
-}
-//#endregion
-//#region src/lib/format.ts
-var formatCurrency = (value) => {
-	return new Intl.NumberFormat("pt-BR", {
-		style: "currency",
-		currency: "BRL"
-	}).format(value);
-};
-var formatDate = (dateValue) => {
-	return new Intl.DateTimeFormat("pt-BR", {
-		day: "2-digit",
-		month: "2-digit",
-		year: "numeric"
-	}).format(new Date(dateValue));
-};
-var cnStatus = (amount, type) => {
-	if (type === "revenue") return "text-emerald-600 dark:text-emerald-400";
-	if (type === "expense") return "text-rose-600 dark:text-rose-400";
-	if (amount > 0) return "text-emerald-600 dark:text-emerald-400";
-	if (amount < 0) return "text-rose-600 dark:text-rose-400";
-	return "text-slate-600 dark:text-slate-400";
-};
-//#endregion
-//#region src/components/dashboard/OverviewCards.tsx
-function OverviewCards() {
-	const { groupStats } = useFinanceStore();
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		"data-uid": "src/components/dashboard/OverviewCards.tsx:10:5",
-		"data-prohibitions": "[editContent]",
-		className: "grid gap-4 md:grid-cols-3 mb-8",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Card, {
-				"data-uid": "src/components/dashboard/OverviewCards.tsx:11:7",
-				"data-prohibitions": "[editContent]",
-				className: "border-emerald-100 bg-emerald-50/30 dark:bg-emerald-950/20 dark:border-emerald-900 shadow-sm",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardHeader, {
-					"data-uid": "src/components/dashboard/OverviewCards.tsx:12:9",
-					"data-prohibitions": "[]",
-					className: "flex flex-row items-center justify-between space-y-0 pb-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardTitle, {
-						"data-uid": "src/components/dashboard/OverviewCards.tsx:13:11",
-						"data-prohibitions": "[]",
-						className: "text-sm font-medium text-emerald-800 dark:text-emerald-300",
-						children: "Entradas Totais"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleArrowUp, {
-						"data-uid": "src/components/dashboard/OverviewCards.tsx:16:11",
-						"data-prohibitions": "[editContent]",
-						className: "h-4 w-4 text-emerald-600"
-					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardContent, {
-					"data-uid": "src/components/dashboard/OverviewCards.tsx:18:9",
-					"data-prohibitions": "[editContent]",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						"data-uid": "src/components/dashboard/OverviewCards.tsx:19:11",
-						"data-prohibitions": "[editContent]",
-						className: "text-2xl font-bold text-emerald-700 dark:text-emerald-400",
-						children: formatCurrency(groupStats.totalRevenue)
-					})
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Card, {
-				"data-uid": "src/components/dashboard/OverviewCards.tsx:25:7",
-				"data-prohibitions": "[editContent]",
-				className: "border-rose-100 bg-rose-50/30 dark:bg-rose-950/20 dark:border-rose-900 shadow-sm",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardHeader, {
-					"data-uid": "src/components/dashboard/OverviewCards.tsx:26:9",
-					"data-prohibitions": "[]",
-					className: "flex flex-row items-center justify-between space-y-0 pb-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardTitle, {
-						"data-uid": "src/components/dashboard/OverviewCards.tsx:27:11",
-						"data-prohibitions": "[]",
-						className: "text-sm font-medium text-rose-800 dark:text-rose-300",
-						children: "Saídas Totais"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleArrowDown, {
-						"data-uid": "src/components/dashboard/OverviewCards.tsx:30:11",
-						"data-prohibitions": "[editContent]",
-						className: "h-4 w-4 text-rose-600"
-					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardContent, {
-					"data-uid": "src/components/dashboard/OverviewCards.tsx:32:9",
-					"data-prohibitions": "[editContent]",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						"data-uid": "src/components/dashboard/OverviewCards.tsx:33:11",
-						"data-prohibitions": "[editContent]",
-						className: "text-2xl font-bold text-rose-700 dark:text-rose-400",
-						children: formatCurrency(groupStats.totalExpenses)
-					})
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Card, {
-				"data-uid": "src/components/dashboard/OverviewCards.tsx:39:7",
-				"data-prohibitions": "[editContent]",
-				className: "bg-black text-white shadow-md relative overflow-hidden border-2 border-transparent",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						"data-uid": "src/components/dashboard/OverviewCards.tsx:40:9",
-						"data-prohibitions": "[]",
-						className: "absolute top-0 right-0 p-4 opacity-10",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Wallet, {
-							"data-uid": "src/components/dashboard/OverviewCards.tsx:41:11",
-							"data-prohibitions": "[editContent]",
-							className: "w-24 h-24 text-primary"
-						})
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardHeader, {
-						"data-uid": "src/components/dashboard/OverviewCards.tsx:43:9",
-						"data-prohibitions": "[]",
-						className: "flex flex-row items-center justify-between space-y-0 pb-2 relative z-10",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardTitle, {
-							"data-uid": "src/components/dashboard/OverviewCards.tsx:44:11",
-							"data-prohibitions": "[]",
-							className: "text-sm font-medium text-slate-300",
-							children: "Saldo Líquido Grupo"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							"data-uid": "src/components/dashboard/OverviewCards.tsx:45:11",
-							"data-prohibitions": "[]",
-							className: "w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								"data-uid": "src/components/dashboard/OverviewCards.tsx:46:13",
-								"data-prohibitions": "[]",
-								className: "text-primary font-bold text-xs",
-								children: "R$"
-							})
-						})]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardContent, {
-						"data-uid": "src/components/dashboard/OverviewCards.tsx:49:9",
-						"data-prohibitions": "[editContent]",
-						className: "relative z-10",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							"data-uid": "src/components/dashboard/OverviewCards.tsx:50:11",
-							"data-prohibitions": "[editContent]",
-							className: `text-3xl font-bold ${groupStats.totalBalance >= 0 ? "text-primary" : "text-rose-400"}`,
-							children: formatCurrency(groupStats.totalBalance)
-						})
-					})
-				]
-			})
-		]
-	});
-}
-//#endregion
-//#region ../../cache/modules/gestao-financeira-restaurantes-aab04/node_modules/.pnpm/@radix-ui+react-slot@1.2.4_@types+react@19.2.14_react@19.2.4/node_modules/@radix-ui/react-slot/dist/index.mjs
-var REACT_LAZY_TYPE = Symbol.for("react.lazy");
-var use = import_react[" use ".trim().toString()];
-function isPromiseLike(value) {
-	return typeof value === "object" && value !== null && "then" in value;
-}
-function isLazyComponent(element) {
-	return element != null && typeof element === "object" && "$$typeof" in element && element.$$typeof === REACT_LAZY_TYPE && "_payload" in element && isPromiseLike(element._payload);
-}
-/* @__NO_SIDE_EFFECTS__ */
-function createSlot(ownerName) {
-	const SlotClone = /* @__PURE__ */ createSlotClone(ownerName);
-	const Slot2 = import_react.forwardRef((props, forwardedRef) => {
-		let { children, ...slotProps } = props;
-		if (isLazyComponent(children) && typeof use === "function") children = use(children._payload);
-		const childrenArray = import_react.Children.toArray(children);
-		const slottable = childrenArray.find(isSlottable);
-		if (slottable) {
-			const newElement = slottable.props.children;
-			const newChildren = childrenArray.map((child) => {
-				if (child === slottable) {
-					if (import_react.Children.count(newElement) > 1) return import_react.Children.only(null);
-					return import_react.isValidElement(newElement) ? newElement.props.children : null;
-				} else return child;
-			});
-			return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SlotClone, {
-				...slotProps,
-				ref: forwardedRef,
-				children: import_react.isValidElement(newElement) ? import_react.cloneElement(newElement, void 0, newChildren) : null
-			});
-		}
-		return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SlotClone, {
-			...slotProps,
-			ref: forwardedRef,
-			children
-		});
-	});
-	Slot2.displayName = `${ownerName}.Slot`;
-	return Slot2;
-}
-var Slot$3 = /* @__PURE__ */ createSlot("Slot");
-/* @__NO_SIDE_EFFECTS__ */
-function createSlotClone(ownerName) {
-	const SlotClone = import_react.forwardRef((props, forwardedRef) => {
-		let { children, ...slotProps } = props;
-		if (isLazyComponent(children) && typeof use === "function") children = use(children._payload);
-		if (import_react.isValidElement(children)) {
-			const childrenRef = getElementRef(children);
-			const props2 = mergeProps(slotProps, children.props);
-			if (children.type !== import_react.Fragment) props2.ref = forwardedRef ? composeRefs(forwardedRef, childrenRef) : childrenRef;
-			return import_react.cloneElement(children, props2);
-		}
-		return import_react.Children.count(children) > 1 ? import_react.Children.only(null) : null;
-	});
-	SlotClone.displayName = `${ownerName}.SlotClone`;
-	return SlotClone;
-}
-var SLOTTABLE_IDENTIFIER = Symbol("radix.slottable");
-function isSlottable(child) {
-	return import_react.isValidElement(child) && typeof child.type === "function" && "__radixId" in child.type && child.type.__radixId === SLOTTABLE_IDENTIFIER;
-}
-function mergeProps(slotProps, childProps) {
-	const overrideProps = { ...childProps };
-	for (const propName in childProps) {
-		const slotPropValue = slotProps[propName];
-		const childPropValue = childProps[propName];
-		if (/^on[A-Z]/.test(propName)) {
-			if (slotPropValue && childPropValue) overrideProps[propName] = (...args) => {
-				const result = childPropValue(...args);
-				slotPropValue(...args);
-				return result;
-			};
-			else if (slotPropValue) overrideProps[propName] = slotPropValue;
-		} else if (propName === "style") overrideProps[propName] = {
-			...slotPropValue,
-			...childPropValue
-		};
-		else if (propName === "className") overrideProps[propName] = [slotPropValue, childPropValue].filter(Boolean).join(" ");
-	}
-	return {
-		...slotProps,
-		...overrideProps
-	};
-}
-function getElementRef(element) {
-	let getter = Object.getOwnPropertyDescriptor(element.props, "ref")?.get;
-	let mayWarn = getter && "isReactWarning" in getter && getter.isReactWarning;
-	if (mayWarn) return element.ref;
-	getter = Object.getOwnPropertyDescriptor(element, "ref")?.get;
-	mayWarn = getter && "isReactWarning" in getter && getter.isReactWarning;
-	if (mayWarn) return element.props.ref;
-	return element.props.ref || element.ref;
-}
-//#endregion
-//#region src/components/ui/button.tsx
-var buttonVariants = cva("inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0", {
-	variants: {
-		variant: {
-			default: "bg-primary text-primary-foreground hover:bg-primary/90",
-			destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-			outline: "border border-input bg-transparent text-foreground hover:bg-accent hover:text-accent-foreground",
-			secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-			ghost: "text-foreground hover:bg-accent hover:text-accent-foreground",
-			link: "text-foreground underline-offset-4 hover:underline"
-		},
-		size: {
-			default: "h-10 px-4 py-2",
-			sm: "h-9 rounded-md px-3",
-			lg: "h-11 rounded-md px-8",
-			icon: "h-10 w-10"
-		}
-	},
-	defaultVariants: {
-		variant: "default",
-		size: "default"
-	}
-});
-var Button$1 = import_react.forwardRef(({ className, variant, size, asChild = false, ...props }, ref) => {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(asChild ? Slot$3 : "button", {
-		"data-uid": "src/components/ui/button.tsx:44:7",
-		"data-prohibitions": "[editContent]",
-		className: cn$1(buttonVariants({
-			variant,
-			size,
-			className
-		})),
-		ref,
-		...props
-	});
-});
-Button$1.displayName = "Button";
 //#endregion
 //#region ../../cache/modules/gestao-financeira-restaurantes-aab04/node_modules/.pnpm/tslib@2.8.1/node_modules/tslib/tslib.es6.mjs
 var __assign = function() {
@@ -38876,6 +38476,481 @@ var supabase = createClient("https://buyccdbbcpjsxlmdzhor.supabase.co", "eyJhbGc
 	persistSession: true,
 	autoRefreshToken: true
 } });
+//#endregion
+//#region src/stores/useFinanceStore.ts
+var FinanceContext = (0, import_react.createContext)(void 0);
+var FinanceProvider = ({ children }) => {
+	const [transactions, setTransactions] = (0, import_react.useState)([]);
+	const transactionsRef = (0, import_react.useRef)([]);
+	const [isLoading, setIsLoading] = (0, import_react.useState)(true);
+	const fetchData = (0, import_react.useCallback)(async () => {
+		setIsLoading(true);
+		try {
+			const { data, error } = await supabase.from("transactions").select("*").order("date", { ascending: false });
+			if (!error && data && data.length > 0) {
+				const mapped = data.map((d) => ({
+					id: d.id,
+					unitId: d.unit_id,
+					type: d.type,
+					amount: Number(d.amount),
+					date: d.date,
+					description: d.description,
+					supplier: d.supplier,
+					origin: d.origin,
+					parentId: d.parent_id,
+					createdAt: d.created_at
+				}));
+				transactionsRef.current = mapped;
+				setTransactions(mapped);
+				setIsLoading(false);
+				return;
+			}
+		} catch (e) {
+			console.error("Failed to fetch transactions from Supabase", e);
+		}
+		const mockData = await mockCloud.getTransactions();
+		transactionsRef.current = mockData;
+		setTransactions(mockData);
+		setIsLoading(false);
+	}, []);
+	(0, import_react.useEffect)(() => {
+		fetchData();
+	}, [fetchData]);
+	(0, import_react.useEffect)(() => {
+		return mockCloud.subscribe((key) => {
+			if (key === "transactions") mockCloud.getTransactions().then((data) => {
+				transactionsRef.current = data;
+				setTransactions(data);
+			});
+		});
+	}, []);
+	const syncToSupabase = async (txs) => {
+		try {
+			const payload = txs.map((tx) => ({
+				id: tx.id,
+				unit_id: tx.unitId,
+				type: tx.type,
+				amount: tx.amount,
+				date: tx.date,
+				description: tx.description,
+				supplier: tx.supplier || null,
+				origin: tx.origin || null,
+				parent_id: tx.parentId || null,
+				created_at: tx.createdAt
+			}));
+			await supabase.from("transactions").upsert(payload, { onConflict: "id" });
+		} catch (e) {
+			console.error("Supabase sync error:", e);
+		}
+	};
+	const addTransaction = async (tx) => {
+		const id = Math.random().toString(36).substr(2, 9);
+		const newTx = {
+			...tx,
+			id,
+			createdAt: (/* @__PURE__ */ new Date()).toISOString()
+		};
+		const next = [newTx, ...transactionsRef.current];
+		transactionsRef.current = next;
+		setTransactions(next);
+		await mockCloud.setTransactions(next);
+		await syncToSupabase([newTx]);
+		return id;
+	};
+	const addTransactions = async (txs) => {
+		const newTxs = txs.map((tx) => ({
+			...tx,
+			id: tx.id || Math.random().toString(36).substr(2, 9),
+			createdAt: (/* @__PURE__ */ new Date()).toISOString()
+		}));
+		const next = [...newTxs, ...transactionsRef.current];
+		transactionsRef.current = next;
+		setTransactions(next);
+		await mockCloud.setTransactions(next);
+		await syncToSupabase(newTxs);
+		return newTxs.map((t) => t.id);
+	};
+	const updateTransaction = async (id, data) => {
+		const mainTx = transactionsRef.current.find((mt) => mt.id === id);
+		const next = transactionsRef.current.map((t) => {
+			if (t.id === id) return {
+				...t,
+				...data
+			};
+			if (t.parentId === id) {
+				const childData = { ...data };
+				if (data.amount !== void 0 && mainTx && mainTx.amount > 0) {
+					const ratio = t.amount / mainTx.amount;
+					childData.amount = data.amount * ratio;
+				}
+				return {
+					...t,
+					...childData
+				};
+			}
+			return t;
+		});
+		const modifiedTxs = next.filter((t) => t.id === id || t.parentId === id);
+		transactionsRef.current = next;
+		setTransactions(next);
+		await mockCloud.setTransactions(next);
+		if (modifiedTxs.length > 0) await syncToSupabase(modifiedTxs);
+	};
+	const deleteTransaction = async (id) => {
+		const next = transactionsRef.current.filter((t) => t.id !== id && t.parentId !== id);
+		transactionsRef.current = next;
+		setTransactions(next);
+		await mockCloud.setTransactions(next);
+		try {
+			await supabase.from("transactions").delete().in("id", [id]);
+			await supabase.from("transactions").delete().eq("parent_id", id);
+		} catch (e) {
+			console.error("Supabase delete error:", e);
+		}
+	};
+	const deleteTransactions = async (ids) => {
+		const next = transactionsRef.current.filter((t) => !ids.includes(t.id) && (!t.parentId || !ids.includes(t.parentId)));
+		transactionsRef.current = next;
+		setTransactions(next);
+		await mockCloud.setTransactions(next);
+		try {
+			await supabase.from("transactions").delete().in("id", ids);
+			await supabase.from("transactions").delete().in("parent_id", ids);
+		} catch (e) {
+			console.error("Supabase delete error:", e);
+		}
+	};
+	const getUnitStats = (0, import_react.useCallback)((unitId, monthYear) => {
+		const unitTxs = transactions.filter((t) => t.unitId === unitId);
+		const today = (/* @__PURE__ */ new Date()).toISOString().split("T")[0];
+		return unitTxs.reduce((acc, tx) => {
+			const isToday = tx.date.startsWith(today);
+			if (monthYear ? tx.date.startsWith(monthYear) : true) if (tx.type === "revenue") {
+				acc.revenue += tx.amount;
+				acc.balance += tx.amount;
+			} else {
+				acc.expenses += tx.amount;
+				acc.balance -= tx.amount;
+			}
+			if (isToday) if (tx.type === "revenue") acc.revenueToday += tx.amount;
+			else acc.expensesToday += tx.amount;
+			return acc;
+		}, {
+			balance: 0,
+			revenue: 0,
+			expenses: 0,
+			revenueToday: 0,
+			expensesToday: 0
+		});
+	}, [transactions]);
+	const groupStats = (0, import_react.useMemo)(() => {
+		return transactions.reduce((acc, tx) => {
+			if (tx.parentId) return acc;
+			if (tx.type === "revenue") {
+				acc.totalRevenue += tx.amount;
+				acc.totalBalance += tx.amount;
+			} else {
+				acc.totalExpenses += tx.amount;
+				acc.totalBalance -= tx.amount;
+			}
+			return acc;
+		}, {
+			totalBalance: 0,
+			totalRevenue: 0,
+			totalExpenses: 0
+		});
+	}, [transactions]);
+	return import_react.createElement(FinanceContext.Provider, { value: {
+		transactions,
+		isLoading,
+		fetchData,
+		addTransaction,
+		addTransactions,
+		updateTransaction,
+		deleteTransaction,
+		deleteTransactions,
+		getUnitStats,
+		groupStats
+	} }, children);
+};
+function useFinanceStore() {
+	const context = (0, import_react.useContext)(FinanceContext);
+	if (!context) throw new Error("useFinanceStore must be used within FinanceProvider");
+	return context;
+}
+//#endregion
+//#region src/lib/format.ts
+var formatCurrency = (value) => {
+	return new Intl.NumberFormat("pt-BR", {
+		style: "currency",
+		currency: "BRL"
+	}).format(value);
+};
+var formatDate = (dateValue) => {
+	return new Intl.DateTimeFormat("pt-BR", {
+		day: "2-digit",
+		month: "2-digit",
+		year: "numeric"
+	}).format(new Date(dateValue));
+};
+var cnStatus = (amount, type) => {
+	if (type === "revenue") return "text-emerald-600 dark:text-emerald-400";
+	if (type === "expense") return "text-rose-600 dark:text-rose-400";
+	if (amount > 0) return "text-emerald-600 dark:text-emerald-400";
+	if (amount < 0) return "text-rose-600 dark:text-rose-400";
+	return "text-slate-600 dark:text-slate-400";
+};
+//#endregion
+//#region src/components/dashboard/OverviewCards.tsx
+function OverviewCards() {
+	const { groupStats } = useFinanceStore();
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		"data-uid": "src/components/dashboard/OverviewCards.tsx:10:5",
+		"data-prohibitions": "[editContent]",
+		className: "grid gap-4 md:grid-cols-3 mb-8",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Card, {
+				"data-uid": "src/components/dashboard/OverviewCards.tsx:11:7",
+				"data-prohibitions": "[editContent]",
+				className: "border-emerald-100 bg-emerald-50/30 dark:bg-emerald-950/20 dark:border-emerald-900 shadow-sm",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardHeader, {
+					"data-uid": "src/components/dashboard/OverviewCards.tsx:12:9",
+					"data-prohibitions": "[]",
+					className: "flex flex-row items-center justify-between space-y-0 pb-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardTitle, {
+						"data-uid": "src/components/dashboard/OverviewCards.tsx:13:11",
+						"data-prohibitions": "[]",
+						className: "text-sm font-medium text-emerald-800 dark:text-emerald-300",
+						children: "Entradas Totais"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleArrowUp, {
+						"data-uid": "src/components/dashboard/OverviewCards.tsx:16:11",
+						"data-prohibitions": "[editContent]",
+						className: "h-4 w-4 text-emerald-600"
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardContent, {
+					"data-uid": "src/components/dashboard/OverviewCards.tsx:18:9",
+					"data-prohibitions": "[editContent]",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						"data-uid": "src/components/dashboard/OverviewCards.tsx:19:11",
+						"data-prohibitions": "[editContent]",
+						className: "text-2xl font-bold text-emerald-700 dark:text-emerald-400",
+						children: formatCurrency(groupStats.totalRevenue)
+					})
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Card, {
+				"data-uid": "src/components/dashboard/OverviewCards.tsx:25:7",
+				"data-prohibitions": "[editContent]",
+				className: "border-rose-100 bg-rose-50/30 dark:bg-rose-950/20 dark:border-rose-900 shadow-sm",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardHeader, {
+					"data-uid": "src/components/dashboard/OverviewCards.tsx:26:9",
+					"data-prohibitions": "[]",
+					className: "flex flex-row items-center justify-between space-y-0 pb-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardTitle, {
+						"data-uid": "src/components/dashboard/OverviewCards.tsx:27:11",
+						"data-prohibitions": "[]",
+						className: "text-sm font-medium text-rose-800 dark:text-rose-300",
+						children: "Saídas Totais"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleArrowDown, {
+						"data-uid": "src/components/dashboard/OverviewCards.tsx:30:11",
+						"data-prohibitions": "[editContent]",
+						className: "h-4 w-4 text-rose-600"
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardContent, {
+					"data-uid": "src/components/dashboard/OverviewCards.tsx:32:9",
+					"data-prohibitions": "[editContent]",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						"data-uid": "src/components/dashboard/OverviewCards.tsx:33:11",
+						"data-prohibitions": "[editContent]",
+						className: "text-2xl font-bold text-rose-700 dark:text-rose-400",
+						children: formatCurrency(groupStats.totalExpenses)
+					})
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Card, {
+				"data-uid": "src/components/dashboard/OverviewCards.tsx:39:7",
+				"data-prohibitions": "[editContent]",
+				className: "bg-black text-white shadow-md relative overflow-hidden border-2 border-transparent",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						"data-uid": "src/components/dashboard/OverviewCards.tsx:40:9",
+						"data-prohibitions": "[]",
+						className: "absolute top-0 right-0 p-4 opacity-10",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Wallet, {
+							"data-uid": "src/components/dashboard/OverviewCards.tsx:41:11",
+							"data-prohibitions": "[editContent]",
+							className: "w-24 h-24 text-primary"
+						})
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardHeader, {
+						"data-uid": "src/components/dashboard/OverviewCards.tsx:43:9",
+						"data-prohibitions": "[]",
+						className: "flex flex-row items-center justify-between space-y-0 pb-2 relative z-10",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardTitle, {
+							"data-uid": "src/components/dashboard/OverviewCards.tsx:44:11",
+							"data-prohibitions": "[]",
+							className: "text-sm font-medium text-slate-300",
+							children: "Saldo Líquido Grupo"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							"data-uid": "src/components/dashboard/OverviewCards.tsx:45:11",
+							"data-prohibitions": "[]",
+							className: "w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								"data-uid": "src/components/dashboard/OverviewCards.tsx:46:13",
+								"data-prohibitions": "[]",
+								className: "text-primary font-bold text-xs",
+								children: "R$"
+							})
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardContent, {
+						"data-uid": "src/components/dashboard/OverviewCards.tsx:49:9",
+						"data-prohibitions": "[editContent]",
+						className: "relative z-10",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							"data-uid": "src/components/dashboard/OverviewCards.tsx:50:11",
+							"data-prohibitions": "[editContent]",
+							className: `text-3xl font-bold ${groupStats.totalBalance >= 0 ? "text-primary" : "text-rose-400"}`,
+							children: formatCurrency(groupStats.totalBalance)
+						})
+					})
+				]
+			})
+		]
+	});
+}
+//#endregion
+//#region ../../cache/modules/gestao-financeira-restaurantes-aab04/node_modules/.pnpm/@radix-ui+react-slot@1.2.4_@types+react@19.2.14_react@19.2.4/node_modules/@radix-ui/react-slot/dist/index.mjs
+var REACT_LAZY_TYPE = Symbol.for("react.lazy");
+var use = import_react[" use ".trim().toString()];
+function isPromiseLike(value) {
+	return typeof value === "object" && value !== null && "then" in value;
+}
+function isLazyComponent(element) {
+	return element != null && typeof element === "object" && "$$typeof" in element && element.$$typeof === REACT_LAZY_TYPE && "_payload" in element && isPromiseLike(element._payload);
+}
+/* @__NO_SIDE_EFFECTS__ */
+function createSlot(ownerName) {
+	const SlotClone = /* @__PURE__ */ createSlotClone(ownerName);
+	const Slot2 = import_react.forwardRef((props, forwardedRef) => {
+		let { children, ...slotProps } = props;
+		if (isLazyComponent(children) && typeof use === "function") children = use(children._payload);
+		const childrenArray = import_react.Children.toArray(children);
+		const slottable = childrenArray.find(isSlottable);
+		if (slottable) {
+			const newElement = slottable.props.children;
+			const newChildren = childrenArray.map((child) => {
+				if (child === slottable) {
+					if (import_react.Children.count(newElement) > 1) return import_react.Children.only(null);
+					return import_react.isValidElement(newElement) ? newElement.props.children : null;
+				} else return child;
+			});
+			return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SlotClone, {
+				...slotProps,
+				ref: forwardedRef,
+				children: import_react.isValidElement(newElement) ? import_react.cloneElement(newElement, void 0, newChildren) : null
+			});
+		}
+		return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SlotClone, {
+			...slotProps,
+			ref: forwardedRef,
+			children
+		});
+	});
+	Slot2.displayName = `${ownerName}.Slot`;
+	return Slot2;
+}
+var Slot$3 = /* @__PURE__ */ createSlot("Slot");
+/* @__NO_SIDE_EFFECTS__ */
+function createSlotClone(ownerName) {
+	const SlotClone = import_react.forwardRef((props, forwardedRef) => {
+		let { children, ...slotProps } = props;
+		if (isLazyComponent(children) && typeof use === "function") children = use(children._payload);
+		if (import_react.isValidElement(children)) {
+			const childrenRef = getElementRef(children);
+			const props2 = mergeProps(slotProps, children.props);
+			if (children.type !== import_react.Fragment) props2.ref = forwardedRef ? composeRefs(forwardedRef, childrenRef) : childrenRef;
+			return import_react.cloneElement(children, props2);
+		}
+		return import_react.Children.count(children) > 1 ? import_react.Children.only(null) : null;
+	});
+	SlotClone.displayName = `${ownerName}.SlotClone`;
+	return SlotClone;
+}
+var SLOTTABLE_IDENTIFIER = Symbol("radix.slottable");
+function isSlottable(child) {
+	return import_react.isValidElement(child) && typeof child.type === "function" && "__radixId" in child.type && child.type.__radixId === SLOTTABLE_IDENTIFIER;
+}
+function mergeProps(slotProps, childProps) {
+	const overrideProps = { ...childProps };
+	for (const propName in childProps) {
+		const slotPropValue = slotProps[propName];
+		const childPropValue = childProps[propName];
+		if (/^on[A-Z]/.test(propName)) {
+			if (slotPropValue && childPropValue) overrideProps[propName] = (...args) => {
+				const result = childPropValue(...args);
+				slotPropValue(...args);
+				return result;
+			};
+			else if (slotPropValue) overrideProps[propName] = slotPropValue;
+		} else if (propName === "style") overrideProps[propName] = {
+			...slotPropValue,
+			...childPropValue
+		};
+		else if (propName === "className") overrideProps[propName] = [slotPropValue, childPropValue].filter(Boolean).join(" ");
+	}
+	return {
+		...slotProps,
+		...overrideProps
+	};
+}
+function getElementRef(element) {
+	let getter = Object.getOwnPropertyDescriptor(element.props, "ref")?.get;
+	let mayWarn = getter && "isReactWarning" in getter && getter.isReactWarning;
+	if (mayWarn) return element.ref;
+	getter = Object.getOwnPropertyDescriptor(element, "ref")?.get;
+	mayWarn = getter && "isReactWarning" in getter && getter.isReactWarning;
+	if (mayWarn) return element.props.ref;
+	return element.props.ref || element.ref;
+}
+//#endregion
+//#region src/components/ui/button.tsx
+var buttonVariants = cva("inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0", {
+	variants: {
+		variant: {
+			default: "bg-primary text-primary-foreground hover:bg-primary/90",
+			destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+			outline: "border border-input bg-transparent text-foreground hover:bg-accent hover:text-accent-foreground",
+			secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+			ghost: "text-foreground hover:bg-accent hover:text-accent-foreground",
+			link: "text-foreground underline-offset-4 hover:underline"
+		},
+		size: {
+			default: "h-10 px-4 py-2",
+			sm: "h-9 rounded-md px-3",
+			lg: "h-11 rounded-md px-8",
+			icon: "h-10 w-10"
+		}
+	},
+	defaultVariants: {
+		variant: "default",
+		size: "default"
+	}
+});
+var Button$1 = import_react.forwardRef(({ className, variant, size, asChild = false, ...props }, ref) => {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(asChild ? Slot$3 : "button", {
+		"data-uid": "src/components/ui/button.tsx:44:7",
+		"data-prohibitions": "[editContent]",
+		className: cn$1(buttonVariants({
+			variant,
+			size,
+			className
+		})),
+		ref,
+		...props
+	});
+});
+Button$1.displayName = "Button";
 //#endregion
 //#region src/services/units.ts
 var getUnits = async () => {
@@ -76492,7 +76567,7 @@ var getFormSchema = (type) => {
 };
 var normalizeName = (str) => str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 var getUnitWeight = (u) => {
-	if (typeof u.weight === "number") return u.weight;
+	if (typeof u.weight === "number" && u.weight > 0 && u.weight <= 2) return u.weight;
 	const normalized = normalizeName(u.name);
 	if (normalized.includes("acai")) return 1.5;
 	if (normalized.includes("broiler") && !normalized.includes("boteco")) return 1.5;
@@ -76523,11 +76598,11 @@ function AddTransactionForm({ unitId, type, onSuccess }) {
 		}
 	});
 	const { origin: originVal, paymentMethod: pmVal } = form.watch();
+	const currUnitName = units.find((u) => u.id === unitId)?.name || "Desconhecida";
+	const isOffice = normalizeName(currUnitName).includes("escritorio");
 	async function onSubmit(v) {
 		setIsSubmitting(true);
 		try {
-			const currUnit = units.find((u) => u.id === unitId)?.name || "Desconhecida";
-			const isOffice = normalizeName(currUnit).includes("escritorio");
 			const rateioUnits = units.map((u) => ({
 				...u,
 				calcWeight: getUnitWeight(u)
@@ -76563,7 +76638,7 @@ function AddTransactionForm({ unitId, type, onSuccess }) {
 					type: "expense",
 					amount: v.amount,
 					date: v.date,
-					description: `Remanejo para ${currUnit} - ${v.description}`,
+					description: `Remanejo para ${currUnitName} - ${v.description}`,
 					supplier: "Remanejo Interno"
 				});
 				txsToSave.push(...buildRateioTxs(mainId, v.amount, {
@@ -76572,7 +76647,7 @@ function AddTransactionForm({ unitId, type, onSuccess }) {
 					description: v.description,
 					origin: v.origin
 				}));
-				logDesc = `Recebimento Remanejo: ${formatCurrency(v.amount)} em ${currUnit} de ${srcUnit}.`;
+				logDesc = `Recebimento Remanejo: ${formatCurrency(v.amount)} em ${currUnitName} de ${srcUnit}.`;
 			} else {
 				const mainId = generateId();
 				txsToSave.push({
@@ -76610,7 +76685,7 @@ function AddTransactionForm({ unitId, type, onSuccess }) {
 					type: "revenue",
 					amount: v.amount,
 					date: v.date,
-					description: `Remanejo de ${currUnit} - ${v.description}`,
+					description: `Remanejo de ${currUnitName} - ${v.description}`,
 					origin: "Remanejo Interno"
 				});
 				txsToSave.push(...buildRateioTxs(mainId, v.amount, {
@@ -76620,7 +76695,7 @@ function AddTransactionForm({ unitId, type, onSuccess }) {
 					supplier: `Remanejo para ${destUnit}`,
 					origin: v.paymentMethod
 				}));
-				logDesc = `Despesa Remanejo: ${formatCurrency(v.amount)} de ${currUnit} para ${destUnit}.`;
+				logDesc = `Despesa Remanejo: ${formatCurrency(v.amount)} de ${currUnitName} para ${destUnit}.`;
 			} else if (v.paymentMethod === "Parcelamento" && v.installments && v.installments > 1) {
 				const instVal = v.amount / v.installments;
 				const baseDate = parseISO(v.date);
@@ -76695,42 +76770,66 @@ function AddTransactionForm({ unitId, type, onSuccess }) {
 			onSubmit: form.handleSubmit(onSubmit),
 			className: "space-y-4 py-4",
 			children: [
-				type === "revenue" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
+				isOffice && type === "expense" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					"data-uid": "src/components/unit/AddTransactionForm.tsx:320:11",
+					"data-prohibitions": "[]",
+					className: "bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 p-3 rounded-md text-sm mb-4 flex items-start gap-2 border border-blue-100 dark:border-blue-800",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Info, {
+						"data-uid": "src/components/unit/AddTransactionForm.tsx:321:13",
+						"data-prohibitions": "[editContent]",
+						className: "w-5 h-5 shrink-0 mt-0.5"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						"data-uid": "src/components/unit/AddTransactionForm.tsx:322:13",
+						"data-prohibitions": "[]",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							"data-uid": "src/components/unit/AddTransactionForm.tsx:323:15",
+							"data-prohibitions": "[]",
+							className: "font-medium",
+							children: "Distribuição Automática (Rateio)"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							"data-uid": "src/components/unit/AddTransactionForm.tsx:324:15",
+							"data-prohibitions": "[]",
+							className: "mt-1 opacity-90 leading-relaxed",
+							children: "Esta despesa será rateada automaticamente entre os restaurantes: Açaí (30%), Broiler (30%), Rits (16%), Boteco (12%) e Tocantto (12%)."
+						})]
+					})]
+				}),
+				type === "revenue" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
+					"data-uid": "src/components/unit/AddTransactionForm.tsx:333:11",
 					"data-prohibitions": "[editContent]",
 					control: form.control,
 					name: "origin",
 					render: ({ field }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(FormItem, {
-						"data-uid": "src/components/unit/AddTransactionForm.tsx:324:15",
+						"data-uid": "src/components/unit/AddTransactionForm.tsx:337:15",
 						"data-prohibitions": "[editContent]",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormLabel, {
-								"data-uid": "src/components/unit/AddTransactionForm.tsx:325:17",
+								"data-uid": "src/components/unit/AddTransactionForm.tsx:338:17",
 								"data-prohibitions": "[]",
 								children: "Origem"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Select$1, {
-								"data-uid": "src/components/unit/AddTransactionForm.tsx:326:17",
+								"data-uid": "src/components/unit/AddTransactionForm.tsx:339:17",
 								"data-prohibitions": "[editContent]",
 								onValueChange: field.onChange,
 								defaultValue: field.value,
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormControl, {
-									"data-uid": "src/components/unit/AddTransactionForm.tsx:327:19",
+									"data-uid": "src/components/unit/AddTransactionForm.tsx:340:19",
 									"data-prohibitions": "[]",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectTrigger, {
-										"data-uid": "src/components/unit/AddTransactionForm.tsx:328:21",
+										"data-uid": "src/components/unit/AddTransactionForm.tsx:341:21",
 										"data-prohibitions": "[]",
 										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectValue, {
-											"data-uid": "src/components/unit/AddTransactionForm.tsx:329:23",
+											"data-uid": "src/components/unit/AddTransactionForm.tsx:342:23",
 											"data-prohibitions": "[editContent]",
 											placeholder: "Selecione"
 										})
 									})
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectContent, {
-									"data-uid": "src/components/unit/AddTransactionForm.tsx:332:19",
+									"data-uid": "src/components/unit/AddTransactionForm.tsx:345:19",
 									"data-prohibitions": "[editContent]",
 									children: ORIGIN_OPTS$1.map((o) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
-										"data-uid": "src/components/unit/AddTransactionForm.tsx:334:23",
+										"data-uid": "src/components/unit/AddTransactionForm.tsx:347:23",
 										"data-prohibitions": "[editContent]",
 										value: o,
 										children: o
@@ -76738,48 +76837,48 @@ function AddTransactionForm({ unitId, type, onSuccess }) {
 								})]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormMessage, {
-								"data-uid": "src/components/unit/AddTransactionForm.tsx:340:17",
+								"data-uid": "src/components/unit/AddTransactionForm.tsx:353:17",
 								"data-prohibitions": "[editContent]"
 							})
 						]
 					})
 				}),
 				type === "revenue" && originVal === "Remanejo" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
-					"data-uid": "src/components/unit/AddTransactionForm.tsx:346:11",
+					"data-uid": "src/components/unit/AddTransactionForm.tsx:359:11",
 					"data-prohibitions": "[editContent]",
 					control: form.control,
 					name: "sourceUnitId",
 					render: ({ field }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(FormItem, {
-						"data-uid": "src/components/unit/AddTransactionForm.tsx:350:15",
+						"data-uid": "src/components/unit/AddTransactionForm.tsx:363:15",
 						"data-prohibitions": "[editContent]",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormLabel, {
-								"data-uid": "src/components/unit/AddTransactionForm.tsx:351:17",
+								"data-uid": "src/components/unit/AddTransactionForm.tsx:364:17",
 								"data-prohibitions": "[]",
 								children: "De qual conta o valor será retirado?"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Select$1, {
-								"data-uid": "src/components/unit/AddTransactionForm.tsx:352:17",
+								"data-uid": "src/components/unit/AddTransactionForm.tsx:365:17",
 								"data-prohibitions": "[editContent]",
 								onValueChange: field.onChange,
 								defaultValue: field.value,
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormControl, {
-									"data-uid": "src/components/unit/AddTransactionForm.tsx:353:19",
+									"data-uid": "src/components/unit/AddTransactionForm.tsx:366:19",
 									"data-prohibitions": "[]",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectTrigger, {
-										"data-uid": "src/components/unit/AddTransactionForm.tsx:354:21",
+										"data-uid": "src/components/unit/AddTransactionForm.tsx:367:21",
 										"data-prohibitions": "[]",
 										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectValue, {
-											"data-uid": "src/components/unit/AddTransactionForm.tsx:355:23",
+											"data-uid": "src/components/unit/AddTransactionForm.tsx:368:23",
 											"data-prohibitions": "[editContent]",
 											placeholder: "Selecione"
 										})
 									})
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectContent, {
-									"data-uid": "src/components/unit/AddTransactionForm.tsx:358:19",
+									"data-uid": "src/components/unit/AddTransactionForm.tsx:371:19",
 									"data-prohibitions": "[editContent]",
 									children: units.filter((u) => u.id !== unitId).map((u) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
-										"data-uid": "src/components/unit/AddTransactionForm.tsx:362:25",
+										"data-uid": "src/components/unit/AddTransactionForm.tsx:375:25",
 										"data-prohibitions": "[editContent]",
 										value: u.id,
 										children: u.name
@@ -76787,48 +76886,48 @@ function AddTransactionForm({ unitId, type, onSuccess }) {
 								})]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormMessage, {
-								"data-uid": "src/components/unit/AddTransactionForm.tsx:368:17",
+								"data-uid": "src/components/unit/AddTransactionForm.tsx:381:17",
 								"data-prohibitions": "[editContent]"
 							})
 						]
 					})
 				}),
 				type === "expense" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
-					"data-uid": "src/components/unit/AddTransactionForm.tsx:374:11",
+					"data-uid": "src/components/unit/AddTransactionForm.tsx:387:11",
 					"data-prohibitions": "[editContent]",
 					control: form.control,
 					name: "paymentMethod",
 					render: ({ field }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(FormItem, {
-						"data-uid": "src/components/unit/AddTransactionForm.tsx:378:15",
+						"data-uid": "src/components/unit/AddTransactionForm.tsx:391:15",
 						"data-prohibitions": "[editContent]",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormLabel, {
-								"data-uid": "src/components/unit/AddTransactionForm.tsx:379:17",
+								"data-uid": "src/components/unit/AddTransactionForm.tsx:392:17",
 								"data-prohibitions": "[]",
 								children: "Forma de Pagamento"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Select$1, {
-								"data-uid": "src/components/unit/AddTransactionForm.tsx:380:17",
+								"data-uid": "src/components/unit/AddTransactionForm.tsx:393:17",
 								"data-prohibitions": "[editContent]",
 								onValueChange: field.onChange,
 								defaultValue: field.value,
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormControl, {
-									"data-uid": "src/components/unit/AddTransactionForm.tsx:381:19",
+									"data-uid": "src/components/unit/AddTransactionForm.tsx:394:19",
 									"data-prohibitions": "[]",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectTrigger, {
-										"data-uid": "src/components/unit/AddTransactionForm.tsx:382:21",
+										"data-uid": "src/components/unit/AddTransactionForm.tsx:395:21",
 										"data-prohibitions": "[]",
 										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectValue, {
-											"data-uid": "src/components/unit/AddTransactionForm.tsx:383:23",
+											"data-uid": "src/components/unit/AddTransactionForm.tsx:396:23",
 											"data-prohibitions": "[editContent]",
 											placeholder: "Selecione"
 										})
 									})
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectContent, {
-									"data-uid": "src/components/unit/AddTransactionForm.tsx:386:19",
+									"data-uid": "src/components/unit/AddTransactionForm.tsx:399:19",
 									"data-prohibitions": "[editContent]",
 									children: EXPENSE_PAYMENTS.map((o) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
-										"data-uid": "src/components/unit/AddTransactionForm.tsx:388:23",
+										"data-uid": "src/components/unit/AddTransactionForm.tsx:401:23",
 										"data-prohibitions": "[editContent]",
 										value: o,
 										children: o
@@ -76836,48 +76935,48 @@ function AddTransactionForm({ unitId, type, onSuccess }) {
 								})]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormMessage, {
-								"data-uid": "src/components/unit/AddTransactionForm.tsx:394:17",
+								"data-uid": "src/components/unit/AddTransactionForm.tsx:407:17",
 								"data-prohibitions": "[editContent]"
 							})
 						]
 					})
 				}),
 				type === "expense" && pmVal === "Remanejo" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
-					"data-uid": "src/components/unit/AddTransactionForm.tsx:400:11",
+					"data-uid": "src/components/unit/AddTransactionForm.tsx:413:11",
 					"data-prohibitions": "[editContent]",
 					control: form.control,
 					name: "destinationUnitId",
 					render: ({ field }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(FormItem, {
-						"data-uid": "src/components/unit/AddTransactionForm.tsx:404:15",
+						"data-uid": "src/components/unit/AddTransactionForm.tsx:417:15",
 						"data-prohibitions": "[editContent]",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormLabel, {
-								"data-uid": "src/components/unit/AddTransactionForm.tsx:405:17",
+								"data-uid": "src/components/unit/AddTransactionForm.tsx:418:17",
 								"data-prohibitions": "[]",
 								children: "Para qual conta o valor será enviado?"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Select$1, {
-								"data-uid": "src/components/unit/AddTransactionForm.tsx:406:17",
+								"data-uid": "src/components/unit/AddTransactionForm.tsx:419:17",
 								"data-prohibitions": "[editContent]",
 								onValueChange: field.onChange,
 								defaultValue: field.value,
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormControl, {
-									"data-uid": "src/components/unit/AddTransactionForm.tsx:407:19",
+									"data-uid": "src/components/unit/AddTransactionForm.tsx:420:19",
 									"data-prohibitions": "[]",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectTrigger, {
-										"data-uid": "src/components/unit/AddTransactionForm.tsx:408:21",
+										"data-uid": "src/components/unit/AddTransactionForm.tsx:421:21",
 										"data-prohibitions": "[]",
 										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectValue, {
-											"data-uid": "src/components/unit/AddTransactionForm.tsx:409:23",
+											"data-uid": "src/components/unit/AddTransactionForm.tsx:422:23",
 											"data-prohibitions": "[editContent]",
 											placeholder: "Selecione"
 										})
 									})
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectContent, {
-									"data-uid": "src/components/unit/AddTransactionForm.tsx:412:19",
+									"data-uid": "src/components/unit/AddTransactionForm.tsx:425:19",
 									"data-prohibitions": "[editContent]",
 									children: units.filter((u) => u.id !== unitId).map((u) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
-										"data-uid": "src/components/unit/AddTransactionForm.tsx:416:25",
+										"data-uid": "src/components/unit/AddTransactionForm.tsx:429:25",
 										"data-prohibitions": "[editContent]",
 										value: u.id,
 										children: u.name
@@ -76885,31 +76984,31 @@ function AddTransactionForm({ unitId, type, onSuccess }) {
 								})]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormMessage, {
-								"data-uid": "src/components/unit/AddTransactionForm.tsx:422:17",
+								"data-uid": "src/components/unit/AddTransactionForm.tsx:435:17",
 								"data-prohibitions": "[editContent]"
 							})
 						]
 					})
 				}),
 				type === "expense" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
-					"data-uid": "src/components/unit/AddTransactionForm.tsx:428:11",
+					"data-uid": "src/components/unit/AddTransactionForm.tsx:441:11",
 					"data-prohibitions": "[editContent]",
 					control: form.control,
 					name: "supplier",
 					render: ({ field }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(FormItem, {
-						"data-uid": "src/components/unit/AddTransactionForm.tsx:432:15",
+						"data-uid": "src/components/unit/AddTransactionForm.tsx:445:15",
 						"data-prohibitions": "[]",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormLabel, {
-								"data-uid": "src/components/unit/AddTransactionForm.tsx:433:17",
+								"data-uid": "src/components/unit/AddTransactionForm.tsx:446:17",
 								"data-prohibitions": "[]",
 								children: "Pago a:"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormControl, {
-								"data-uid": "src/components/unit/AddTransactionForm.tsx:434:17",
+								"data-uid": "src/components/unit/AddTransactionForm.tsx:447:17",
 								"data-prohibitions": "[]",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ContactAutocomplete, {
-									"data-uid": "src/components/unit/AddTransactionForm.tsx:435:19",
+									"data-uid": "src/components/unit/AddTransactionForm.tsx:448:19",
 									"data-prohibitions": "[editContent]",
 									value: field.value || "",
 									onChange: field.onChange,
@@ -76917,66 +77016,66 @@ function AddTransactionForm({ unitId, type, onSuccess }) {
 								})
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormMessage, {
-								"data-uid": "src/components/unit/AddTransactionForm.tsx:441:17",
+								"data-uid": "src/components/unit/AddTransactionForm.tsx:454:17",
 								"data-prohibitions": "[editContent]"
 							})
 						]
 					})
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
-					"data-uid": "src/components/unit/AddTransactionForm.tsx:446:9",
+					"data-uid": "src/components/unit/AddTransactionForm.tsx:459:9",
 					"data-prohibitions": "[editContent]",
 					control: form.control,
 					name: "description",
 					render: ({ field }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(FormItem, {
-						"data-uid": "src/components/unit/AddTransactionForm.tsx:450:13",
+						"data-uid": "src/components/unit/AddTransactionForm.tsx:463:13",
 						"data-prohibitions": "[]",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormLabel, {
-								"data-uid": "src/components/unit/AddTransactionForm.tsx:451:15",
+								"data-uid": "src/components/unit/AddTransactionForm.tsx:464:15",
 								"data-prohibitions": "[]",
 								children: "Descrição"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormControl, {
-								"data-uid": "src/components/unit/AddTransactionForm.tsx:452:15",
+								"data-uid": "src/components/unit/AddTransactionForm.tsx:465:15",
 								"data-prohibitions": "[]",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-									"data-uid": "src/components/unit/AddTransactionForm.tsx:453:17",
+									"data-uid": "src/components/unit/AddTransactionForm.tsx:466:17",
 									"data-prohibitions": "[editContent]",
 									placeholder: type === "revenue" ? "Ex: Vendas" : "Ex: Embalagens",
 									...field
 								})
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormMessage, {
-								"data-uid": "src/components/unit/AddTransactionForm.tsx:458:15",
+								"data-uid": "src/components/unit/AddTransactionForm.tsx:471:15",
 								"data-prohibitions": "[editContent]"
 							})
 						]
 					})
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					"data-uid": "src/components/unit/AddTransactionForm.tsx:462:9",
+					"data-uid": "src/components/unit/AddTransactionForm.tsx:475:9",
 					"data-prohibitions": "[]",
 					className: "grid grid-cols-2 gap-4",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
-						"data-uid": "src/components/unit/AddTransactionForm.tsx:463:11",
+						"data-uid": "src/components/unit/AddTransactionForm.tsx:476:11",
 						"data-prohibitions": "[editContent]",
 						control: form.control,
 						name: "amount",
 						render: ({ field }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(FormItem, {
-							"data-uid": "src/components/unit/AddTransactionForm.tsx:467:15",
+							"data-uid": "src/components/unit/AddTransactionForm.tsx:480:15",
 							"data-prohibitions": "[editContent]",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(FormLabel, {
-									"data-uid": "src/components/unit/AddTransactionForm.tsx:468:17",
+									"data-uid": "src/components/unit/AddTransactionForm.tsx:481:17",
 									"data-prohibitions": "[editContent]",
 									children: [type === "expense" && pmVal === "Parcelamento" ? "Valor Total" : "Valor", " (R$)"]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormControl, {
-									"data-uid": "src/components/unit/AddTransactionForm.tsx:471:17",
+									"data-uid": "src/components/unit/AddTransactionForm.tsx:484:17",
 									"data-prohibitions": "[]",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-										"data-uid": "src/components/unit/AddTransactionForm.tsx:472:19",
+										"data-uid": "src/components/unit/AddTransactionForm.tsx:485:19",
 										"data-prohibitions": "[editContent]",
 										type: "number",
 										step: "0.01",
@@ -76985,37 +77084,37 @@ function AddTransactionForm({ unitId, type, onSuccess }) {
 									})
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormMessage, {
-									"data-uid": "src/components/unit/AddTransactionForm.tsx:474:17",
+									"data-uid": "src/components/unit/AddTransactionForm.tsx:487:17",
 									"data-prohibitions": "[editContent]"
 								})
 							]
 						})
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
-						"data-uid": "src/components/unit/AddTransactionForm.tsx:478:11",
+						"data-uid": "src/components/unit/AddTransactionForm.tsx:491:11",
 						"data-prohibitions": "[editContent]",
 						control: form.control,
 						name: "date",
 						render: ({ field }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(FormItem, {
-							"data-uid": "src/components/unit/AddTransactionForm.tsx:482:15",
+							"data-uid": "src/components/unit/AddTransactionForm.tsx:495:15",
 							"data-prohibitions": "[editContent]",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormLabel, {
-									"data-uid": "src/components/unit/AddTransactionForm.tsx:483:17",
+									"data-uid": "src/components/unit/AddTransactionForm.tsx:496:17",
 									"data-prohibitions": "[editContent]",
 									children: type === "expense" && pmVal === "Parcelamento" ? "Data 1ª Parcela" : "Data"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormControl, {
-									"data-uid": "src/components/unit/AddTransactionForm.tsx:486:17",
+									"data-uid": "src/components/unit/AddTransactionForm.tsx:499:17",
 									"data-prohibitions": "[]",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-										"data-uid": "src/components/unit/AddTransactionForm.tsx:487:19",
+										"data-uid": "src/components/unit/AddTransactionForm.tsx:500:19",
 										"data-prohibitions": "[editContent]",
 										type: "date",
 										...field
 									})
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormMessage, {
-									"data-uid": "src/components/unit/AddTransactionForm.tsx:489:17",
+									"data-uid": "src/components/unit/AddTransactionForm.tsx:502:17",
 									"data-prohibitions": "[editContent]"
 								})
 							]
@@ -77023,24 +77122,24 @@ function AddTransactionForm({ unitId, type, onSuccess }) {
 					})]
 				}),
 				type === "expense" && pmVal === "Parcelamento" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
-					"data-uid": "src/components/unit/AddTransactionForm.tsx:495:11",
+					"data-uid": "src/components/unit/AddTransactionForm.tsx:508:11",
 					"data-prohibitions": "[editContent]",
 					control: form.control,
 					name: "installments",
 					render: ({ field }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(FormItem, {
-						"data-uid": "src/components/unit/AddTransactionForm.tsx:499:15",
+						"data-uid": "src/components/unit/AddTransactionForm.tsx:512:15",
 						"data-prohibitions": "[]",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormLabel, {
-								"data-uid": "src/components/unit/AddTransactionForm.tsx:500:17",
+								"data-uid": "src/components/unit/AddTransactionForm.tsx:513:17",
 								"data-prohibitions": "[]",
 								children: "Parcelas"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormControl, {
-								"data-uid": "src/components/unit/AddTransactionForm.tsx:501:17",
+								"data-uid": "src/components/unit/AddTransactionForm.tsx:514:17",
 								"data-prohibitions": "[]",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-									"data-uid": "src/components/unit/AddTransactionForm.tsx:502:19",
+									"data-uid": "src/components/unit/AddTransactionForm.tsx:515:19",
 									"data-prohibitions": "[editContent]",
 									type: "number",
 									min: "2",
@@ -77048,18 +77147,18 @@ function AddTransactionForm({ unitId, type, onSuccess }) {
 								})
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormMessage, {
-								"data-uid": "src/components/unit/AddTransactionForm.tsx:504:17",
+								"data-uid": "src/components/unit/AddTransactionForm.tsx:517:17",
 								"data-prohibitions": "[editContent]"
 							})
 						]
 					})
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					"data-uid": "src/components/unit/AddTransactionForm.tsx:509:9",
+					"data-uid": "src/components/unit/AddTransactionForm.tsx:522:9",
 					"data-prohibitions": "[editContent]",
 					className: "pt-4 flex justify-end",
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
-						"data-uid": "src/components/unit/AddTransactionForm.tsx:510:11",
+						"data-uid": "src/components/unit/AddTransactionForm.tsx:523:11",
 						"data-prohibitions": "[editContent]",
 						type: "submit",
 						disabled: isSubmitting,
@@ -86772,4 +86871,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowserRouter, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-DFj3qjcs.js.map
+//# sourceMappingURL=index-C89Es1u-.js.map
