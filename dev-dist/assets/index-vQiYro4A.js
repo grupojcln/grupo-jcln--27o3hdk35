@@ -38465,51 +38465,32 @@ var FinanceProvider = ({ children }) => {
 	const transactionsRef = (0, import_react.useRef)([]);
 	const [isLoading, setIsLoading] = (0, import_react.useState)(true);
 	const silentFetch = async () => {
-		try {
-			const { data, error } = await supabase.from("transactions").select("*").order("date", { ascending: false });
-			if (!error && data) {
-				const mapped = data.map((d) => ({
-					id: d.id,
-					unitId: d.unit_id,
-					type: d.type,
-					amount: Number(d.amount),
-					date: d.date,
-					description: d.description,
-					supplier: d.supplier,
-					origin: d.origin,
-					parentId: d.parent_id,
-					createdAt: d.created_at
-				}));
-				transactionsRef.current = mapped;
-				setTransactions(mapped);
-				await mockCloud.setTransactions(mapped);
-			}
-		} catch (e) {
-			console.error("Failed silent fetch", e);
+		const { data, error } = await supabase.from("transactions").select("*").order("date", { ascending: false });
+		if (error) throw new Error(error.message);
+		if (data) {
+			const mapped = data.map((d) => ({
+				id: d.id,
+				unitId: d.unit_id,
+				type: d.type,
+				amount: Number(d.amount),
+				date: d.date,
+				description: d.description,
+				supplier: d.supplier,
+				origin: d.origin,
+				parentId: d.parent_id,
+				createdAt: d.created_at
+			}));
+			transactionsRef.current = mapped;
+			setTransactions(mapped);
+			await mockCloud.setTransactions(mapped);
 		}
 	};
 	const fetchData = (0, import_react.useCallback)(async () => {
 		setIsLoading(true);
 		try {
-			const { data, error } = await supabase.from("transactions").select("*").order("date", { ascending: false });
-			if (!error && data && data.length > 0) {
-				const mapped = data.map((d) => ({
-					id: d.id,
-					unitId: d.unit_id,
-					type: d.type,
-					amount: Number(d.amount),
-					date: d.date,
-					description: d.description,
-					supplier: d.supplier,
-					origin: d.origin,
-					parentId: d.parent_id,
-					createdAt: d.created_at
-				}));
-				transactionsRef.current = mapped;
-				setTransactions(mapped);
-				setIsLoading(false);
-				return;
-			}
+			await silentFetch();
+			setIsLoading(false);
+			return;
 		} catch (e) {
 			console.error("Failed to fetch transactions from Supabase", e);
 		}
@@ -38529,94 +38510,120 @@ var FinanceProvider = ({ children }) => {
 			});
 		});
 	}, []);
-	const syncToSupabase = async (txs) => {
-		try {
-			const payload = txs.map((tx) => ({
-				id: tx.id,
-				unit_id: tx.unitId,
-				type: tx.type,
-				amount: tx.amount,
-				date: tx.date,
-				description: tx.description,
-				supplier: tx.supplier || null,
-				origin: tx.origin || null,
-				parent_id: tx.parentId || null,
-				created_at: tx.createdAt
-			}));
-			await supabase.from("transactions").upsert(payload, { onConflict: "id" });
-		} catch (e) {
-			console.error("Supabase sync error:", e);
-		}
-	};
 	const addTransaction = async (tx) => {
-		const id = Math.random().toString(36).substr(2, 9);
-		const newTx = {
-			...tx,
-			id,
-			createdAt: (/* @__PURE__ */ new Date()).toISOString()
+		const payload = {
+			id: typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).substr(2, 9),
+			unit_id: tx.unitId,
+			type: tx.type,
+			amount: tx.amount,
+			date: tx.date,
+			description: tx.description,
+			supplier: tx.supplier || null,
+			origin: tx.origin || null,
+			parent_id: tx.parentId || null
 		};
-		const next = [newTx, ...transactionsRef.current];
-		transactionsRef.current = next;
-		setTransactions(next);
-		await mockCloud.setTransactions(next);
-		await syncToSupabase([newTx]);
-		await silentFetch();
-		return id;
+		const { data, error } = await supabase.from("transactions").insert([payload]).select().single();
+		if (error) throw new Error(error.message);
+		try {
+			await silentFetch();
+		} catch {
+			const next = [{
+				...tx,
+				id: data.id,
+				createdAt: data.created_at
+			}, ...transactionsRef.current];
+			transactionsRef.current = next;
+			setTransactions(next);
+			await mockCloud.setTransactions(next);
+		}
+		return data.id;
 	};
 	const addTransactions = async (txs) => {
-		const newTxs = txs.map((tx) => ({
-			...tx,
-			id: tx.id || Math.random().toString(36).substr(2, 9),
-			createdAt: (/* @__PURE__ */ new Date()).toISOString()
+		const payload = txs.map((tx) => ({
+			id: tx.id || (typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).substr(2, 9)),
+			unit_id: tx.unitId,
+			type: tx.type,
+			amount: tx.amount,
+			date: tx.date,
+			description: tx.description,
+			supplier: tx.supplier || null,
+			origin: tx.origin || null,
+			parent_id: tx.parentId || null
 		}));
-		const next = [...newTxs, ...transactionsRef.current];
-		transactionsRef.current = next;
-		setTransactions(next);
-		await mockCloud.setTransactions(next);
-		await syncToSupabase(newTxs);
-		await silentFetch();
-		return newTxs.map((t) => t.id);
+		const { data, error } = await supabase.from("transactions").insert(payload).select();
+		if (error) throw new Error(error.message);
+		try {
+			await silentFetch();
+		} catch {
+			if (data) {
+				const next = [...data.map((d) => ({
+					id: d.id,
+					unitId: d.unit_id,
+					type: d.type,
+					amount: Number(d.amount),
+					date: d.date,
+					description: d.description,
+					supplier: d.supplier,
+					origin: d.origin,
+					parentId: d.parent_id,
+					createdAt: d.created_at
+				})), ...transactionsRef.current];
+				transactionsRef.current = next;
+				setTransactions(next);
+				await mockCloud.setTransactions(next);
+			}
+		}
+		return data ? data.map((d) => d.id) : [];
 	};
 	const updateTransaction = async (id, data) => {
-		const next = transactionsRef.current.map((t) => {
-			if (t.id === id) return {
-				...t,
-				...data
-			};
-			return t;
-		});
-		transactionsRef.current = next;
-		setTransactions(next);
-		await mockCloud.setTransactions(next);
-		const modifiedTxs = next.filter((t) => t.id === id);
-		if (modifiedTxs.length > 0) await syncToSupabase(modifiedTxs);
-		await silentFetch();
+		const payload = {};
+		if (data.amount !== void 0) payload.amount = data.amount;
+		if (data.date !== void 0) payload.date = data.date;
+		if (data.description !== void 0) payload.description = data.description;
+		if (data.supplier !== void 0) payload.supplier = data.supplier;
+		if (data.origin !== void 0) payload.origin = data.origin;
+		const { error } = await supabase.from("transactions").update(payload).eq("id", id);
+		if (error) throw new Error(error.message);
+		try {
+			await silentFetch();
+		} catch {
+			const next = transactionsRef.current.map((t) => {
+				if (t.id === id) return {
+					...t,
+					...data
+				};
+				return t;
+			});
+			transactionsRef.current = next;
+			setTransactions(next);
+			await mockCloud.setTransactions(next);
+		}
 	};
 	const deleteTransaction = async (id) => {
-		const next = transactionsRef.current.filter((t) => t.id !== id && t.parentId !== id);
-		transactionsRef.current = next;
-		setTransactions(next);
-		await mockCloud.setTransactions(next);
+		const { error } = await supabase.from("transactions").delete().in("id", [id]);
+		if (error) throw new Error(error.message);
+		await supabase.from("transactions").delete().eq("parent_id", id);
 		try {
-			await supabase.from("transactions").delete().in("id", [id]);
-			await supabase.from("transactions").delete().eq("parent_id", id);
-		} catch (e) {
-			console.error("Supabase delete error:", e);
+			await silentFetch();
+		} catch {
+			const next = transactionsRef.current.filter((t) => t.id !== id && t.parentId !== id);
+			transactionsRef.current = next;
+			setTransactions(next);
+			await mockCloud.setTransactions(next);
 		}
-		await silentFetch();
 	};
 	const deleteTransactions = async (ids) => {
-		const next = transactionsRef.current.filter((t) => !ids.includes(t.id) && (!t.parentId || !ids.includes(t.parentId)));
-		transactionsRef.current = next;
-		setTransactions(next);
-		await mockCloud.setTransactions(next);
+		const { error } = await supabase.from("transactions").delete().in("id", ids);
+		if (error) throw new Error(error.message);
+		await supabase.from("transactions").delete().in("parent_id", ids);
 		try {
-			await supabase.from("transactions").delete().in("id", ids);
-			await supabase.from("transactions").delete().in("parent_id", ids);
-		} catch (e) {
-			console.error("Supabase delete error:", e);
+			await silentFetch();
+		} catch {
+			const next = transactionsRef.current.filter((t) => !ids.includes(t.id) && (!t.parentId || !ids.includes(t.parentId)));
+			transactionsRef.current = next;
+			setTransactions(next);
+			await mockCloud.setTransactions(next);
 		}
-		await silentFetch();
 	};
 	const getUnitStats = (0, import_react.useCallback)((unitId, monthYear) => {
 		const unitTxs = transactions.filter((t) => t.unitId === unitId);
@@ -69508,13 +69515,14 @@ function AddTransactionForm({ unitId, type, onSuccess }) {
 			});
 			toast({
 				title: "Sucesso",
-				description: "Transação registrada com sucesso."
+				description: "Transação registrada e sincronizada com sucesso.",
+				className: type === "revenue" ? "border-emerald-500" : "border-rose-500"
 			});
 			onSuccess();
 		} catch (e) {
 			toast({
-				title: "Erro",
-				description: "Falha ao registrar transação.",
+				title: "Erro de Conexão",
+				description: e.message || "Falha ao registrar transação no banco de dados. Verifique sua conexão e tente novamente.",
 				variant: "destructive"
 			});
 		} finally {
@@ -69522,90 +69530,99 @@ function AddTransactionForm({ unitId, type, onSuccess }) {
 		}
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-		"data-uid": "src/components/unit/AddTransactionForm.tsx:76:5",
+		"data-uid": "src/components/unit/AddTransactionForm.tsx:80:5",
 		"data-prohibitions": "[editContent]",
 		onSubmit: handleSubmit,
 		className: "space-y-4 pt-4",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				"data-uid": "src/components/unit/AddTransactionForm.tsx:77:7",
+				"data-uid": "src/components/unit/AddTransactionForm.tsx:81:7",
 				"data-prohibitions": "[]",
 				className: "space-y-2",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
-					"data-uid": "src/components/unit/AddTransactionForm.tsx:78:9",
+					"data-uid": "src/components/unit/AddTransactionForm.tsx:82:9",
 					"data-prohibitions": "[]",
 					children: "Descrição"
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-					"data-uid": "src/components/unit/AddTransactionForm.tsx:79:9",
+					"data-uid": "src/components/unit/AddTransactionForm.tsx:83:9",
 					"data-prohibitions": "[editContent]",
 					required: true,
 					value: description,
 					onChange: (e) => setDescription(e.target.value),
-					placeholder: "Ex: Vendas do dia"
+					placeholder: "Ex: Vendas do dia",
+					disabled: isSubmitting
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				"data-uid": "src/components/unit/AddTransactionForm.tsx:86:7",
+				"data-uid": "src/components/unit/AddTransactionForm.tsx:91:7",
 				"data-prohibitions": "[]",
 				className: "space-y-2",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
-					"data-uid": "src/components/unit/AddTransactionForm.tsx:87:9",
+					"data-uid": "src/components/unit/AddTransactionForm.tsx:92:9",
 					"data-prohibitions": "[]",
 					children: "Valor (R$)"
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-					"data-uid": "src/components/unit/AddTransactionForm.tsx:88:9",
+					"data-uid": "src/components/unit/AddTransactionForm.tsx:93:9",
 					"data-prohibitions": "[editContent]",
 					type: "number",
 					step: "0.01",
 					required: true,
 					value: amount,
 					onChange: (e) => setAmount(e.target.value),
-					placeholder: "0.00"
+					placeholder: "0.00",
+					disabled: isSubmitting
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				"data-uid": "src/components/unit/AddTransactionForm.tsx:97:7",
+				"data-uid": "src/components/unit/AddTransactionForm.tsx:103:7",
 				"data-prohibitions": "[]",
 				className: "space-y-2",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
-					"data-uid": "src/components/unit/AddTransactionForm.tsx:98:9",
+					"data-uid": "src/components/unit/AddTransactionForm.tsx:104:9",
 					"data-prohibitions": "[]",
 					children: "Data"
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-					"data-uid": "src/components/unit/AddTransactionForm.tsx:99:9",
+					"data-uid": "src/components/unit/AddTransactionForm.tsx:105:9",
 					"data-prohibitions": "[editContent]",
 					type: "date",
 					required: true,
 					value: date,
-					onChange: (e) => setDate(e.target.value)
+					onChange: (e) => setDate(e.target.value),
+					disabled: isSubmitting
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				"data-uid": "src/components/unit/AddTransactionForm.tsx:101:7",
+				"data-uid": "src/components/unit/AddTransactionForm.tsx:113:7",
 				"data-prohibitions": "[editContent]",
 				className: "space-y-2",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
-					"data-uid": "src/components/unit/AddTransactionForm.tsx:102:9",
+					"data-uid": "src/components/unit/AddTransactionForm.tsx:114:9",
 					"data-prohibitions": "[editContent]",
 					children: type === "revenue" ? "Origem" : "Fornecedor"
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-					"data-uid": "src/components/unit/AddTransactionForm.tsx:103:9",
+					"data-uid": "src/components/unit/AddTransactionForm.tsx:115:9",
 					"data-prohibitions": "[editContent]",
 					value: entity,
 					onChange: (e) => setEntity(e.target.value),
-					placeholder: type === "revenue" ? "Ex: Cliente" : "Ex: Fornecedor XYZ"
+					placeholder: type === "revenue" ? "Ex: Cliente" : "Ex: Fornecedor XYZ",
+					disabled: isSubmitting
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				"data-uid": "src/components/unit/AddTransactionForm.tsx:109:7",
+				"data-uid": "src/components/unit/AddTransactionForm.tsx:122:7",
 				"data-prohibitions": "[editContent]",
-				className: "pt-2 flex justify-end",
+				className: "pt-4 flex justify-end",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
-					"data-uid": "src/components/unit/AddTransactionForm.tsx:110:9",
+					"data-uid": "src/components/unit/AddTransactionForm.tsx:123:9",
 					"data-prohibitions": "[editContent]",
 					type: "submit",
 					disabled: isSubmitting,
-					children: isSubmitting ? "Salvando..." : "Salvar Transação"
+					className: type === "revenue" ? "bg-emerald-600 hover:bg-emerald-700 text-white" : "bg-rose-600 hover:bg-rose-700 text-white",
+					children: isSubmitting ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, {
+						"data-uid": "src/components/unit/AddTransactionForm.tsx:134:15",
+						"data-prohibitions": "[editContent]",
+						className: "w-4 h-4 mr-2 animate-spin"
+					}), "Salvando..."] }) : "Salvar Transação"
 				})
 			})
 		]
@@ -69689,6 +69706,7 @@ function TransactionTable({ transactions, type }) {
 	const { addLog } = useLogStore();
 	const { profile } = useAuth();
 	const { toast } = useToast();
+	const [deletingId, setDeletingId] = (0, import_react.useState)(null);
 	const handleDelete = async (tx) => {
 		if (tx.parentId) {
 			toast({
@@ -69699,6 +69717,7 @@ function TransactionTable({ transactions, type }) {
 			return;
 		}
 		if (!confirm("Deseja realmente excluir esta transação?")) return;
+		setDeletingId(tx.id);
 		try {
 			await deleteTransaction(tx.id);
 			await addLog({
@@ -69713,140 +69732,147 @@ function TransactionTable({ transactions, type }) {
 			});
 		} catch (e) {
 			toast({
-				title: "Erro",
-				description: "Falha ao excluir transação.",
+				title: "Erro de Conexão",
+				description: e.message || "Falha ao excluir transação no banco de dados.",
 				variant: "destructive"
 			});
+		} finally {
+			setDeletingId(null);
 		}
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		"data-uid": "src/components/unit/TransactionTable.tsx:67:5",
+		"data-uid": "src/components/unit/TransactionTable.tsx:72:5",
 		"data-prohibitions": "[editContent]",
 		className: "bg-white dark:bg-zinc-900 rounded-lg border border-slate-200 dark:border-zinc-800 shadow-sm overflow-hidden",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Table, {
-			"data-uid": "src/components/unit/TransactionTable.tsx:68:7",
+			"data-uid": "src/components/unit/TransactionTable.tsx:73:7",
 			"data-prohibitions": "[editContent]",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHeader, {
-				"data-uid": "src/components/unit/TransactionTable.tsx:69:9",
+				"data-uid": "src/components/unit/TransactionTable.tsx:74:9",
 				"data-prohibitions": "[]",
 				className: "bg-slate-50 dark:bg-zinc-950",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableRow, {
-					"data-uid": "src/components/unit/TransactionTable.tsx:70:11",
+					"data-uid": "src/components/unit/TransactionTable.tsx:75:11",
 					"data-prohibitions": "[]",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-							"data-uid": "src/components/unit/TransactionTable.tsx:71:13",
+							"data-uid": "src/components/unit/TransactionTable.tsx:76:13",
 							"data-prohibitions": "[]",
 							children: "Data"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-							"data-uid": "src/components/unit/TransactionTable.tsx:72:13",
+							"data-uid": "src/components/unit/TransactionTable.tsx:77:13",
 							"data-prohibitions": "[]",
 							children: "Descrição"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-							"data-uid": "src/components/unit/TransactionTable.tsx:73:13",
+							"data-uid": "src/components/unit/TransactionTable.tsx:78:13",
 							"data-prohibitions": "[]",
 							children: "Origem / Fornecedor"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-							"data-uid": "src/components/unit/TransactionTable.tsx:74:13",
+							"data-uid": "src/components/unit/TransactionTable.tsx:79:13",
 							"data-prohibitions": "[]",
 							className: "text-right",
 							children: "Valor"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-							"data-uid": "src/components/unit/TransactionTable.tsx:75:13",
+							"data-uid": "src/components/unit/TransactionTable.tsx:80:13",
 							"data-prohibitions": "[]",
 							className: "w-[80px]"
 						})
 					]
 				})
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableBody, {
-				"data-uid": "src/components/unit/TransactionTable.tsx:78:9",
+				"data-uid": "src/components/unit/TransactionTable.tsx:83:9",
 				"data-prohibitions": "[editContent]",
 				children: transactions.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableRow, {
-					"data-uid": "src/components/unit/TransactionTable.tsx:80:13",
+					"data-uid": "src/components/unit/TransactionTable.tsx:85:13",
 					"data-prohibitions": "[]",
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-						"data-uid": "src/components/unit/TransactionTable.tsx:81:15",
+						"data-uid": "src/components/unit/TransactionTable.tsx:86:15",
 						"data-prohibitions": "[]",
 						colSpan: 5,
 						className: "text-center py-6 text-slate-500",
 						children: "Nenhuma transação encontrada."
 					})
 				}) : transactions.map((tx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableRow, {
-					"data-uid": "src/components/unit/TransactionTable.tsx:87:15",
+					"data-uid": "src/components/unit/TransactionTable.tsx:92:15",
 					"data-prohibitions": "[editContent]",
 					className: "hover:bg-slate-50 dark:hover:bg-zinc-800/50",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-							"data-uid": "src/components/unit/TransactionTable.tsx:88:17",
+							"data-uid": "src/components/unit/TransactionTable.tsx:93:17",
 							"data-prohibitions": "[editContent]",
 							children: format(new Date(tx.date), "dd 'de' MMM", { locale: ptBR })
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableCell, {
-							"data-uid": "src/components/unit/TransactionTable.tsx:89:17",
+							"data-uid": "src/components/unit/TransactionTable.tsx:94:17",
 							"data-prohibitions": "[editContent]",
 							className: "font-medium",
 							children: [tx.description, tx.parentId && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								"data-uid": "src/components/unit/TransactionTable.tsx:92:21",
+								"data-uid": "src/components/unit/TransactionTable.tsx:97:21",
 								"data-prohibitions": "[]",
 								className: "ml-2 inline-flex items-center rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-medium text-slate-500 dark:text-slate-400",
 								children: "Rateio"
 							})]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-							"data-uid": "src/components/unit/TransactionTable.tsx:97:17",
+							"data-uid": "src/components/unit/TransactionTable.tsx:102:17",
 							"data-prohibitions": "[editContent]",
 							className: "text-slate-600 dark:text-slate-400",
 							children: type === "revenue" ? tx.origin : tx.supplier || "-"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-							"data-uid": "src/components/unit/TransactionTable.tsx:100:17",
+							"data-uid": "src/components/unit/TransactionTable.tsx:105:17",
 							"data-prohibitions": "[editContent]",
 							className: `text-right font-bold ${type === "revenue" ? "text-emerald-600" : "text-rose-600"}`,
 							children: formatCurrency(tx.amount)
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-							"data-uid": "src/components/unit/TransactionTable.tsx:105:17",
+							"data-uid": "src/components/unit/TransactionTable.tsx:110:17",
 							"data-prohibitions": "[editContent]",
 							children: tx.parentId ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Tooltip$1, {
-								"data-uid": "src/components/unit/TransactionTable.tsx:107:21",
+								"data-uid": "src/components/unit/TransactionTable.tsx:112:21",
 								"data-prohibitions": "[]",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TooltipTrigger, {
-									"data-uid": "src/components/unit/TransactionTable.tsx:108:23",
+									"data-uid": "src/components/unit/TransactionTable.tsx:113:23",
 									"data-prohibitions": "[]",
 									asChild: true,
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
-										"data-uid": "src/components/unit/TransactionTable.tsx:109:25",
+										"data-uid": "src/components/unit/TransactionTable.tsx:114:25",
 										"data-prohibitions": "[]",
 										variant: "ghost",
 										size: "icon",
 										className: "text-slate-300 dark:text-slate-600 hover:text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-not-allowed",
 										onClick: () => handleDelete(tx),
 										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, {
-											"data-uid": "src/components/unit/TransactionTable.tsx:115:27",
+											"data-uid": "src/components/unit/TransactionTable.tsx:120:27",
 											"data-prohibitions": "[editContent]",
 											className: "w-4 h-4"
 										})
 									})
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TooltipContent, {
-									"data-uid": "src/components/unit/TransactionTable.tsx:118:23",
+									"data-uid": "src/components/unit/TransactionTable.tsx:123:23",
 									"data-prohibitions": "[]",
 									side: "left",
 									className: "max-w-[250px] text-center",
 									children: "Esta transação não pode ser deletada diretamente. Por favor, dirija-se até a transação raiz na unidade Escritório JCLN para poder editar ou excluir."
 								})]
 							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
-								"data-uid": "src/components/unit/TransactionTable.tsx:124:21",
-								"data-prohibitions": "[]",
+								"data-uid": "src/components/unit/TransactionTable.tsx:129:21",
+								"data-prohibitions": "[editContent]",
 								variant: "ghost",
 								size: "icon",
+								disabled: deletingId === tx.id,
 								className: "text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30",
 								onClick: () => handleDelete(tx),
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, {
-									"data-uid": "src/components/unit/TransactionTable.tsx:130:23",
+								children: deletingId === tx.id ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, {
+									"data-uid": "src/components/unit/TransactionTable.tsx:137:25",
+									"data-prohibitions": "[editContent]",
+									className: "w-4 h-4 animate-spin"
+								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, {
+									"data-uid": "src/components/unit/TransactionTable.tsx:139:25",
 									"data-prohibitions": "[editContent]",
 									className: "w-4 h-4"
 								})
@@ -79967,4 +79993,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowserRouter, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-BHGSicnL.js.map
+//# sourceMappingURL=index-vQiYro4A.js.map

@@ -6,6 +6,7 @@ import useFinanceStore from '@/stores/useFinanceStore'
 import { useAuth } from '@/hooks/use-auth'
 import useLogStore from '@/stores/useLogStore'
 import { useToast } from '@/hooks/use-toast'
+import { Loader2 } from 'lucide-react'
 
 interface AddTransactionFormProps {
   unitId: string
@@ -58,13 +59,16 @@ export function AddTransactionForm({ unitId, type, onSuccess }: AddTransactionFo
 
       toast({
         title: 'Sucesso',
-        description: 'Transação registrada com sucesso.',
+        description: 'Transação registrada e sincronizada com sucesso.',
+        className: type === 'revenue' ? 'border-emerald-500' : 'border-rose-500',
       })
       onSuccess()
-    } catch (e) {
+    } catch (e: any) {
       toast({
-        title: 'Erro',
-        description: 'Falha ao registrar transação.',
+        title: 'Erro de Conexão',
+        description:
+          e.message ||
+          'Falha ao registrar transação no banco de dados. Verifique sua conexão e tente novamente.',
         variant: 'destructive',
       })
     } finally {
@@ -81,6 +85,7 @@ export function AddTransactionForm({ unitId, type, onSuccess }: AddTransactionFo
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="Ex: Vendas do dia"
+          disabled={isSubmitting}
         />
       </div>
       <div className="space-y-2">
@@ -92,11 +97,18 @@ export function AddTransactionForm({ unitId, type, onSuccess }: AddTransactionFo
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
           placeholder="0.00"
+          disabled={isSubmitting}
         />
       </div>
       <div className="space-y-2">
         <Label>Data</Label>
-        <Input type="date" required value={date} onChange={(e) => setDate(e.target.value)} />
+        <Input
+          type="date"
+          required
+          value={date}
+          onChange={(e) => setDate(e.target.value)}
+          disabled={isSubmitting}
+        />
       </div>
       <div className="space-y-2">
         <Label>{type === 'revenue' ? 'Origem' : 'Fornecedor'}</Label>
@@ -104,11 +116,27 @@ export function AddTransactionForm({ unitId, type, onSuccess }: AddTransactionFo
           value={entity}
           onChange={(e) => setEntity(e.target.value)}
           placeholder={type === 'revenue' ? 'Ex: Cliente' : 'Ex: Fornecedor XYZ'}
+          disabled={isSubmitting}
         />
       </div>
-      <div className="pt-2 flex justify-end">
-        <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? 'Salvando...' : 'Salvar Transação'}
+      <div className="pt-4 flex justify-end">
+        <Button
+          type="submit"
+          disabled={isSubmitting}
+          className={
+            type === 'revenue'
+              ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+              : 'bg-rose-600 hover:bg-rose-700 text-white'
+          }
+        >
+          {isSubmitting ? (
+            <>
+              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              Salvando...
+            </>
+          ) : (
+            'Salvar Transação'
+          )}
         </Button>
       </div>
     </form>

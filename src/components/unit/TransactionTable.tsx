@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import {
   Table,
   TableBody,
@@ -7,7 +8,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { Button } from '@/components/ui/button'
-import { Trash2, Lock } from 'lucide-react'
+import { Trash2, Lock, Loader2 } from 'lucide-react'
 import useFinanceStore from '@/stores/useFinanceStore'
 import { useAuth } from '@/hooks/use-auth'
 import useLogStore from '@/stores/useLogStore'
@@ -28,6 +29,7 @@ export function TransactionTable({ transactions, type }: TransactionTableProps) 
   const { addLog } = useLogStore()
   const { profile } = useAuth()
   const { toast } = useToast()
+  const [deletingId, setDeletingId] = useState<string | null>(null)
 
   const handleDelete = async (tx: Transaction) => {
     if (tx.parentId) {
@@ -42,6 +44,7 @@ export function TransactionTable({ transactions, type }: TransactionTableProps) 
 
     if (!confirm('Deseja realmente excluir esta transação?')) return
 
+    setDeletingId(tx.id)
     try {
       await deleteTransaction(tx.id)
       await addLog({
@@ -54,12 +57,14 @@ export function TransactionTable({ transactions, type }: TransactionTableProps) 
         title: 'Sucesso',
         description: 'Transação excluída com sucesso.',
       })
-    } catch (e) {
+    } catch (e: any) {
       toast({
-        title: 'Erro',
-        description: 'Falha ao excluir transação.',
+        title: 'Erro de Conexão',
+        description: e.message || 'Falha ao excluir transação no banco de dados.',
         variant: 'destructive',
       })
+    } finally {
+      setDeletingId(null)
     }
   }
 
@@ -124,10 +129,15 @@ export function TransactionTable({ transactions, type }: TransactionTableProps) 
                     <Button
                       variant="ghost"
                       size="icon"
+                      disabled={deletingId === tx.id}
                       className="text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30"
                       onClick={() => handleDelete(tx)}
                     >
-                      <Trash2 className="w-4 h-4" />
+                      {deletingId === tx.id ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <Trash2 className="w-4 h-4" />
+                      )}
                     </Button>
                   )}
                 </TableCell>

@@ -27,6 +27,7 @@ import { Transaction } from '@/types'
 import { formatCurrency } from '@/lib/format'
 import { ContactAutocomplete } from './ContactAutocomplete'
 import { useState } from 'react'
+import { Loader2 } from 'lucide-react'
 
 const ORIGIN_OPTS = [
   'PagBank',
@@ -106,10 +107,16 @@ export function EditTransactionForm({
 
       toast({
         title: 'Sucesso',
-        description: 'Registro atualizado na nuvem!',
+        description: 'Registro atualizado e sincronizado!',
         className: isRevenue ? 'border-emerald-500' : 'border-rose-500',
       })
       onSuccess()
+    } catch (e: any) {
+      toast({
+        title: 'Erro de Conexão',
+        description: e.message || 'Falha ao atualizar registro no banco de dados. Tente novamente.',
+        variant: 'destructive',
+      })
     } finally {
       setIsSubmitting(false)
     }
@@ -124,7 +131,11 @@ export function EditTransactionForm({
           render={({ field }) => (
             <FormItem>
               <FormLabel>{isRevenue ? 'Origem' : 'Forma de Pagamento'}</FormLabel>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
+              <Select
+                onValueChange={field.onChange}
+                defaultValue={field.value}
+                disabled={isSubmitting}
+              >
                 <FormControl>
                   <SelectTrigger>
                     <SelectValue placeholder="Selecione" />
@@ -154,6 +165,7 @@ export function EditTransactionForm({
                     value={field.value || ''}
                     onChange={field.onChange}
                     placeholder="Ex: João ou Mercado"
+                    className={isSubmitting ? 'opacity-50 pointer-events-none' : ''}
                   />
                 </FormControl>
                 <FormMessage />
@@ -168,7 +180,11 @@ export function EditTransactionForm({
             <FormItem>
               <FormLabel>Descrição</FormLabel>
               <FormControl>
-                <Input placeholder={isRevenue ? 'Ex: Vendas' : 'Ex: Embalagens'} {...field} />
+                <Input
+                  placeholder={isRevenue ? 'Ex: Vendas' : 'Ex: Embalagens'}
+                  disabled={isSubmitting}
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -182,7 +198,7 @@ export function EditTransactionForm({
               <FormItem>
                 <FormLabel>Valor (R$)</FormLabel>
                 <FormControl>
-                  <Input type="number" step="0.01" min="0" {...field} />
+                  <Input type="number" step="0.01" min="0" disabled={isSubmitting} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -195,7 +211,7 @@ export function EditTransactionForm({
               <FormItem>
                 <FormLabel>Data</FormLabel>
                 <FormControl>
-                  <Input type="date" {...field} />
+                  <Input type="date" disabled={isSubmitting} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -212,7 +228,14 @@ export function EditTransactionForm({
                 : 'bg-rose-600 hover:bg-rose-700 text-white'
             }
           >
-            {isSubmitting ? 'Salvando...' : 'Salvar Alterações'}
+            {isSubmitting ? (
+              <>
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                Salvando...
+              </>
+            ) : (
+              'Salvar Alterações'
+            )}
           </Button>
         </div>
       </form>

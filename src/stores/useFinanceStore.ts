@@ -38,58 +38,38 @@ export const FinanceProvider: React.FC<{ children: ReactNode }> = ({ children })
   const [isLoading, setIsLoading] = useState(true)
 
   const silentFetch = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('transactions' as any)
-        .select('*')
-        .order('date', { ascending: false })
-      if (!error && data) {
-        const mapped: Transaction[] = data.map((d) => ({
-          id: d.id,
-          unitId: d.unit_id,
-          type: d.type,
-          amount: Number(d.amount),
-          date: d.date,
-          description: d.description,
-          supplier: d.supplier,
-          origin: d.origin,
-          parentId: d.parent_id,
-          createdAt: d.created_at,
-        }))
-        transactionsRef.current = mapped
-        setTransactions(mapped)
-        await mockCloud.setTransactions(mapped)
-      }
-    } catch (e) {
-      console.error('Failed silent fetch', e)
+    const { data, error } = await supabase
+      .from('transactions' as any)
+      .select('*')
+      .order('date', { ascending: false })
+
+    if (error) throw new Error(error.message)
+
+    if (data) {
+      const mapped: Transaction[] = data.map((d) => ({
+        id: d.id,
+        unitId: d.unit_id,
+        type: d.type,
+        amount: Number(d.amount),
+        date: d.date,
+        description: d.description,
+        supplier: d.supplier,
+        origin: d.origin,
+        parentId: d.parent_id,
+        createdAt: d.created_at,
+      }))
+      transactionsRef.current = mapped
+      setTransactions(mapped)
+      await mockCloud.setTransactions(mapped)
     }
   }
 
   const fetchData = useCallback(async () => {
     setIsLoading(true)
     try {
-      const { data, error } = await supabase
-        .from('transactions' as any)
-        .select('*')
-        .order('date', { ascending: false })
-      if (!error && data && data.length > 0) {
-        const mapped: Transaction[] = data.map((d) => ({
-          id: d.id,
-          unitId: d.unit_id,
-          type: d.type,
-          amount: Number(d.amount),
-          date: d.date,
-          description: d.description,
-          supplier: d.supplier,
-          origin: d.origin,
-          parentId: d.parent_id,
-          createdAt: d.created_at,
-        }))
-        transactionsRef.current = mapped
-        setTransactions(mapped)
-        setIsLoading(false)
-        return
-      }
+      await silentFetch()
+      setIsLoading(false)
+      return
     } catch (e) {
       console.error('Failed to fetch transactions from Supabase', e)
     }
@@ -116,126 +96,171 @@ export const FinanceProvider: React.FC<{ children: ReactNode }> = ({ children })
     return unsub
   }, [])
 
-  const syncToSupabase = async (txs: Transaction[]) => {
-    try {
-      const payload = txs.map((tx) => ({
-        id: tx.id,
-        unit_id: tx.unitId,
-        type: tx.type,
-        amount: tx.amount,
-        date: tx.date,
-        description: tx.description,
-        supplier: tx.supplier || null,
-        origin: tx.origin || null,
-        parent_id: tx.parentId || null,
-        created_at: tx.createdAt,
-      }))
-      await supabase.from('transactions' as any).upsert(payload, { onConflict: 'id' })
-    } catch (e) {
-      console.error('Supabase sync error:', e)
-    }
-  }
-
   const addTransaction = async (tx: Omit<Transaction, 'id' | 'createdAt'>): Promise<string> => {
-    const id = Math.random().toString(36).substr(2, 9)
-    const newTx: Transaction = {
-      ...tx,
-      id,
-      createdAt: new Date().toISOString(),
-    }
-    const next = [newTx, ...transactionsRef.current]
-    transactionsRef.current = next
-    setTransactions(next)
-    await mockCloud.setTransactions(next)
+    const id =
+      typeof crypto !== 'undefined' && crypto.randomUUID
+        ? crypto.randomUUID()
+        : Math.random().toString(36).substr(2, 9)
 
-    await syncToSupabase([newTx])
-    await silentFetch() // Fetch generated DB triggers
-    return id
+    const payload = {
+      id,
+      unit_id: tx.unitId,
+      type: tx.type,
+      amount: tx.amount,
+      date: tx.date,
+      description: tx.description,
+      supplier: tx.supplier || null,
+      origin: tx.origin || null,
+      parent_id: tx.parentId || null,
+    }
+
+    const { data, error } = await supabase
+      .from('transactions' as any)
+      .insert([payload])
+      .select()
+      .single()
+    if (error) throw new Error(error.message)
+
+    try {
+      await silentFetch()
+    } catch {
+      const newTx: Transaction = {
+        ...tx,
+        id: data.id,
+        createdAt: data.created_at,
+      }
+      const next = [newTx, ...transactionsRef.current]
+      transactionsRef.current = next
+      setTransactions(next)
+      await mockCloud.setTransactions(next)
+    }
+    return data.id
   }
 
   const addTransactions = async (
     txs: (Omit<Transaction, 'id' | 'createdAt'> & { id?: string })[],
   ): Promise<string[]> => {
-    const newTxs = txs.map((tx) => ({
-      ...tx,
-      id: tx.id || Math.random().toString(36).substr(2, 9),
-      createdAt: new Date().toISOString(),
-    })) as Transaction[]
+    const payload = txs.map((tx) => ({
+      id:
+        tx.id ||
+        (typeof crypto !== 'undefined' && crypto.randomUUID
+          ? crypto.randomUUID()
+          : Math.random().toString(36).substr(2, 9)),
+      unit_id: tx.unitId,
+      type: tx.type,
+      amount: tx.amount,
+      date: tx.date,
+      description: tx.description,
+      supplier: tx.supplier || null,
+      origin: tx.origin || null,
+      parent_id: tx.parentId || null,
+    }))
 
-    const next = [...newTxs, ...transactionsRef.current]
-    transactionsRef.current = next
-    setTransactions(next)
-    await mockCloud.setTransactions(next)
+    const { data, error } = await supabase
+      .from('transactions' as any)
+      .insert(payload)
+      .select()
+    if (error) throw new Error(error.message)
 
-    await syncToSupabase(newTxs)
-    await silentFetch() // Fetch generated DB triggers
-    return newTxs.map((t) => t.id)
+    try {
+      await silentFetch()
+    } catch {
+      if (data) {
+        const newTxs = data.map((d: any) => ({
+          id: d.id,
+          unitId: d.unit_id,
+          type: d.type,
+          amount: Number(d.amount),
+          date: d.date,
+          description: d.description,
+          supplier: d.supplier,
+          origin: d.origin,
+          parentId: d.parent_id,
+          createdAt: d.created_at,
+        }))
+        const next = [...newTxs, ...transactionsRef.current]
+        transactionsRef.current = next
+        setTransactions(next)
+        await mockCloud.setTransactions(next)
+      }
+    }
+    return data ? data.map((d: any) => d.id) : []
   }
 
   const updateTransaction = async (
     id: string,
     data: Partial<Omit<Transaction, 'id' | 'createdAt' | 'unitId' | 'type'>>,
   ) => {
-    const next = transactionsRef.current.map((t) => {
-      if (t.id === id) {
-        return { ...t, ...data }
-      }
-      return t
-    })
+    const payload: any = {}
+    if (data.amount !== undefined) payload.amount = data.amount
+    if (data.date !== undefined) payload.date = data.date
+    if (data.description !== undefined) payload.description = data.description
+    if (data.supplier !== undefined) payload.supplier = data.supplier
+    if (data.origin !== undefined) payload.origin = data.origin
 
-    transactionsRef.current = next
-    setTransactions(next)
-    await mockCloud.setTransactions(next)
+    const { error } = await supabase
+      .from('transactions' as any)
+      .update(payload)
+      .eq('id', id)
+    if (error) throw new Error(error.message)
 
-    const modifiedTxs = next.filter((t) => t.id === id)
-    if (modifiedTxs.length > 0) {
-      await syncToSupabase(modifiedTxs)
+    try {
+      await silentFetch()
+    } catch {
+      const next = transactionsRef.current.map((t) => {
+        if (t.id === id) return { ...t, ...data }
+        return t
+      })
+      transactionsRef.current = next
+      setTransactions(next)
+      await mockCloud.setTransactions(next)
     }
-    await silentFetch() // Fetch regenerated db child transactions
   }
 
   const deleteTransaction = async (id: string) => {
-    const next = transactionsRef.current.filter((t) => t.id !== id && t.parentId !== id)
-    transactionsRef.current = next
-    setTransactions(next)
-    await mockCloud.setTransactions(next)
+    const { error } = await supabase
+      .from('transactions' as any)
+      .delete()
+      .in('id', [id])
+    if (error) throw new Error(error.message)
+
+    await supabase
+      .from('transactions' as any)
+      .delete()
+      .eq('parent_id', id)
 
     try {
-      await supabase
-        .from('transactions' as any)
-        .delete()
-        .in('id', [id])
-      await supabase
-        .from('transactions' as any)
-        .delete()
-        .eq('parent_id', id)
-    } catch (e) {
-      console.error('Supabase delete error:', e)
+      await silentFetch()
+    } catch {
+      const next = transactionsRef.current.filter((t) => t.id !== id && t.parentId !== id)
+      transactionsRef.current = next
+      setTransactions(next)
+      await mockCloud.setTransactions(next)
     }
-    await silentFetch()
   }
 
   const deleteTransactions = async (ids: string[]) => {
-    const next = transactionsRef.current.filter(
-      (t) => !ids.includes(t.id) && (!t.parentId || !ids.includes(t.parentId)),
-    )
-    transactionsRef.current = next
-    setTransactions(next)
-    await mockCloud.setTransactions(next)
+    const { error } = await supabase
+      .from('transactions' as any)
+      .delete()
+      .in('id', ids)
+    if (error) throw new Error(error.message)
+
+    await supabase
+      .from('transactions' as any)
+      .delete()
+      .in('parent_id', ids)
 
     try {
-      await supabase
-        .from('transactions' as any)
-        .delete()
-        .in('id', ids)
-      await supabase
-        .from('transactions' as any)
-        .delete()
-        .in('parent_id', ids)
-    } catch (e) {
-      console.error('Supabase delete error:', e)
+      await silentFetch()
+    } catch {
+      const next = transactionsRef.current.filter(
+        (t) => !ids.includes(t.id) && (!t.parentId || !ids.includes(t.parentId)),
+      )
+      transactionsRef.current = next
+      setTransactions(next)
+      await mockCloud.setTransactions(next)
     }
-    await silentFetch()
   }
 
   const getUnitStats = useCallback(
