@@ -4,8 +4,14 @@ import { UsersTab } from '@/components/settings/UsersTab'
 import { VisualIdentityTab } from '@/components/settings/VisualIdentityTab'
 import { ContactsTab } from '@/components/settings/ContactsTab'
 import { CompaniesTab } from '@/components/settings/CompaniesTab'
+import { SystemResetTab } from '@/components/settings/SystemResetTab'
+import { ExportReportsTab } from '@/components/settings/ExportReportsTab'
+import { useAuth } from '@/hooks/use-auth'
 
 export default function SettingsPage() {
+  const { profile } = useAuth()
+  const isAdmin = profile?.role === 'admin'
+
   return (
     <div className="space-y-6 animate-fade-in">
       <div>
@@ -44,6 +50,22 @@ export default function SettingsPage() {
           >
             Identidade Visual
           </TabsTrigger>
+          {isAdmin && (
+            <>
+              <TabsTrigger
+                value="exportar"
+                className="data-[state=active]:bg-white dark:data-[state=active]:bg-zinc-800 data-[state=active]:text-orange-500 data-[state=active]:shadow-sm font-medium"
+              >
+                Exportar Relatórios
+              </TabsTrigger>
+              <TabsTrigger
+                value="reset"
+                className="data-[state=active]:bg-white dark:data-[state=active]:bg-zinc-800 data-[state=active]:text-rose-500 data-[state=active]:shadow-sm font-medium"
+              >
+                Reset do Sistema
+              </TabsTrigger>
+            </>
+          )}
         </TabsList>
 
         <TabsContent value="unidades" className="mt-4 outline-none">
@@ -58,6 +80,16 @@ export default function SettingsPage() {
         <TabsContent value="identidade" className="mt-4 outline-none">
           <VisualIdentityTab />
         </TabsContent>
+        {isAdmin && (
+          <>
+            <TabsContent value="exportar" className="mt-4 outline-none">
+              <ExportReportsTab />
+            </TabsContent>
+            <TabsContent value="reset" className="mt-4 outline-none">
+              <SystemResetTab />
+            </TabsContent>
+          </>
+        )}
       </Tabs>
     </div>
   )
